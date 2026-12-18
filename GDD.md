@@ -140,21 +140,27 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 ## 13. Controles
 
-| Ação | Teclado | Mouse/Toque |
-|---|---|---|
-| Mover | W A S D ou setas | Joystick virtual (canto inferior esquerdo) |
-| Atacar | Espaço | Botão ATACAR |
-| Habilidades | Teclas 1–8 | Slots da barra de habilidades |
-| Interagir / falar / baú | E | Botão USAR |
-| Poção | Q | Botão POÇÃO |
-| Pausa | Esc | Botão II |
+| Ação | Teclado | Mouse/Toque | Gamepad (Xbox/XInput) |
+|---|---|---|---|
+| Mover | W A S D ou setas | Joystick virtual (canto inferior esquerdo) | Analógico esquerdo (eixos 0/1, analógico) ou D-pad |
+| Atacar | Espaço | Botão ATACAR | A (0) |
+| Habilidades 1–8 | Teclas 1–8 | Slots da barra de habilidades | X (1), LB (2), RB (3), LT (4), RT (5), L3 (6), R3 (7), Back (8) |
+| Interagir / falar / baú | E | Botão USAR | B (1) — também fecha diálogo/tutorial/opções/pausa |
+| Poção | Q | Botão POÇÃO | Y (3) |
+| Pausa | Esc | Botão II | Start (6) |
+
+- As ações ficam no `InputMap` (autoload `GameInput`, `scripts/autoload/input_setup.gd`): `move_left/right/up/down`, `attack`, `interact`, `potion`, `pause`, `skill_1..skill_8`. Teclado usa `physical_keycode` (funciona em qualquer layout); eventos de gamepad usam `device = -1` (qualquer controle conectado).
+- O analógico tem deadzone de 0.25 e velocidade proporcional à inclinação (meia inclinação ≈ meia velocidade; medido: 96,2 px/s contra 175,0 px/s com inclinação total). O joystick virtual de toque continua escrevendo em `Player.touch_move` e soma com teclado/gamepad.
+- Menus e seleção de herói continuam com mouse/toque (botões sem foco de teclado); no jogo, pausa, diálogos e tutorial também respondem ao gamepad.
 
 ## 14. Arte
 
 - Tudo desenhado/gerado por `tools/gen_assets.py` (Pillow), exceto retratos e sprite sheets dos 50 heróis (fornecidos no repositório) e as fontes Cinzel/EB Garamond (SIL OFL).
 - Paleta: ouro `#F7D473` (destaques), pedra/ferro escuro `#171411`, madeira `#3A2E1F`, verde-campo, azul-água, vermelho-vida, roxo-XP. Painéis escuros com borda dourada e cantos arredondados.
 - Tileset 4×2 (256×128 px, 8 tiles de 64 px); sprites de inimigos (slime, lobo, esqueleto, chefe 256 px); objetos (árvore, rocha, baú, santuário, castelo, Ancião, Mercador 128 px); 400 ícones de habilidade 128×128; ícones de itens; arte de capa 1392×752.
-- Animações: movimento por posição + virar sprite; efeitos por anéis expansivos (`FxRing`), flash de dano e números flutuantes. Animações quadro a quadro (idle/andar/atacar/morrer) **não** foram feitas — os retratos são estáticos (pendência registrada).
+- **Animações quadro a quadro** (`tools/gen_animations.py` → `assets/animations/`): folhas 6×4 (6 quadros por animação) para os 50 heróis (`heroes/hero_01..50.png`, célula 64×64, geradas a partir dos retratos) e para os 4 inimigos (`enemies/{slime,wolf,skeleton,boss}.png`, células 96×96 e 160×160). Linhas: `idle` (respiração), `walk` (balanço/quique), `attack` (avanço + arco de golpe no herói, investida + estrela de impacto nos inimigos) e `death` (tomba/achata e desaparece). Em jogo, `Player` e `Enemy` usam `AnimatedSprite2D` com `SpriteFrames` montado por `SpriteAnim` (`scripts/game/sprite_anim.gd`): o jogador alterna idle/walk conforme o movimento, toca attack ao atacar ou conjurar e death ao morrer; os inimigos alternam idle/walk/attack e tocam death antes de sair da cena (0,62 s).
+- **Parallax** (`World._build_parallax()`): 3 camadas `Parallax2D` tileáveis 1024×1024 (`assets/parallax/far_haze.png`, `mid_shade.png`, `near_mist.png`) entre o tilemap (z −5) e as entidades (z 1), com `scroll_scale` 0.2, 0.45 e 0.75. Medido em jogo: com a câmera andando 384 px, as camadas andaram 307,2 / 211,2 / 96,0 px — exatamente (1 − scroll_scale) × 384.
+- Efeitos: anéis expansivos (`FxRing`), flash de dano, números flutuantes e tremor de tela.
 
 ## 15. Áudio
 
@@ -170,7 +176,8 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 ## 17. QA e performance
 
-- Testes automatizados: `tests/data_test.mjs` (dados/arquivos), `tests/test_runner.tscn` (combate, save, mundo, missão, loja, chefe, morte), `tests/smoke_runner.tscn` (fluxo de UI: menu → seleção → jogo → pausa → opções → save → continuar → diálogos → game over → vitória) e `tools/verify_ui.sh` (layout real renderizado em 1280×720 e 720×1280, PT e EN).
+- Testes automatizados: `tests/data_test.mjs` (dados/arquivos), `tests/test_runner.tscn` (combate, save, mundo, missão, loja, chefe, morte), `tests/smoke_runner.tscn` (fluxo de UI: menu → seleção → jogo → pausa → opções → save → continuar → diálogos → game over → vitória), `tools/verify_ui.sh` (layout real renderizado em 1280×720 e 720×1280, PT e EN), `tests/feature_runner.tscn` (gamepad, animações, parallax e chefe em execução real) e `tools/measure_perf.sh` (`tests/perf_runner.tscn`, FPS e memória).
+- **Medição real de FPS e memória** (18/12/2026, `tools/measure_perf.sh --seconds=12`, Xvfb + Mesa llvmpipe 24.0.5, OpenGL 4.5 por software, janela 1280×720, partida com jogador nível 12 no pátio do castelo, chefe + 12 inimigos, movimento e habilidades): **FPS médio 18,7**, mínimo 8,0, 1% baixo 8,9, máximo 31,8 (188 quadros em 10,06 s após 2 s de aquecimento; uma execução anterior deu média 28,6 — a VM é compartilhada e o FPS depende da carga). **Memória estática do Godot 38,8 MB** (pico 38,9 MB), **RSS do processo 485,4 MB** (pico 485,4 MB), 504 nós, 3 105 objetos, 0 nós órfãos. O RSS alto vem das texturas importadas sem compressão de VRAM no modo Compatibility; o FPS é limitado pela rasterização por CPU (sem GPU no sandbox).
 - Performance por design: 1 TileMapLayer, ~26 inimigos, ~95 objetos estáticos, sem partículas pesadas; 400 ícones 128 px e retratos pequenos. O peso do pacote vem dos sprites originais dos 50 heróis.
 - Resolução: viewport 1280×720, stretch `canvas_items` + aspect `expand`, orientação landscape (funciona de 16:9 a 20:9).
 
@@ -193,10 +200,10 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 ## 20. Pendências conhecidas
 
-- Animações quadro a quadro dos personagens e inimigos, parallax e partículas.
-- Suporte a gamepad e remapeamento de controles.
-- Testes em dispositivos Android reais e em telas muito pequenas (a renderização foi verificada em 1280×720, 960×540 e 720×1280 em Xvfb).
-- Trailer em vídeo e capturas da luta contra o chefe para a loja (as demais capturas estão em `store/screenshots/`).
+- Testes em dispositivos Android reais e em telas muito pequenas (a renderização foi verificada em 1280×720, 960×540 e 720×1280 em Xvfb; não há aparelho físico nem emulador no sandbox).
+- Trailer em vídeo para a loja (as 16 capturas, incluindo a luta contra o chefe, estão em `store/screenshots/`).
 - Publicação em Google Play/Steam/itch.io (exige conta e chaves do desenvolvedor).
 - Assinatura de release Android (keystore própria) e geração de AAB.
 - Tamanho do pacote (~200–270 MB por build): os sprites originais dos 50 heróis dominam o peso; comprimir/reduzir assets é a próxima otimização.
+- Partículas (os efeitos usam anéis, flash e números flutuantes) e remapeamento de controles pelo jogador.
+- Gamepad não navega nos menus (botões sem foco); funciona no jogo, pausa, diálogos e tutorial.

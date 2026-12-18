@@ -40,8 +40,9 @@ var potions := 3
 var upgrades := {"atk": 0, "def": 0}
 var dead := false
 
-var sprite: Sprite2D
+var sprite: AnimatedSprite2D
 var _step_t := 0.0
+var _attack_anim_t := 0.0
 var rng := RandomNumberGenerator.new()
 
 
@@ -61,14 +62,9 @@ func setup(char_data: Dictionary, saved: Dictionary = {}) -> void:
 	sp = int(saved.get("sp", max_sp))
 	mp = int(saved.get("mp", max_mp))
 
-	# textura do personagem (perfil)
+	# animações quadro a quadro (idle, walk, attack, death) geradas a partir do perfil
 	if sprite == null:
-		sprite = Sprite2D.new()
-		var path := str(data.get("perfil", ""))
-		if ResourceLoader.exists(path):
-			sprite.texture = load(path)
-		sprite.scale = Vector2(0.24, 0.24)
-		add_child(sprite)
+		_build_sprite()
 
 	# colisão do jogador
 	if get_node_or_null("CollisionShape2D") == null:
@@ -78,6 +74,39 @@ func setup(char_data: Dictionary, saved: Dictionary = {}) -> void:
 		shape.radius = 16.0
 		col.shape = shape
 		add_child(col)
+
+
+func _build_sprite() -> void:
+	var sheet_path := "res://assets/animations/heroes/hero_%02d.png" % int(data.get("id", 1))
+	var frames: SpriteFrames
+	if ResourceLoader.exists(sheet_path):
+		# folha 6x4 com célula 64x64; o herói ocupa ~61 px (igual ao retrato antigo)
+		frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(64, 64))
+	else:
+		var perfil := str(data.get("perfil", ""))
+		frames = SpriteAnim.build_static_frames(load(perfil) if ResourceLoader.exists(perfil) else null)
+	sprite = AnimatedSprite2D.new()
+	sprite.name = "Anim"
+	sprite.sprite_frames = frames
+	sprite.animation = "idle"
+	sprite.scale = Vector2(0.95, 0.95)
+	sprite.play("idle")
+	add_child(sprite)
+
+
+func _play_anim(anim_name: String, restart: bool = false) -> void:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if not sprite.sprite_frames.has_animation(anim_name):
+		return
+	# a morte é final: não volta para idle/walk
+	if anim_name != "death" and sprite.animation == "death":
+		return
+	if restart:
+		sprite.play(anim_name)
+		sprite.frame = 0
+	elif sprite.animation != anim_name or not sprite.is_playing():
+		sprite.play(anim_name)
 
 
 func _apply_base(lv: int) -> void:
@@ -123,25 +152,27 @@ func _physics_process(delta: float) -> void:
 	sp = minf(max_sp, sp + (5.0 + level * 0.5) * delta)
 	mp = minf(max_mp, mp + (5.0 + level * 0.5) * delta)
 
-	# entrada: teclado + joystick virtual
-	var dir := Vector2.ZERO
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		dir.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		dir.x += 1.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		dir.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		dir.y += 1.0
-	dir += touch_move
-	if dir.length() > 0.05:
-		dir = dir.normalized()
+	# entrada: teclado + gamepad (eixo analógico/D-pad) + joystick virtual de toque
+	# Input.get_vector aplica a deadzone (0.25) e devolve magnitude analógica (0..1).
+	var raw := Input.get_vector("move_left", "move_right", "move_up", "move_down", 0.25)
+	raw += touch_move
+	var moving := raw.length() > 0.05
+	var strength := clampf(raw.length(), 0.0, 1.0)
+	var dir := raw.normalized() if moving else Vector2.ZERO
+	if moving:
 		facing = dir
+
+	# animação: ataque tem prioridade; depois andar/idle
+	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
+	if _attack_anim_t > 0.0:
+		pass
+	elif moving:
+		_play_anim("walk")
 	else:
-		dir = Vector2.ZERO
+		_play_anim("idle")
 
 	var spd := move_speed * (1.25 if buff_t > 0.0 else 1.0)
-	velocity = dir * spd
+	velocity = dir * spd * strength
 	move_and_slide()
 
 	if world != null:
@@ -194,6 +225,8 @@ func take_damage(amount: float) -> int:
 		world.on_player_hurt(dmg)
 	if hp <= 0:
 		dead = true
+		velocity = Vector2.ZERO
+		_play_anim("death", true)
 		died.emit()
 	return dmg
 
@@ -231,6 +264,8 @@ func cast_skill(idx: int) -> bool:
 			return false
 		sp -= cost
 	cooldowns[idx] = Combat.skill_cooldown(skill)
+	_attack_anim_t = 0.35
+	_play_anim("attack", true)
 	world.execute_skill(skill, idx)
 	stats_changed.emit()
 	return true
@@ -240,6 +275,8 @@ func basic_attack() -> void:
 	if dead or world == null or attack_cd > 0.0:
 		return
 	attack_cd = 0.40
+	_attack_anim_t = 0.40
+	_play_anim("attack", true)
 	var dmg := Combat.basic_damage(get_stats())
 	var is_crit := Combat.roll_crit(crit, rng.randf())
 	if is_crit:

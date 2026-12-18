@@ -167,6 +167,27 @@ for (const name of ['01_menu', '02_char_select', '04_gameplay', '05_pause', '06_
 }
 ok(exists('tests/ui_verify_runner.gd') && exists('tests/ui_verify_runner.tscn'), 'runner de verificacao de layout ausente');
 ok(exists('tools/verify_ui.sh'), 'script tools/verify_ui.sh ausente');
+// ---------------------------------------------------------------- recursos novos (gamepad, animacoes, parallax, chefe, performance)
+ok(exists('scripts/autoload/input_setup.gd'), 'autoload de input (gamepad) ausente');
+ok(exists('scripts/game/sprite_anim.gd'), 'SpriteAnim ausente');
+for (const f of ['assets/parallax/far_haze.png', 'assets/parallax/mid_shade.png', 'assets/parallax/near_mist.png']) {
+  ok(exists(f), `camada de parallax ausente: ${f}`);
+}
+for (let i = 1; i <= 50; i++) {
+  ok(exists(`assets/animations/heroes/hero_${String(i).padStart(2, '0')}.png`), `folha de animacao ausente: hero_${i}`);
+}
+for (const name of ['slime', 'wolf', 'skeleton', 'boss']) {
+  ok(exists(`assets/animations/enemies/${name}.png`), `folha de animacao ausente: ${name}`);
+}
+ok(exists('tests/feature_runner.gd') && exists('tests/feature_runner.tscn'), 'runner de recursos ausente');
+ok(exists('tests/perf_runner.gd') && exists('tests/perf_runner.tscn'), 'runner de performance ausente');
+ok(exists('tools/measure_perf.sh'), 'script de medicao de performance ausente');
+ok(exists('store/screenshots/13_boss_fight.png'), 'captura do chefe ausente');
+if (exists('store/screenshots/13_boss_fight.png')) {
+  const s = pngSize('store/screenshots/13_boss_fight.png');
+  ok(s.w === 1280 && s.h === 720, `13_boss_fight.png: esperado 1280x720, obtido ${s.w}x${s.h}`);
+}
+ok(storeMd.includes('store/screenshots/13_boss_fight.png'), 'STORE.md nao referencia 13_boss_fight.png');
 ok(fs.readFileSync(path.join(root, 'tools/verify_ui.sh'), 'utf8').includes('--import'), 'verify_ui.sh nao importa o projeto em checkout limpo');
 ok(storeMd.includes('verify_ui.sh'), 'STORE.md nao menciona a verificacao automatica de layout');
 ok(fs.readFileSync(path.join(root, 'CHECKLIST.md'), 'utf8').includes('verify_ui.sh'), 'CHECKLIST.md nao menciona verify_ui.sh');

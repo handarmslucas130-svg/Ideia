@@ -28,14 +28,16 @@ Builds empacotados em `builds/` (pasta ignorada pelo git):
 
 ## Controles
 
-| Ação | Teclado | Toque/Mouse |
-|---|---|---|
-| Mover | WASD / setas | Joystick virtual |
-| Atacar | Espaço | Botão ATACAR |
-| Habilidades | 1–8 | Barra de habilidades |
-| Interagir / falar / baú | E | Botão USAR |
-| Poção | Q | Botão POÇÃO |
-| Pausa / voltar | Esc | Botão II |
+| Ação | Teclado | Toque/Mouse | Gamepad (Xbox/XInput) |
+|---|---|---|---|
+| Mover | WASD / setas | Joystick virtual | Analógico esquerdo (analógico) ou D-pad |
+| Atacar | Espaço | Botão ATACAR | A |
+| Habilidades 1–8 | 1–8 | Barra de habilidades | X, LB, RB, LT, RT, L3, R3, Back |
+| Interagir / falar / baú | E | Botão USAR | B (também fecha diálogo/pausa) |
+| Poção | Q | Botão POÇÃO | Y |
+| Pausa / voltar | Esc | Botão II | Start |
+
+As ações ficam no `InputMap` (autoload `GameInput`, `scripts/autoload/input_setup.gd`). O analógico move com velocidade proporcional à inclinação (deadzone 0.25). Menus continuam com mouse/toque.
 
 Objetivo: fale com o Ancião Varen, derrote 8 criaturas, descubra os 3 santuários e vença o Cavaleiro das Sombras no castelo ao nordeste. O progresso salva sozinho a cada 20 s e pelo menu de pausa.
 
@@ -46,6 +48,7 @@ Capturados do jogo em execução (Xvfb + Mesa llvmpipe, 1280×720; ver `store/sc
 ![Menu principal](store/screenshots/01_menu.png)
 ![Seleção de heróis](store/screenshots/02_char_select.png)
 ![Gameplay com HUD](store/screenshots/04_gameplay.png)
+![Chefe em combate](store/screenshots/13_boss_fight.png)
 ![Opções](store/screenshots/06_settings.png)
 ![Game over](store/screenshots/08_game_over.png)
 ![Vitória](store/screenshots/09_victory.png)
@@ -66,15 +69,26 @@ tools/verify_ui.sh --self-test                                       # prova que
 node tests/data_test.mjs                                              # dados e arquivos (50 personagens, 400 habilidades)
 godot --headless --path . res://tests/test_runner.tscn                # lógica: combate, save, mundo, missão, chefe
 godot --headless --path . res://tests/smoke_runner.tscn               # fluxo de UI e telas
+# recursos em execução real (precisa de display; sob Xvfb use xvfb-run -a -s "-screen 0 1280x720x24"):
+godot --path . --rendering-driver opengl3 res://tests/feature_runner.tscn   # gamepad, animações, parallax e chefe
+tools/measure_perf.sh --seconds=12                                    # FPS e memória reais (Xvfb + llvmpipe)
 # captura visual (precisa de display): ver tools/capture_screenshots.sh e tests/screenshot_runner.tscn
 ```
 
 `tools/verify_ui.sh` falha com nó + medida se encontrar tela em branco, texto esperado ausente, Control fora do viewport/área segura/container, texto cortado/truncado ou sobreposição de textos. Última execução: 4 execuções × 64 telas = 256 telas, 21 188 nós, 0 violações.
 
+### Recursos verificados em execução real (18/12/2026)
+
+- **Gamepad** (`tests/feature_runner.tscn`): analógico esquerdo move com velocidade proporcional (meia inclinação 96,2 px/s; inclinação total 186,7 px/s, `move_speed` 175,0 com aceleração); botões A (ataque), X (habilidade 1), Y (poção), B (interagir/fechar diálogo), Start (pausa) e teclado (Espaço) funcionam.
+- **Animações quadro a quadro**: herói e inimigos (slime, lobo, esqueleto, chefe) com `idle`, `walk`, `attack` e `death`, 6 quadros cada, ativas em jogo (geradas por `tools/gen_animations.py`).
+- **Parallax**: 3 camadas `Parallax2D` (scroll_scale 0.2 / 0.45 / 0.75); com a câmera andando 384 px, as camadas andaram 307,2 / 211,2 / 96,0 px.
+- **FPS e memória** (`tools/measure_perf.sh --seconds=12`, Xvfb + Mesa llvmpipe, OpenGL 4.5 por software, 1280×720, chefe + 12 inimigos, movimento e habilidades): FPS médio **18,7** (mín. 8,0, 1% baixo 8,9, máx. 31,8; 188 quadros em 10,06 s); memória estática do Godot **38,8 MB** (pico 38,9 MB); RSS do processo **485,4 MB**; 504 nós, 3 105 objetos, 0 órfãos. Sem GPU no sandbox, o FPS é limitado pela rasterização por CPU.
+
 ## Gerar assets e builds
 
 ```bash
 python3 tools/gen_assets.py                      # refaz data/characters.json, ícones, tileset, sprites e áudio
+python3 tools/gen_animations.py                  # refaz folhas de animação (50 heróis + 4 inimigos) e camadas de parallax
 godot --headless --path . --import               # importa os recursos
 godot --headless --path . --export-release "Linux Desktop" builds/linux/CoroaDeEldergard.x86_64
 godot --headless --path . --export-release "Windows Desktop" builds/windows/CoroaDeEldergard.exe
@@ -90,15 +104,16 @@ O workflow `.github/workflows/build.yml` roda os testes e exporta Linux, Windows
 project.godot            configuração (autoloads GameData, Loc, AudioManager, SaveManager)
 scenes/main.tscn         cena principal (raiz -> scripts/main.gd)
 scripts/main.gd          fluxo de telas, HUD, menus, pausa, opções, diálogos
-scripts/autoload/        dados, localização PT/EN, áudio, save/load
+scripts/autoload/        mapa de ações (gamepad/teclado), dados, localização PT/EN, áudio, save/load
 scripts/combat/          fórmulas de dano, cura, crítico e progressão
-scripts/game/            jogador, inimigos, mundo (tilemap, IA, quests, loot), efeitos
+scripts/game/            jogador, inimigos, mundo (tilemap, parallax, IA, quests, loot), animações, efeitos
 scripts/ui/              joystick virtual
 data/characters.json     50 personagens + 400 habilidades (gerado de data/habilidades.json)
 data/habilidades.json    fonte original das 50 classes × 8 habilidades
-assets/                  retratos, sprite sheets, ícones, tileset, sprites, áudio, fontes, UI
+assets/                  retratos, sprite sheets, animações, parallax, ícones, tileset, sprites, áudio, fontes, UI
 tools/gen_assets.py      gerador de assets
-tests/                   testes Node + Godot headless e captura de screenshots
+tools/gen_animations.py  gerador das folhas de animação e das camadas de parallax
+tests/                   testes Node + Godot (headless e com display), captura e verificação
 store/                   screenshots reais da loja, ícone 512 e banner 1024x500
 ```
 

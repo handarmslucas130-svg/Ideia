@@ -19,6 +19,15 @@ const MERCHANT_TILE := Vector2i(35, 26)
 const CASTLE_TILE := Vector2i(54, 4)
 const BOSS_TILE := Vector2i(54, 10)
 const SHRINE_TILES := [Vector2i(10, 8), Vector2i(58, 34), Vector2i(9, 40)]
+
+## Parallax: 3 camadas de fundo entre o tilemap (z -5) e as entidades (z 1).
+## Cada uma acompanha a câmera com uma velocidade diferente (scroll_scale).
+const PARALLAX_DEFS := [
+	{"name": "ParallaxFar", "tex": "res://assets/parallax/far_haze.png", "scroll": Vector2(0.2, 0.2), "z": -4},
+	{"name": "ParallaxMid", "tex": "res://assets/parallax/mid_shade.png", "scroll": Vector2(0.45, 0.45), "z": -3},
+	{"name": "ParallaxNear", "tex": "res://assets/parallax/near_mist.png", "scroll": Vector2(0.75, 0.75), "z": -2},
+]
+const PARALLAX_TILE := 1024.0
 const CHEST_TILES := [Vector2i(24, 18), Vector2i(40, 20), Vector2i(50, 26), Vector2i(18, 36), Vector2i(55, 38), Vector2i(44, 12)]
 
 var data: Dictionary = {}
@@ -32,6 +41,7 @@ var shrines: Array = []
 var pickups: Array = []
 var damage_numbers: Array = []
 var fx_list: Array = []
+var parallax_layers: Array = []
 
 var rng := RandomNumberGenerator.new()
 var map_seed := 20261218
@@ -61,6 +71,7 @@ func setup(char_id: int, saved: Dictionary = {}) -> void:
 	data = GameData.get_character(char_id)
 	rng.seed = map_seed
 	_build_tiles()
+	_build_parallax()
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
 	add_child(entities)
@@ -115,6 +126,30 @@ func _build_tiles() -> void:
 	tiles.z_index = -5
 	add_child(tiles)
 	_generate_map()
+
+
+func _build_parallax() -> void:
+	## Camadas tileáveis 1024x1024 repetidas ao redor da câmera. O Parallax2D
+	## desloca o conteúdo em (1 - scroll_scale) vezes o movimento da câmera:
+	## 0.2 = quase parada (distante), 0.75 = quase acompanha o chão (próxima).
+	parallax_layers.clear()
+	for d in PARALLAX_DEFS:
+		if not ResourceLoader.exists(str(d["tex"])):
+			continue
+		var layer := Parallax2D.new()
+		layer.name = str(d["name"])
+		layer.scroll_scale = d["scroll"]
+		layer.repeat_size = Vector2(PARALLAX_TILE, PARALLAX_TILE)
+		layer.repeat_times = 8
+		layer.z_index = int(d["z"])
+		layer.z_as_relative = false
+		var spr := Sprite2D.new()
+		spr.name = "Layer"
+		spr.texture = load(str(d["tex"]))
+		spr.centered = false
+		layer.add_child(spr)
+		add_child(layer)
+		parallax_layers.append(layer)
 
 
 func _set_tile(tx: int, ty: int, idx: int) -> void:

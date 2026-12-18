@@ -2,6 +2,11 @@ class_name Enemy
 extends Node2D
 ## Inimigo com IA simples (vagar, perseguir, atacar por contato).
 
+## Célula da folha de animação (6x4: idle, walk, attack, death) por tipo.
+const ANIM_CELL := {"slime": 96, "wolf": 96, "skeleton": 96, "boss": 160}
+const ANIM_FPS := {"idle": 5.0, "walk": 10.0, "attack": 14.0, "death": 9.0}
+const DEATH_TIME := 0.62
+
 var world = null
 var kind := "slime"
 var display_name := ""
@@ -19,7 +24,8 @@ var stun_t := 0.0
 var alive := true
 var is_boss := false
 var enemy_level := 1
-var sprite: Sprite2D
+var sprite: AnimatedSprite2D
+var _attack_anim_t := 0.0
 var _flash := 0.0
 var _wander_dir := Vector2.ZERO
 var _wander_t := 0.0
@@ -75,15 +81,38 @@ func setup(kind_name: String, lvl: int) -> void:
 	hp = max_hp
 
 	if sprite == null:
-		sprite = Sprite2D.new()
-		var tex_path := "res://assets/sprites/enemies/%s.png" % kind
-		if ResourceLoader.exists(tex_path):
-			sprite.texture = load(tex_path)
-		if is_boss:
+		var sheet_path := "res://assets/animations/enemies/%s.png" % kind
+		var frames: SpriteFrames
+		if ResourceLoader.exists(sheet_path):
+			var cell := int(ANIM_CELL.get(kind, 96))
+			frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(cell, cell), ANIM_FPS)
+		else:
+			var tex_path := "res://assets/sprites/enemies/%s.png" % kind
+			frames = SpriteAnim.build_static_frames(load(tex_path) if ResourceLoader.exists(tex_path) else null)
+		sprite = AnimatedSprite2D.new()
+		sprite.name = "Anim"
+		sprite.sprite_frames = frames
+		sprite.animation = "idle"
+		sprite.play("idle")
+		if is_boss and not ResourceLoader.exists(sheet_path):
 			sprite.scale = Vector2(1.6, 1.6)
 		add_child(sprite)
 	z_index = 1
 	queue_redraw()
+
+
+func _play_anim(anim_name: String, restart: bool = false) -> void:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if not sprite.sprite_frames.has_animation(anim_name):
+		return
+	if anim_name != "death" and sprite.animation == "death":
+		return
+	if restart:
+		sprite.play(anim_name)
+		sprite.frame = 0
+	elif sprite.animation != anim_name or not sprite.is_playing():
+		sprite.play(anim_name)
 
 
 func _process(delta: float) -> void:
@@ -93,11 +122,16 @@ func _process(delta: float) -> void:
 		_flash = maxf(0.0, _flash - delta)
 		if sprite != null:
 			sprite.modulate = Color(2.2, 1.4, 1.4) if _flash > 0.0 else Color.WHITE
+	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	if stun_t > 0.0:
 		stun_t -= delta
+		if _attack_anim_t <= 0.0:
+			_play_anim("idle")
 		return
 	var p: Player = world.player
 	if p == null or p.dead:
+		if _attack_anim_t <= 0.0:
+			_play_anim("idle")
 		return
 	attack_t = maxf(0.0, attack_t - delta)
 	var to_player: Vector2 = p.global_position - global_position
@@ -110,9 +144,15 @@ func _process(delta: float) -> void:
 				sprite.flip_h = to_player.x < 0.0
 			if world != null:
 				world.clamp_enemy(self)
+			if _attack_anim_t <= 0.0:
+				_play_anim("walk")
 		elif attack_t <= 0.0:
 			attack_t = attack_interval
+			_attack_anim_t = 0.35
+			_play_anim("attack", true)
 			p.take_damage(atk)
+		elif _attack_anim_t <= 0.0:
+			_play_anim("idle")
 	else:
 		_wander_t -= delta
 		if _wander_t <= 0.0:
@@ -120,6 +160,10 @@ func _process(delta: float) -> void:
 			_wander_dir = Vector2.RIGHT.rotated(_rng.randf_range(0.0, TAU))
 		global_position += _wander_dir * move_speed * 0.35 * delta
 		world.clamp_enemy(self)
+		if sprite != null and absf(_wander_dir.x) > 0.05:
+			sprite.flip_h = _wander_dir.x < 0.0
+		if _attack_anim_t <= 0.0:
+			_play_anim("walk")
 
 
 func take_damage(amount: int, is_crit: bool = false) -> int:
@@ -145,12 +189,21 @@ func die() -> void:
 	if not alive:
 		return
 	alive = false
+	stun_t = 0.0
+	_attack_anim_t = 0.0
+	# toca a animação de morte (tomba/achata e some) antes de sair da cena
+	_play_anim("death", true)
+	queue_redraw()
 	if world != null:
 		world.on_enemy_killed(self)
-	queue_free()
+	var tw := create_tween()
+	tw.tween_interval(DEATH_TIME)
+	tw.tween_callback(queue_free)
 
 
 func _draw() -> void:
+	if not alive:
+		return
 	if is_boss or hp < max_hp:
 		draw_rect(Rect2(-_bar_w * 0.5 - 1.0, _bar_y - 1.0, _bar_w + 2.0, 7.0), Color(0.0, 0.0, 0.0, 0.7))
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)

@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.4] — 2026-12-18
+
+### Adicionado
+- **Suporte a gamepad** (`scripts/autoload/input_setup.gd`, autoload `GameInput`): ações no `InputMap` para teclado, mouse, toque e controle; eixos analógicos do analógico esquerdo (deadzone 0,25, velocidade proporcional à inclinação) e D-pad, botões A/X/Y/B/LB/RB/LT/RT/L3/R3/Back/Start; convive com os controles existentes (testado em `tests/feature_runner.tscn`).
+- **Animações quadro a quadro**: `tools/gen_animations.py` gera folhas 6×4 (6 quadros por animação) em `assets/animations/` para os 50 heróis (`heroes/hero_01..50.png`, célula 64×64) e os 4 inimigos (`enemies/{slime,wolf,skeleton,boss}.png`, células 96×96/160×160), a partir dos retratos. `Player` e `Enemy` usam `AnimatedSprite2D` com `SpriteFrames` montado por `SpriteAnim` (`scripts/game/sprite_anim.gd`), alternando idle/walk/attack/death em jogo.
+- **Parallax real**: `World._build_parallax()` cria 3 camadas `Parallax2D` tileáveis 1024×1024 (`assets/parallax/far_haze.png`, `mid_shade.png`, `near_mist.png`) com scroll_scale 0,2/0,45/0,75.
+- **Screenshot real do chefe**: `store/screenshots/13_boss_fight.png` (1280×720), gerada pelo jogo rodando (`tests/screenshot_runner.gd` ganhou o passo de combate contra o chefe).
+- **Medição real de FPS e memória**: `tests/perf_runner.tscn` + `tools/measure_perf.sh`; números registrados no GDD §17, README e CHECKLIST (FPS médio 28,6, estática 38,8 MB, RSS 478,2 MB).
+- **Teste de recursos em execução real**: `tests/feature_runner.tscn` (gamepad, animações, parallax e chefe) e `tests/perf_runner.tscn`.
+- `data_test.mjs` passa a exigir as folhas de animação, as camadas de parallax, o autoload de input, os runners e a captura do chefe.
+
+### Alterado
+- GDD §13 (controles) ganha coluna de gamepad e detalhes do analógico; §14 descreve animações quadro a quadro e parallax; §17 registra a medição de FPS/memória; §20 remove os itens concluídos.
+- README e CHECKLIST atualizados com os recursos verificados e os números medidos.
+- Workflow de CI roda `feature_runner.tscn` e `measure_perf.sh` além da verificação de layout.
+
+### Verificado
+- `tools/verify_ui.sh`: 4 execuções, 256 telas, 21 188 nós, 0 violações; self-test 4/4.
+- `tests/feature_runner.tscn`: gamepad (meia inclinação 96,2 px/s, inclinação total 175,0 px/s), animações e parallax (307,2/211,2/96,0 px para 384 px de câmera) OK.
+- `tools/measure_perf.sh --seconds=12`: FPS médio 28,6 (mín. 14,5, 1% baixo 17,9, máx. 46,6), estática 38,8 MB, RSS 478,2 MB, 494 nós, 3 010 objetos, 0 órfãos.
+- `data_test.mjs`, `test_runner.tscn` e `smoke_runner.tscn` continuam passando.
+
 ## [1.0.3] — 2026-12-18
 
 ### Corrigido

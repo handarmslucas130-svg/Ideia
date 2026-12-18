@@ -128,6 +128,29 @@ func _run() -> void:
 	main._close_dialogue()
 	await _wait(2)
 
+	# 7c) chefe em combate: Cavaleiro das Sombras no pátio do castelo
+	# (sobe o nível direto para não disparar aviso de level up na captura)
+	p._apply_base(12)
+	p.hp = p.max_hp
+	p.sp = p.max_sp
+	p.mp = p.max_mp
+	p.invuln_t = 0.0
+	p.global_position = w.cell_center(51.2, 10.4)
+	w.camera.reset_smoothing()
+	await _wait(4)
+	var boss: Enemy = w.boss
+	if boss != null and is_instance_valid(boss):
+		boss.global_position = w.cell_center(53.2, 10.2)
+		boss.attack_t = 0.0
+		boss.take_damage(180, false)
+		p.facing = Vector2(1.0, 0.0)
+		p.basic_attack()
+		await get_tree().create_timer(0.12).timeout
+		p.cast_skill(0)
+		await get_tree().create_timer(0.14).timeout
+		await _shot("13_boss_fight.png")
+		await get_tree().create_timer(0.3).timeout
+
 	# 8) game over
 	p.invuln_t = 0.0
 	p.shield_hp = 0.0

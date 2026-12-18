@@ -74,6 +74,13 @@ jobs:
           tools/verify_ui.sh
           tools/verify_ui.sh --self-test
 
+      - name: Feature check (gamepad, animations, parallax, boss)
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 res://tests/feature_runner.tscn
+
+      - name: Performance measurement (FPS and memory)
+        run: tools/measure_perf.sh --seconds=8
+
       - name: Build Linux
         run: |
           mkdir -p builds/linux

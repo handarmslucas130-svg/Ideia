@@ -15,7 +15,8 @@ O Cavaleiro das Sombras tomou os santuários e o castelo de Eldergard. Escolha u
 - **Mundo aberto 2D** com lago, bosque, santuários, baús e o pátio do castelo.
 - **Progressão** por níveis, missão do Ancião, loja do Mercador e melhorias permanentes.
 - **Chefe** Cavaleiro das Sombras com 900 de vida e trilha própria.
-- **Português e Inglês**, teclado e toque (joystick virtual), 100% offline, sem anúncios nem compras.
+- **Português e Inglês**, teclado, toque (joystick virtual) e **gamepad** (analógico + botões), 100% offline, sem anúncios nem compras.
+- **Animações quadro a quadro** (idle/andar/atacar/morrer) para os 50 heróis e os 4 inimigos, além de **parallax** de 3 camadas no cenário.
 
 ## Short description (EN)
 Medieval 2D action RPG: 50 heroes, 400 skills and a boss. Offline.
@@ -28,7 +29,8 @@ The Shadow Knight has taken the shrines and the castle of Eldergard. Pick one of
 - Open 2D world with lake, forest, shrines, chests and the castle courtyard.
 - Progression through levels, the Elder's quest, the Merchant's shop and permanent upgrades.
 - Boss: the Shadow Knight with 900 HP and its own soundtrack.
-- Portuguese and English, keyboard and touch (virtual joystick), fully offline, no ads, no purchases.
+- Portuguese and English, keyboard, touch (virtual joystick) and gamepad (analog stick + buttons), fully offline, no ads, no purchases.
+- Frame-by-frame animations (idle/walk/attack/death) for all 50 heroes and 4 enemies, plus a 3-layer parallax background.
 
 ## Ficha técnica
 - Gênero: RPG de ação 2D
@@ -60,6 +62,7 @@ Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmp
 | 13 | `store/screenshots/10_achievements.png` | Conquistas |
 | 14 | `store/screenshots/11_ranking.png` | Ranking local |
 | 15 | `store/screenshots/12_credits.png` | Créditos |
+| 16 | `store/screenshots/13_boss_fight.png` | Luta contra o chefe Cavaleiro das Sombras |
 
 ### Galeria
 
@@ -70,6 +73,7 @@ Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmp
 ![Opções](store/screenshots/06_settings.png)
 ![Game over](store/screenshots/08_game_over.png)
 ![Vitória](store/screenshots/09_victory.png)
+![Chefe em combate](store/screenshots/13_boss_fight.png)
 
 ### Outras resoluções (mesmos fluxos, capturados com `--resolution`)
 
@@ -90,7 +94,7 @@ Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmp
 - As capturas em `store/screenshots/` são geradas por `tools/capture_screenshots.sh` a partir do estado aprovado pela verificação.
 - Funciona em checkout limpo: quando não existe `.godot/`, o script roda `godot --headless --import` antes (cache de classes e assets).
 
-> Ainda pendente: trailer em vídeo (roteiro abaixo) e capturas da luta contra o chefe.
+> Ainda pendente: trailer em vídeo (roteiro abaixo).
 
 ## Roteiro do trailer (30 s)
 1. (0–5 s) Capa e título; menu principal.

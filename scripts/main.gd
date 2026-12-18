@@ -825,15 +825,20 @@ func _update_hud() -> void:
 
 
 # =================================================================== entrada
+## Aceita teclado e gamepad pelos nomes de ação (ver scripts/autoload/input_setup.gd):
+## ataque (Espaço/A), interagir (E/B), poção (Q/Y), habilidades 1-8 (teclas 1-8 ou
+## X/LB/RB/LT/RT/L3/R3/Back) e pausa (Esc/Start). O botão B também fecha
+## diálogos, tutorial, opções e pausa, como o Esc.
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	var is_key: bool = event is InputEventKey and event.pressed and not event.echo
+	var is_pad: bool = event is InputEventJoypadButton and event.pressed
+	if not is_key and not is_pad:
 		return
-	var key: int = event.keycode
 	if state != "game":
-		if key == KEY_ESCAPE and state == "menu_sub":
+		if state == "menu_sub" and (event.is_action_pressed("pause") or (is_pad and event.is_action_pressed("interact"))):
 			show_menu()
 		return
-	if key == KEY_ESCAPE:
+	if event.is_action_pressed("pause"):
 		if _dialogue_panel != null and is_instance_valid(_dialogue_panel):
 			_close_dialogue()
 		elif _tutorial_panel != null and is_instance_valid(_tutorial_panel):
@@ -845,16 +850,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_pause_game()
 		return
+	if is_pad and event.is_action_pressed("interact"):
+		# B fecha os painéis sobrepostos (diálogo, tutorial, opções) e retoma a pausa;
+		# sem painel aberto, segue como interagir (conversar, abrir baús).
+		if _dialogue_panel != null and is_instance_valid(_dialogue_panel):
+			_close_dialogue()
+			return
+		if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+			_close_tutorial()
+			return
+		if _settings_panel != null and is_instance_valid(_settings_panel):
+			_close_settings()
+			return
+		if _pause_panel != null and is_instance_valid(_pause_panel):
+			_resume_game()
+			return
 	if get_tree().paused:
 		return
-	if key == KEY_SPACE:
+	if event.is_action_pressed("attack"):
 		_do_attack()
-	elif key == KEY_E:
+	elif event.is_action_pressed("interact"):
 		_do_interact()
-	elif key == KEY_Q:
+	elif event.is_action_pressed("potion"):
 		_do_potion()
-	elif key >= KEY_1 and key <= KEY_8:
-		_do_skill(key - KEY_1)
+	else:
+		for i in range(8):
+			if event.is_action_pressed("skill_%d" % (i + 1)):
+				_do_skill(i)
+				break
 
 
 # =================================================================== diálogo

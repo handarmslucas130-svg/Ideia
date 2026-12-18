@@ -13,6 +13,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+GameInput="*res://scripts/autoload/input_setup.gd"
 GameData="*res://scripts/autoload/game_data.gd"
 Loc="*res://scripts/autoload/loc.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
