@@ -1,0 +1,7433 @@
+[
+ {
+  "id": 1,
+  "nome": "Aldren Valecor",
+  "classe": "Guerreiro",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Aldren Valecor - Guerreiro.jpg",
+  "perfil": "res://assets/characters/profiles/Aldren Valecor - Guerreiro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/01_guerreiro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Juramento de Aço",
+    "tipo": "Dano",
+    "descricao": "Ao usar Juramento de Aço, Guerreiro dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Quebra-Guarda",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Quebra-Guarda: Guerreiro dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Muralha Viva",
+    "tipo": "Defesa",
+    "descricao": "Muralha Viva transforma a luta porque gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Passo de Batalha",
+    "tipo": "Mobilidade",
+    "descricao": "Com Passo de Batalha, Guerreiro mostra sua especialidade e deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Grito de Comando",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Guerreiro: Grito de Comando fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Lâmina Giratória",
+    "tipo": "Dano",
+    "descricao": "Lâmina Giratória parece simples, mas nas mãos de Guerreiro dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Segundo Fôlego",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Segundo Fôlego do jeito que só Guerreiro sabe: fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Estandarte da Vitória",
+    "tipo": "Ultimate",
+    "descricao": "Estandarte da Vitória é a assinatura de Guerreiro em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "nome": "Brynja Martelo-Rubro",
+  "classe": "Berserker",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Brynja Martelo-Rubro - Berserker.jpg",
+  "perfil": "res://assets/characters/profiles/Brynja Martelo-Rubro - Berserker.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/02_berserker.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Sangue Fervente",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ninguém espera Sangue Fervente: Berserker fortalece atributos por tempo limitado em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Machado Faminto",
+    "tipo": "Dano",
+    "descricao": "Machado Faminto transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Pele de Cicatrizes",
+    "tipo": "Defesa",
+    "descricao": "Com Pele de Cicatrizes, Berserker mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Salto Esmagador",
+    "tipo": "Mobilidade",
+    "descricao": "É o truque favorito de Berserker: Salto Esmagador deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Rugido Primordial",
+    "tipo": "Buff / Passiva",
+    "descricao": "Rugido Primordial parece simples, mas nas mãos de Berserker fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Redemoinho Carniceiro",
+    "tipo": "Controle",
+    "descricao": "Executa Redemoinho Carniceiro do jeito que só Berserker sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Dor é Combustível",
+    "tipo": "Dano",
+    "descricao": "Dor é Combustível é a assinatura de Berserker em campo, e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Avatar da Fúria",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Avatar da Fúria, Berserker efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "nome": "Seraphina Solmar",
+  "classe": "Paladino",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Seraphina Solmar - Paladino.jpg",
+  "perfil": "res://assets/characters/profiles/Seraphina Solmar - Paladino.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/03_paladino.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Luz que Julga",
+    "tipo": "Dano",
+    "descricao": "Luz que Julga transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Mão da Misericórdia",
+    "tipo": "Cura",
+    "descricao": "Com Mão da Misericórdia, Paladino mostra sua especialidade e restaura HP de aliados.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Égide Celeste",
+    "tipo": "Defesa",
+    "descricao": "É o truque favorito de Paladino: Égide Celeste gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Carga Consagrada",
+    "tipo": "Mobilidade",
+    "descricao": "Carga Consagrada parece simples, mas nas mãos de Paladino deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Aura da Verdade",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Aura da Verdade do jeito que só Paladino sabe: fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Martelo do Amanhecer",
+    "tipo": "Dano",
+    "descricao": "Martelo do Amanhecer é a assinatura de Paladino em campo, e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Expurgo",
+    "tipo": "Dano",
+    "descricao": "Ao usar Expurgo, Paladino dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Tribunal Divino",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Tribunal Divino: Paladino efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "nome": "Garrick de Valdorne",
+  "classe": "Cavaleiro",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Garrick de Valdorne - Cavaleiro.jpg",
+  "perfil": "res://assets/characters/profiles/Garrick de Valdorne - Cavaleiro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/04_cavaleiro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Lança do Juramento",
+    "tipo": "Dano",
+    "descricao": "Com Lança do Juramento, Cavaleiro mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Escudo do Reino",
+    "tipo": "Defesa",
+    "descricao": "É o truque favorito de Cavaleiro: Escudo do Reino gera escudo e reduz dano recebido.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Galope Imparável",
+    "tipo": "Mobilidade",
+    "descricao": "Galope Imparável parece simples, mas nas mãos de Cavaleiro deslocamento rápido reposicionando o personagem.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Desafio de Honra",
+    "tipo": "Controle",
+    "descricao": "Executa Desafio de Honra do jeito que só Cavaleiro sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Formação de Ferro",
+    "tipo": "Dano",
+    "descricao": "Formação de Ferro é a assinatura de Cavaleiro em campo, e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Estocada Real",
+    "tipo": "Dano",
+    "descricao": "Ao usar Estocada Real, Cavaleiro dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Vigília Eterna",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ninguém espera Vigília Eterna: Cavaleiro fortalece atributos por tempo limitado em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Carga da Cavalaria Fantasma",
+    "tipo": "Ultimate",
+    "descricao": "Carga da Cavalaria Fantasma transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "nome": "Talia Vesper",
+  "classe": "Gladiador",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Talia Vesper - Gladiador.jpg",
+  "perfil": "res://assets/characters/profiles/Talia Vesper - Gladiador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/05_gladiador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Areia nos Olhos",
+    "tipo": "Controle",
+    "descricao": "É o truque favorito de Gladiador: Areia nos Olhos prende, lentifica ou enfraquece inimigos.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Rede e Tridente",
+    "tipo": "Controle",
+    "descricao": "Rede e Tridente parece simples, mas nas mãos de Gladiador prende, lentifica ou enfraquece inimigos.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Favor da Multidão",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Favor da Multidão do jeito que só Gladiador sabe: fortalece atributos por tempo limitado.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Corte de Abertura",
+    "tipo": "Dano",
+    "descricao": "Corte de Abertura é a assinatura de Gladiador em campo, e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Dança da Arena",
+    "tipo": "Dano",
+    "descricao": "Ao usar Dança da Arena, Gladiador dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Misericórdia Negada",
+    "tipo": "Cura",
+    "descricao": "Ninguém espera Misericórdia Negada: Gladiador restaura HP de aliados em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Cicatriz de Campeão",
+    "tipo": "Dano",
+    "descricao": "Cicatriz de Campeão transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Último de Pé",
+    "tipo": "Ultimate",
+    "descricao": "Com Último de Pé, Gladiador mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "nome": "Renjiro Kasai",
+  "classe": "Espadachim",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Renjiro Kasai - Espadachim.jpg",
+  "perfil": "res://assets/characters/profiles/Renjiro Kasai - Espadachim.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/06_espadachim.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Iaido Relâmpago",
+    "tipo": "Dano",
+    "descricao": "Iaido Relâmpago parece simples, mas nas mãos de Espadachim dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Folha Caindo",
+    "tipo": "Dano",
+    "descricao": "Executa Folha Caindo do jeito que só Espadachim sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Mil Cortes Invisíveis",
+    "tipo": "Dano",
+    "descricao": "Mil Cortes Invisíveis é a assinatura de Espadachim em campo, e dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Postura da Garça",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ao usar Postura da Garça, Espadachim fortalece atributos por tempo limitado, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Lâmina que Respira",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ninguém espera Lâmina que Respira: Espadachim fortalece atributos por tempo limitado em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Corte do Horizonte",
+    "tipo": "Dano",
+    "descricao": "Corte do Horizonte transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Olho Zen",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Olho Zen, Espadachim mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Um Corte, Um Destino",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Espadachim: Um Corte, Um Destino efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "nome": "Maelis Ventoalto",
+  "classe": "Lanceiro",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Maelis Ventoalto - Lanceiro.jpg",
+  "perfil": "res://assets/characters/profiles/Maelis Ventoalto - Lanceiro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/07_lanceiro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Alcance Fatal",
+    "tipo": "Dano",
+    "descricao": "Executa Alcance Fatal do jeito que só Lanceiro sabe: dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Chuva de Lanças",
+    "tipo": "Dano",
+    "descricao": "Chuva de Lanças é a assinatura de Lanceiro em campo, e dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Muralha de Pontas",
+    "tipo": "Defesa",
+    "descricao": "Ao usar Muralha de Pontas, Lanceiro gera escudo e reduz dano recebido, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Perfura-Couraças",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Perfura-Couraças: Lanceiro dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Salto do Falcão",
+    "tipo": "Mobilidade",
+    "descricao": "Salto do Falcão transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Girar e Varrer",
+    "tipo": "Dano",
+    "descricao": "Com Girar e Varrer, Lanceiro mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Ponto Vital",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Lanceiro: Ponto Vital dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Lança que Atravessa o Céu",
+    "tipo": "Ultimate",
+    "descricao": "Lança que Atravessa o Céu parece simples, mas nas mãos de Lanceiro efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "nome": "Korran Pedraforte",
+  "classe": "Bárbaro",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Korran Pedraforte - Bárbaro.jpg",
+  "perfil": "res://assets/characters/profiles/Korran Pedraforte - Bárbaro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/08_barbaro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Punho de Montanha",
+    "tipo": "Dano",
+    "descricao": "Punho de Montanha é a assinatura de Bárbaro em campo, e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Arrancar a Terra",
+    "tipo": "Dano",
+    "descricao": "Ao usar Arrancar a Terra, Bárbaro dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Pele de Pedra",
+    "tipo": "Defesa",
+    "descricao": "Ninguém espera Pele de Pedra: Bárbaro gera escudo e reduz dano recebido em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Investida de Rinoceronte",
+    "tipo": "Mobilidade",
+    "descricao": "Investida de Rinoceronte transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Quebra-Ossos",
+    "tipo": "Dano",
+    "descricao": "Com Quebra-Ossos, Bárbaro mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Grito que Treme o Vale",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Bárbaro: Grito que Treme o Vale fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Fome de Batalha",
+    "tipo": "Buff / Passiva",
+    "descricao": "Fome de Batalha parece simples, mas nas mãos de Bárbaro fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Terremoto Humano",
+    "tipo": "Ultimate",
+    "descricao": "Executa Terremoto Humano do jeito que só Bárbaro sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "nome": "Tenzin Aravelle",
+  "classe": "Monge",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Tenzin Aravelle - Monge.jpg",
+  "perfil": "res://assets/characters/profiles/Tenzin Aravelle - Monge.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/09_monge.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Palma do Vazio",
+    "tipo": "Dano",
+    "descricao": "Ao usar Palma do Vazio, Monge dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Rio Interior",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ninguém espera Rio Interior: Monge fortalece atributos por tempo limitado em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Chute do Lótus",
+    "tipo": "Dano",
+    "descricao": "Chute do Lótus transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Corpo de Sino",
+    "tipo": "Dano",
+    "descricao": "Com Corpo de Sino, Monge mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Respiração do Dragão",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Monge: Respiração do Dragão fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Toque que Paralisa",
+    "tipo": "Controle",
+    "descricao": "Toque que Paralisa parece simples, mas nas mãos de Monge prende, lentifica ou enfraquece inimigos.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Meditação em Combate",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Meditação em Combate do jeito que só Monge sabe: fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Punho que Apaga a Montanha",
+    "tipo": "Ultimate",
+    "descricao": "Punho que Apaga a Montanha é a assinatura de Monge em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "nome": "Elowen Bastilha",
+  "classe": "Guardião",
+  "categoria": "Combate Físico",
+  "imagem": "res://assets/characters/Elowen Bastilha - Guardião.jpg",
+  "perfil": "res://assets/characters/profiles/Elowen Bastilha - Guardião.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/10_guardiao.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Não Passarás",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Não Passarás: Guardião dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Correntes do Protetor",
+    "tipo": "Controle",
+    "descricao": "Correntes do Protetor transforma a luta porque prende, lentifica ou enfraquece inimigos.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Corpo-Escudo",
+    "tipo": "Defesa",
+    "descricao": "Com Corpo-Escudo, Guardião mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Raiz Inabalável",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Guardião: Raiz Inabalável dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Provocação Absoluta",
+    "tipo": "Controle",
+    "descricao": "Provocação Absoluta parece simples, mas nas mãos de Guardião prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Cúpula do Juramento",
+    "tipo": "Defesa",
+    "descricao": "Executa Cúpula do Juramento do jeito que só Guardião sabe: gera escudo e reduz dano recebido.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Dor Compartilhada",
+    "tipo": "Dano",
+    "descricao": "Dor Compartilhada é a assinatura de Guardião em campo, e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Fortaleza Viva",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Fortaleza Viva, Guardião efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.4,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "nome": "Nyra Corvane",
+  "classe": "Assassino",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Nyra Corvane - Assassino.jpg",
+  "perfil": "res://assets/characters/profiles/Nyra Corvane - Assassino.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/11_assassino.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Beijo da Viúva",
+    "tipo": "Dano",
+    "descricao": "Beijo da Viúva transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Passo sem Sombra",
+    "tipo": "Mobilidade",
+    "descricao": "Com Passo sem Sombra, Assassino mostra sua especialidade e deslocamento rápido reposicionando o personagem.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Veneno de Sete Segundos",
+    "tipo": "Controle",
+    "descricao": "É o truque favorito de Assassino: Veneno de Sete Segundos prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Desaparecer",
+    "tipo": "Mobilidade",
+    "descricao": "Desaparecer parece simples, mas nas mãos de Assassino deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Corte na Jugular",
+    "tipo": "Dano",
+    "descricao": "Executa Corte na Jugular do jeito que só Assassino sabe: dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Contrato Cumprido",
+    "tipo": "Dano",
+    "descricao": "Contrato Cumprido é a assinatura de Assassino em campo, e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Marca da Morte",
+    "tipo": "Controle",
+    "descricao": "Ao usar Marca da Morte, Assassino prende, lentifica ou enfraquece inimigos, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Noite sem Testemunhas",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Noite sem Testemunhas: Assassino efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "nome": "Perrin Fagulha",
+  "classe": "Ladrão",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Perrin Fagulha - Ladrão.jpg",
+  "perfil": "res://assets/characters/profiles/Perrin Fagulha - Ladrão.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/12_ladrao.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Dedos Leves",
+    "tipo": "Dano",
+    "descricao": "Com Dedos Leves, Ladrão mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Bolsa Cortada",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Ladrão: Bolsa Cortada dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Fumaça e Espelhos",
+    "tipo": "Dano",
+    "descricao": "Fumaça e Espelhos parece simples, mas nas mãos de Ladrão dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Pé de Ladrão",
+    "tipo": "Dano",
+    "descricao": "Executa Pé de Ladrão do jeito que só Ladrão sabe: dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Chave de Todas as Portas",
+    "tipo": "Dano",
+    "descricao": "Chave de Todas as Portas é a assinatura de Ladrão em campo, e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Troca de Lugar",
+    "tipo": "Mobilidade",
+    "descricao": "Ao usar Troca de Lugar, Ladrão deslocamento rápido reposicionando o personagem, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Sorte do Malandro",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ninguém espera Sorte do Malandro: Ladrão fortalece atributos por tempo limitado em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "O Grande Roubo",
+    "tipo": "Ultimate",
+    "descricao": "O Grande Roubo transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "nome": "Akari Tsukino",
+  "classe": "Ninja",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Akari Tsukino - Ninja.jpg",
+  "perfil": "res://assets/characters/profiles/Akari Tsukino - Ninja.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/13_ninja.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Shuriken Fantasma",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Ninja: Shuriken Fantasma dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Substituição por Tronco",
+    "tipo": "Dano",
+    "descricao": "Substituição por Tronco parece simples, mas nas mãos de Ninja dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Névoa Assassina",
+    "tipo": "Controle",
+    "descricao": "Executa Névoa Assassina do jeito que só Ninja sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Andar nas Paredes",
+    "tipo": "Mobilidade",
+    "descricao": "Andar nas Paredes é a assinatura de Ninja em campo, e deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Selo de Fogo",
+    "tipo": "Dano",
+    "descricao": "Ao usar Selo de Fogo, Ninja dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Eco de Si Mesmo",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Eco de Si Mesmo: Ninja dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Veneno de Sapo",
+    "tipo": "Controle",
+    "descricao": "Veneno de Sapo transforma a luta porque prende, lentifica ou enfraquece inimigos.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Mil Kunais da Lua",
+    "tipo": "Ultimate",
+    "descricao": "Com Mil Kunais da Lua, Ninja mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "nome": "Edrin Folhaverde",
+  "classe": "Arqueiro",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Edrin Folhaverde - Arqueiro.jpg",
+  "perfil": "res://assets/characters/profiles/Edrin Folhaverde - Arqueiro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/14_arqueiro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Flecha que Canta",
+    "tipo": "Dano",
+    "descricao": "Flecha que Canta parece simples, mas nas mãos de Arqueiro dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Tiro Curvo",
+    "tipo": "Dano",
+    "descricao": "Executa Tiro Curvo do jeito que só Arqueiro sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Olho de Falcão",
+    "tipo": "Buff / Passiva",
+    "descricao": "Olho de Falcão é a assinatura de Arqueiro em campo, e fortalece atributos por tempo limitado.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Chuva de Flechas",
+    "tipo": "Dano",
+    "descricao": "Ao usar Chuva de Flechas, Arqueiro dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Flecha Perfurante",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Flecha Perfurante: Arqueiro dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Passo e Solta",
+    "tipo": "Mobilidade",
+    "descricao": "Passo e Solta transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Vento a Favor",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Vento a Favor, Arqueiro mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Flecha que Apaga o Sol",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Arqueiro: Flecha que Apaga o Sol efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "nome": "Vera Olho-de-Prata",
+  "classe": "Atirador",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Vera Olho-de-Prata - Atirador.jpg",
+  "perfil": "res://assets/characters/profiles/Vera Olho-de-Prata - Atirador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/15_atirador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Respira, Atira",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Respira, Atira do jeito que só Atirador sabe: fortalece atributos por tempo limitado.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Um Tiro, Um Funeral",
+    "tipo": "Dano",
+    "descricao": "Um Tiro, Um Funeral é a assinatura de Atirador em campo, e dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Mira no Coração",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ao usar Mira no Coração, Atirador fortalece atributos por tempo limitado, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Recarga Relâmpago",
+    "tipo": "Mobilidade",
+    "descricao": "Ninguém espera Recarga Relâmpago: Atirador deslocamento rápido reposicionando o personagem em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Tiro Ricochete",
+    "tipo": "Dano",
+    "descricao": "Tiro Ricochete transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Cobertura Perfeita",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Cobertura Perfeita, Atirador mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Olho na Mira",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Atirador: Olho na Mira fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Bala Final",
+    "tipo": "Ultimate",
+    "descricao": "Bala Final parece simples, mas nas mãos de Atirador efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "nome": "Bram Carvalho",
+  "classe": "Caçador",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Bram Carvalho - Caçador.jpg",
+  "perfil": "res://assets/characters/profiles/Bram Carvalho - Caçador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/16_cacador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Armadilha de Urso",
+    "tipo": "Controle",
+    "descricao": "Armadilha de Urso é a assinatura de Caçador em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Isca Envenenada",
+    "tipo": "Dano",
+    "descricao": "Ao usar Isca Envenenada, Caçador dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Rastro Fresco",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Rastro Fresco: Caçador dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Rede de Espinhos",
+    "tipo": "Controle",
+    "descricao": "Rede de Espinhos transforma a luta porque prende, lentifica ou enfraquece inimigos.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Chamado da Presa",
+    "tipo": "Dano",
+    "descricao": "Com Chamado da Presa, Caçador mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Flecha Marcadora",
+    "tipo": "Controle",
+    "descricao": "É o truque favorito de Caçador: Flecha Marcadora prende, lentifica ou enfraquece inimigos.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Camuflagem Total",
+    "tipo": "Buff / Passiva",
+    "descricao": "Camuflagem Total parece simples, mas nas mãos de Caçador fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Caçada Selvagem",
+    "tipo": "Ultimate",
+    "descricao": "Executa Caçada Selvagem do jeito que só Caçador sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "nome": "Isolde Marivelle",
+  "classe": "Duelista",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Isolde Marivelle - Duelista.jpg",
+  "perfil": "res://assets/characters/profiles/Isolde Marivelle - Duelista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/17_duelista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Luva Lançada",
+    "tipo": "Dano",
+    "descricao": "Ao usar Luva Lançada, Duelista dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Riposte Perfeito",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Riposte Perfeito: Duelista dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Toque!",
+    "tipo": "Dano",
+    "descricao": "Toque! transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Dança de Lâminas",
+    "tipo": "Dano",
+    "descricao": "Com Dança de Lâminas, Duelista mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Finta Mortal",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Duelista: Finta Mortal dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Honra Ferida",
+    "tipo": "Dano",
+    "descricao": "Honra Ferida parece simples, mas nas mãos de Duelista dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Florete que Zomba",
+    "tipo": "Dano",
+    "descricao": "Executa Florete que Zomba do jeito que só Duelista sabe: dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Duelo ao Amanhecer",
+    "tipo": "Ultimate",
+    "descricao": "Duelo ao Amanhecer é a assinatura de Duelista em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "nome": "Lio Venturo",
+  "classe": "Acrobata",
+  "categoria": "Agilidade e Furtividade",
+  "imagem": "res://assets/characters/Lio Venturo - Acrobata.jpg",
+  "perfil": "res://assets/characters/profiles/Lio Venturo - Acrobata.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/18_acrobata.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Salto Mortal Duplo",
+    "tipo": "Mobilidade",
+    "descricao": "Ninguém espera Salto Mortal Duplo: Acrobata deslocamento rápido reposicionando o personagem em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Chute Giratório",
+    "tipo": "Dano",
+    "descricao": "Chute Giratório transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "SP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Equilíbrio Impossível",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Equilíbrio Impossível, Acrobata mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Trapézio Invisível",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Acrobata: Trapézio Invisível dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "SP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Rolamento e Golpe",
+    "tipo": "Mobilidade",
+    "descricao": "Rolamento e Golpe parece simples, mas nas mãos de Acrobata deslocamento rápido reposicionando o personagem.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Corpo de Borracha",
+    "tipo": "Dano",
+    "descricao": "Executa Corpo de Borracha do jeito que só Acrobata sabe: dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "SP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Pirueta Ofensiva",
+    "tipo": "Mobilidade",
+    "descricao": "Pirueta Ofensiva é a assinatura de Acrobata em campo, e deslocamento rápido reposicionando o personagem.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Espetáculo Final",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Espetáculo Final, Acrobata efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "SP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 1.0,
+     "SOR": 0.7,
+     "CRI": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "nome": "Mirelle Astrel",
+  "classe": "Mago",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Mirelle Astrel - Mago.jpg",
+  "perfil": "res://assets/characters/profiles/Mirelle Astrel - Mago.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/19_mago.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Míssil Arcano",
+    "tipo": "Dano",
+    "descricao": "Míssil Arcano transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Teleporte Curto",
+    "tipo": "Mobilidade",
+    "descricao": "Com Teleporte Curto, Mago mostra sua especialidade e deslocamento rápido reposicionando o personagem.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Barreira Prismática",
+    "tipo": "Defesa",
+    "descricao": "É o truque favorito de Mago: Barreira Prismática gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Raio em Cadeia",
+    "tipo": "Dano",
+    "descricao": "Raio em Cadeia parece simples, mas nas mãos de Mago dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Polimorfia Travessa",
+    "tipo": "Dano",
+    "descricao": "Executa Polimorfia Travessa do jeito que só Mago sabe: dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Chuva de Gelo e Fogo",
+    "tipo": "Dano",
+    "descricao": "Chuva de Gelo e Fogo é a assinatura de Mago em campo, e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Olho Arcano",
+    "tipo": "Buff / Passiva",
+    "descricao": "Ao usar Olho Arcano, Mago fortalece atributos por tempo limitado, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Palavra de Poder: Ruína",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Palavra de Poder: Ruína: Mago efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "nome": "Odran Celestino",
+  "classe": "Arquimago",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Odran Celestino - Arquimago.jpg",
+  "perfil": "res://assets/characters/profiles/Odran Celestino - Arquimago.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/20_arquimago.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Geometria Sagrada",
+    "tipo": "Dano",
+    "descricao": "Com Geometria Sagrada, Arquimago mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Dobra do Espaço",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Arquimago: Dobra do Espaço dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Biblioteca Viva",
+    "tipo": "Dano",
+    "descricao": "Biblioteca Viva parece simples, mas nas mãos de Arquimago dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Feitiço dentro do Feitiço",
+    "tipo": "Dano",
+    "descricao": "Executa Feitiço dentro do Feitiço do jeito que só Arquimago sabe: dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Anulação Absoluta",
+    "tipo": "Dano",
+    "descricao": "Anulação Absoluta é a assinatura de Arquimago em campo, e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Esfera de Aniquilação",
+    "tipo": "Invocação",
+    "descricao": "Ao usar Esfera de Aniquilação, Arquimago invoca um aliado que luta ao seu lado, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Tempo Emprestado",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Tempo Emprestado: Arquimago dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Reescrever a Realidade",
+    "tipo": "Ultimate",
+    "descricao": "Reescrever a Realidade transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "nome": "Sarya Brasa",
+  "classe": "Piromante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Sarya Brasa - Piromante.jpg",
+  "perfil": "res://assets/characters/profiles/Sarya Brasa - Piromante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/21_piromante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Mão em Chamas",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Piromante: Mão em Chamas dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Parede de Fogo",
+    "tipo": "Controle",
+    "descricao": "Parede de Fogo parece simples, mas nas mãos de Piromante prende, lentifica ou enfraquece inimigos.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Chuva de Brasas",
+    "tipo": "Dano",
+    "descricao": "Executa Chuva de Brasas do jeito que só Piromante sabe: dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Pele de Magma",
+    "tipo": "Defesa",
+    "descricao": "Pele de Magma é a assinatura de Piromante em campo, e gera escudo e reduz dano recebido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Explosão Controlada",
+    "tipo": "Dano",
+    "descricao": "Ao usar Explosão Controlada, Piromante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Fênix de Cinzas",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Fênix de Cinzas: Piromante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Coração de Vulcão",
+    "tipo": "Buff / Passiva",
+    "descricao": "Coração de Vulcão transforma a luta porque fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Sol em Miniatura",
+    "tipo": "Ultimate",
+    "descricao": "Com Sol em Miniatura, Piromante mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "nome": "Nivian Geada",
+  "classe": "Criomante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Nivian Geada - Criomante.jpg",
+  "perfil": "res://assets/characters/profiles/Nivian Geada - Criomante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/22_criomante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Toque Congelante",
+    "tipo": "Dano",
+    "descricao": "Toque Congelante parece simples, mas nas mãos de Criomante dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Nevasca Pessoal",
+    "tipo": "Dano",
+    "descricao": "Executa Nevasca Pessoal do jeito que só Criomante sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Prisão de Gelo",
+    "tipo": "Controle",
+    "descricao": "Prisão de Gelo é a assinatura de Criomante em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Lanças de Cristal",
+    "tipo": "Dano",
+    "descricao": "Ao usar Lanças de Cristal, Criomante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Sangue Frio",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Sangue Frio: Criomante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Espelho de Gelo",
+    "tipo": "Dano",
+    "descricao": "Espelho de Gelo transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Zero Absoluto",
+    "tipo": "Dano",
+    "descricao": "Com Zero Absoluto, Criomante mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Era Glacial",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Criomante: Era Glacial efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "nome": "Kaela Trovão",
+  "classe": "Eletromante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Kaela Trovão - Eletromante.jpg",
+  "perfil": "res://assets/characters/profiles/Kaela Trovão - Eletromante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/23_eletromante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Faísca Viva",
+    "tipo": "Dano",
+    "descricao": "Executa Faísca Viva do jeito que só Eletromante sabe: dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Corrente de Raios",
+    "tipo": "Dano",
+    "descricao": "Corrente de Raios é a assinatura de Eletromante em campo, e dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Campo Magnético",
+    "tipo": "Dano",
+    "descricao": "Ao usar Campo Magnético, Eletromante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Teleporte Elétrico",
+    "tipo": "Mobilidade",
+    "descricao": "Ninguém espera Teleporte Elétrico: Eletromante deslocamento rápido reposicionando o personagem em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Tempestade Engarrafada",
+    "tipo": "Invocação",
+    "descricao": "Tempestade Engarrafada transforma a luta porque invoca um aliado que luta ao seu lado.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Coração Bateria",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Coração Bateria, Eletromante mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Sobrecarga",
+    "tipo": "Mobilidade",
+    "descricao": "É o truque favorito de Eletromante: Sobrecarga deslocamento rápido reposicionando o personagem.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Céu Partido",
+    "tipo": "Ultimate",
+    "descricao": "Céu Partido parece simples, mas nas mãos de Eletromante efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "nome": "Darian Basalto",
+  "classe": "Geomante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Darian Basalto - Geomante.jpg",
+  "perfil": "res://assets/characters/profiles/Darian Basalto - Geomante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/24_geomante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Punho de Granito",
+    "tipo": "Dano",
+    "descricao": "Punho de Granito é a assinatura de Geomante em campo, e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Muro que Nasce",
+    "tipo": "Dano",
+    "descricao": "Ao usar Muro que Nasce, Geomante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Terremoto Dirigido",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Terremoto Dirigido: Geomante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Armadura de Quartzo",
+    "tipo": "Defesa",
+    "descricao": "Armadura de Quartzo transforma a luta porque gera escudo e reduz dano recebido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Areia Movediça",
+    "tipo": "Controle",
+    "descricao": "Com Areia Movediça, Geomante mostra sua especialidade e prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Chuva de Estalactites",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Geomante: Chuva de Estalactites dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Pulso da Terra",
+    "tipo": "Dano",
+    "descricao": "Pulso da Terra parece simples, mas nas mãos de Geomante dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Montanha que Anda",
+    "tipo": "Ultimate",
+    "descricao": "Executa Montanha que Anda do jeito que só Geomante sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "nome": "Lysandra Maré",
+  "classe": "Hidromante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Lysandra Maré - Hidromante.jpg",
+  "perfil": "res://assets/characters/profiles/Lysandra Maré - Hidromante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/25_hidromante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Chicote de Água",
+    "tipo": "Dano",
+    "descricao": "Ao usar Chicote de Água, Hidromante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Bolha que Afoga",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Bolha que Afoga: Hidromante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Maré que Puxa",
+    "tipo": "Dano",
+    "descricao": "Maré que Puxa transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Chuva que Cura e Fere",
+    "tipo": "Cura",
+    "descricao": "Com Chuva que Cura e Fere, Hidromante mostra sua especialidade e restaura HP de aliados.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Espelho d'Água",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Hidromante: Espelho d'Água dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Pressão Abissal",
+    "tipo": "Dano",
+    "descricao": "Pressão Abissal parece simples, mas nas mãos de Hidromante dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Dança das Correntes",
+    "tipo": "Controle",
+    "descricao": "Executa Dança das Correntes do jeito que só Hidromante sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Tsunami Pessoal",
+    "tipo": "Ultimate",
+    "descricao": "Tsunami Pessoal é a assinatura de Hidromante em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "nome": "Veyron Noctis",
+  "classe": "Necromante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Veyron Noctis - Necromante.jpg",
+  "perfil": "res://assets/characters/profiles/Veyron Noctis - Necromante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/26_necromante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Levantar Cadáver",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Levantar Cadáver: Necromante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Toque da Podridão",
+    "tipo": "Dano",
+    "descricao": "Toque da Podridão transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Exército de Ossos",
+    "tipo": "Dano",
+    "descricao": "Com Exército de Ossos, Necromante mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Drenar Alma",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Necromante: Drenar Alma dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Névoa da Morte",
+    "tipo": "Controle",
+    "descricao": "Névoa da Morte parece simples, mas nas mãos de Necromante prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Costurar Abominação",
+    "tipo": "Dano",
+    "descricao": "Executa Costurar Abominação do jeito que só Necromante sabe: dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Falar com os Mortos",
+    "tipo": "Dano",
+    "descricao": "Falar com os Mortos é a assinatura de Necromante em campo, e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Rei dos Cemitérios",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Rei dos Cemitérios, Necromante efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "nome": "Selene Miragem",
+  "classe": "Ilusionista",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Selene Miragem - Ilusionista.jpg",
+  "perfil": "res://assets/characters/profiles/Selene Miragem - Ilusionista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/27_ilusionista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Eu, Eu e Eu",
+    "tipo": "Dano",
+    "descricao": "Eu, Eu e Eu transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Chão que Não Existe",
+    "tipo": "Dano",
+    "descricao": "Com Chão que Não Existe, Ilusionista mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Monstro Imaginário",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Ilusionista: Monstro Imaginário dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Troca de Rostos",
+    "tipo": "Mobilidade",
+    "descricao": "Troca de Rostos parece simples, mas nas mãos de Ilusionista deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Labirinto Mental",
+    "tipo": "Controle",
+    "descricao": "Executa Labirinto Mental do jeito que só Ilusionista sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Dor Fantasma",
+    "tipo": "Dano",
+    "descricao": "Dor Fantasma é a assinatura de Ilusionista em campo, e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Teatro do Absurdo",
+    "tipo": "Dano",
+    "descricao": "Ao usar Teatro do Absurdo, Ilusionista dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Realidade é Sugestão",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Realidade é Sugestão: Ilusionista efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "nome": "Aurel Vésper",
+  "classe": "Cronomante",
+  "categoria": "Mágicas",
+  "imagem": "res://assets/characters/Aurel Vésper - Cronomante.jpg",
+  "perfil": "res://assets/characters/profiles/Aurel Vésper - Cronomante.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/28_cronomante.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Atrasar o Inimigo",
+    "tipo": "Dano",
+    "descricao": "Com Atrasar o Inimigo, Cronomante mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Acelerar a Si",
+    "tipo": "Mobilidade",
+    "descricao": "É o truque favorito de Cronomante: Acelerar a Si deslocamento rápido reposicionando o personagem.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Rebobinar Ferida",
+    "tipo": "Dano",
+    "descricao": "Rebobinar Ferida parece simples, mas nas mãos de Cronomante dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Bolha de Tempo Parado",
+    "tipo": "Dano",
+    "descricao": "Executa Bolha de Tempo Parado do jeito que só Cronomante sabe: dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Eco do Passado",
+    "tipo": "Dano",
+    "descricao": "Eco do Passado é a assinatura de Cronomante em campo, e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Ver 3 Segundos à Frente",
+    "tipo": "Dano",
+    "descricao": "Ao usar Ver 3 Segundos à Frente, Cronomante dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Envelhecer em Instantes",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Envelhecer em Instantes: Cronomante dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Apagar um Momento",
+    "tipo": "Ultimate",
+    "descricao": "Apagar um Momento transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.4,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "nome": "Amara Luzdourada",
+  "classe": "Sacerdote",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Amara Luzdourada - Sacerdote.jpg",
+  "perfil": "res://assets/characters/profiles/Amara Luzdourada - Sacerdote.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/29_sacerdote.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Prece que Fecha Feridas",
+    "tipo": "Cura",
+    "descricao": "É o truque favorito de Sacerdote: Prece que Fecha Feridas restaura HP de aliados.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Luz sobre os Caídos",
+    "tipo": "Dano",
+    "descricao": "Luz sobre os Caídos parece simples, mas nas mãos de Sacerdote dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Bênção da Manhã",
+    "tipo": "Cura",
+    "descricao": "Executa Bênção da Manhã do jeito que só Sacerdote sabe: restaura HP de aliados.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Purificar Veneno",
+    "tipo": "Controle",
+    "descricao": "Purificar Veneno é a assinatura de Sacerdote em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Círculo de Santuário",
+    "tipo": "Dano",
+    "descricao": "Ao usar Círculo de Santuário, Sacerdote dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Ressurreição Menor",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Ressurreição Menor: Sacerdote dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Voz que Acalma",
+    "tipo": "Dano",
+    "descricao": "Voz que Acalma transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Milagre Coletivo",
+    "tipo": "Ultimate",
+    "descricao": "Com Milagre Coletivo, Sacerdote mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "nome": "Tomas Valebrando",
+  "classe": "Clérigo",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Tomas Valebrando - Clérigo.jpg",
+  "perfil": "res://assets/characters/profiles/Tomas Valebrando - Clérigo.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/30_clerigo.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Escudo da Fé",
+    "tipo": "Defesa",
+    "descricao": "Escudo da Fé parece simples, mas nas mãos de Clérigo gera escudo e reduz dano recebido.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Expulsar o Mal",
+    "tipo": "Dano",
+    "descricao": "Executa Expulsar o Mal do jeito que só Clérigo sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Água Benta Explosiva",
+    "tipo": "Dano",
+    "descricao": "Água Benta Explosiva é a assinatura de Clérigo em campo, e dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Símbolo que Queima",
+    "tipo": "Dano",
+    "descricao": "Ao usar Símbolo que Queima, Clérigo dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Proteção contra a Morte",
+    "tipo": "Defesa",
+    "descricao": "Ninguém espera Proteção contra a Morte: Clérigo gera escudo e reduz dano recebido em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Julgamento e Perdão",
+    "tipo": "Dano",
+    "descricao": "Julgamento e Perdão transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Armadura de Orações",
+    "tipo": "Defesa",
+    "descricao": "Com Armadura de Orações, Clérigo mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Intervenção Divina",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Clérigo: Intervenção Divina efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "nome": "Eira Raizelva",
+  "classe": "Druida",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Eira Raizelva - Druida.jpg",
+  "perfil": "res://assets/characters/profiles/Eira Raizelva - Druida.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/31_druida.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Raízes que Abraçam",
+    "tipo": "Controle",
+    "descricao": "Executa Raízes que Abraçam do jeito que só Druida sabe: prende, lentifica ou enfraquece inimigos.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Virar Urso",
+    "tipo": "Invocação",
+    "descricao": "Virar Urso é a assinatura de Druida em campo, e invoca um aliado que luta ao seu lado.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Chuva de Esporos",
+    "tipo": "Dano",
+    "descricao": "Ao usar Chuva de Esporos, Druida dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Cura da Floresta",
+    "tipo": "Cura",
+    "descricao": "Ninguém espera Cura da Floresta: Druida restaura HP de aliados em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Chamado dos Lobos",
+    "tipo": "Invocação",
+    "descricao": "Chamado dos Lobos transforma a luta porque invoca um aliado que luta ao seu lado.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Pele de Casca",
+    "tipo": "Defesa",
+    "descricao": "Com Pele de Casca, Druida mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Sol e Lua",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Druida: Sol e Lua dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "A Floresta Acorda",
+    "tipo": "Ultimate",
+    "descricao": "A Floresta Acorda parece simples, mas nas mãos de Druida efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "nome": "Finnian Cordal",
+  "classe": "Bardo",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Finnian Cordal - Bardo.jpg",
+  "perfil": "res://assets/characters/profiles/Finnian Cordal - Bardo.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/32_bardo.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Canção que Cura",
+    "tipo": "Cura",
+    "descricao": "Canção que Cura é a assinatura de Bardo em campo, e restaura HP de aliados.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Nota que Quebra Vidro",
+    "tipo": "Dano",
+    "descricao": "Ao usar Nota que Quebra Vidro, Bardo dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Zombaria Mortal",
+    "tipo": "Controle",
+    "descricao": "Ninguém espera Zombaria Mortal: Bardo prende, lentifica ou enfraquece inimigos em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Dança Contagiante",
+    "tipo": "Dano",
+    "descricao": "Dança Contagiante transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "História que Inspira",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com História que Inspira, Bardo mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Silêncio!",
+    "tipo": "Controle",
+    "descricao": "É o truque favorito de Bardo: Silêncio! prende, lentifica ou enfraquece inimigos.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Solo Flamejante",
+    "tipo": "Dano",
+    "descricao": "Solo Flamejante parece simples, mas nas mãos de Bardo dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Sinfonia do Destino",
+    "tipo": "Ultimate",
+    "descricao": "Executa Sinfonia do Destino do jeito que só Bardo sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "nome": "Nahara Vidente",
+  "classe": "Oráculo",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Nahara Vidente - Oráculo.jpg",
+  "perfil": "res://assets/characters/profiles/Nahara Vidente - Oráculo.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/33_oraculo.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Vi Isso Acontecer",
+    "tipo": "Dano",
+    "descricao": "Ao usar Vi Isso Acontecer, Oráculo dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Carta da Morte",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Carta da Morte: Oráculo dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Carta da Torre",
+    "tipo": "Dano",
+    "descricao": "Carta da Torre transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Destino Trocado",
+    "tipo": "Mobilidade",
+    "descricao": "Com Destino Trocado, Oráculo mostra sua especialidade e deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Olho no Futuro",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Oráculo: Olho no Futuro fortalece atributos por tempo limitado.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Profecia à Força",
+    "tipo": "Dano",
+    "descricao": "Profecia à Força parece simples, mas nas mãos de Oráculo dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Fio da Vida",
+    "tipo": "Dano",
+    "descricao": "Executa Fio da Vida do jeito que só Oráculo sabe: dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Fim já Escrito",
+    "tipo": "Ultimate",
+    "descricao": "Fim já Escrito é a assinatura de Oráculo em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "nome": "Bastian Frasco",
+  "classe": "Alquimista",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Bastian Frasco - Alquimista.jpg",
+  "perfil": "res://assets/characters/profiles/Bastian Frasco - Alquimista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/34_alquimista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Frasco Explosivo",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Frasco Explosivo: Alquimista dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Poção de Gigante",
+    "tipo": "Dano",
+    "descricao": "Poção de Gigante transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Ácido Anti-Armadura",
+    "tipo": "Defesa",
+    "descricao": "Com Ácido Anti-Armadura, Alquimista mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Elixir de Velocidade",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Alquimista: Elixir de Velocidade dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Gás do Sono",
+    "tipo": "Controle",
+    "descricao": "Gás do Sono parece simples, mas nas mãos de Alquimista prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Transmutação",
+    "tipo": "Dano",
+    "descricao": "Executa Transmutação do jeito que só Alquimista sabe: dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Homúnculo Ajudante",
+    "tipo": "Invocação",
+    "descricao": "Homúnculo Ajudante é a assinatura de Alquimista em campo, e invoca um aliado que luta ao seu lado.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Pedra Filosofal Instável",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Pedra Filosofal Instável, Alquimista efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "nome": "Makoa Brumaforte",
+  "classe": "Xamã",
+  "categoria": "Suporte e Restauração",
+  "imagem": "res://assets/characters/Makoa Brumaforte - Xamã.jpg",
+  "perfil": "res://assets/characters/profiles/Makoa Brumaforte - Xamã.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/35_xama.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Totem da Cura",
+    "tipo": "Cura",
+    "descricao": "Totem da Cura transforma a luta porque restaura HP de aliados.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Espírito do Lobo",
+    "tipo": "Invocação",
+    "descricao": "Com Espírito do Lobo, Xamã mostra sua especialidade e invoca um aliado que luta ao seu lado.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Raio dos Ancestrais",
+    "tipo": "Invocação",
+    "descricao": "É o truque favorito de Xamã: Raio dos Ancestrais invoca um aliado que luta ao seu lado.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Dança da Chuva",
+    "tipo": "Dano",
+    "descricao": "Dança da Chuva parece simples, mas nas mãos de Xamã dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Possessão Amiga",
+    "tipo": "Dano",
+    "descricao": "Executa Possessão Amiga do jeito que só Xamã sabe: dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Totem Cospe-Fogo",
+    "tipo": "Dano",
+    "descricao": "Totem Cospe-Fogo é a assinatura de Xamã em campo, e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Falar com o Vento",
+    "tipo": "Dano",
+    "descricao": "Ao usar Falar com o Vento, Xamã dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Todos os Espíritos Juntos",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Todos os Espíritos Juntos: Xamã efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "MAG": 1.1,
+     "INT": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "nome": "Ilyan Vesperal",
+  "classe": "Invocador",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Ilyan Vesperal - Invocador.jpg",
+  "perfil": "res://assets/characters/profiles/Ilyan Vesperal - Invocador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/36_invocador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Círculo, Apareça!",
+    "tipo": "Dano",
+    "descricao": "Com Círculo, Apareça!, Invocador mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Golem de Barro",
+    "tipo": "Invocação",
+    "descricao": "É o truque favorito de Invocador: Golem de Barro invoca um aliado que luta ao seu lado.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Fada Travessa",
+    "tipo": "Invocação",
+    "descricao": "Fada Travessa parece simples, mas nas mãos de Invocador invoca um aliado que luta ao seu lado.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Elemental Aleatório",
+    "tipo": "Invocação",
+    "descricao": "Executa Elemental Aleatório do jeito que só Invocador sabe: invoca um aliado que luta ao seu lado.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Portal Instável",
+    "tipo": "Dano",
+    "descricao": "Portal Instável é a assinatura de Invocador em campo, e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Sacrificar Invocação",
+    "tipo": "Invocação",
+    "descricao": "Ao usar Sacrificar Invocação, Invocador invoca um aliado que luta ao seu lado, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Troca com a Criatura",
+    "tipo": "Mobilidade",
+    "descricao": "Ninguém espera Troca com a Criatura: Invocador deslocamento rápido reposicionando o personagem em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Legião de Um Só",
+    "tipo": "Ultimate",
+    "descricao": "Legião de Um Só transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "nome": "Mara Silvalférrea",
+  "classe": "Domador",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Mara Silvalférrea - Domador.jpg",
+  "perfil": "res://assets/characters/profiles/Mara Silvalférrea - Domador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/37_domador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Assobio que Chama",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Domador: Assobio que Chama dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Fera que Morde por Você",
+    "tipo": "Invocação",
+    "descricao": "Fera que Morde por Você parece simples, mas nas mãos de Domador invoca um aliado que luta ao seu lado.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Montaria de Batalha",
+    "tipo": "Dano",
+    "descricao": "Executa Montaria de Batalha do jeito que só Domador sabe: dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Carinho que Cura a Fera",
+    "tipo": "Cura",
+    "descricao": "Carinho que Cura a Fera é a assinatura de Domador em campo, e restaura HP de aliados.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Fúria Compartilhada",
+    "tipo": "Dano",
+    "descricao": "Ao usar Fúria Compartilhada, Domador dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Fera Fareja-Tesouro",
+    "tipo": "Invocação",
+    "descricao": "Ninguém espera Fera Fareja-Tesouro: Domador invoca um aliado que luta ao seu lado em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Vínculo de Sangue",
+    "tipo": "Buff / Passiva",
+    "descricao": "Vínculo de Sangue transforma a luta porque fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Rei das Feras",
+    "tipo": "Ultimate",
+    "descricao": "Com Rei das Feras, Domador mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "nome": "Soren Almalúz",
+  "classe": "Espiritualista",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Soren Almalúz - Espiritualista.jpg",
+  "perfil": "res://assets/characters/profiles/Soren Almalúz - Espiritualista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/38_espiritualista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Espírito Guardião",
+    "tipo": "Invocação",
+    "descricao": "Espírito Guardião parece simples, mas nas mãos de Espiritualista invoca um aliado que luta ao seu lado.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Vovó Guerreira Possuidora",
+    "tipo": "Dano",
+    "descricao": "Executa Vovó Guerreira Possuidora do jeito que só Espiritualista sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Lanterna das Almas",
+    "tipo": "Dano",
+    "descricao": "Lanterna das Almas é a assinatura de Espiritualista em campo, e dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Corpo Emprestado",
+    "tipo": "Dano",
+    "descricao": "Ao usar Corpo Emprestado, Espiritualista dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Sussurro do Além",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Sussurro do Além: Espiritualista dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Barreira de Ancestrais",
+    "tipo": "Defesa",
+    "descricao": "Barreira de Ancestrais transforma a luta porque gera escudo e reduz dano recebido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Atravessar Paredes",
+    "tipo": "Controle",
+    "descricao": "Com Atravessar Paredes, Espiritualista mostra sua especialidade e prende, lentifica ou enfraquece inimigos.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Conselho dos Mortos",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Espiritualista: Conselho dos Mortos efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "nome": "Vespera Damaris",
+  "classe": "Demonologista",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Vespera Damaris - Demonologista.jpg",
+  "perfil": "res://assets/characters/profiles/Vespera Damaris - Demonologista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/39_demonologista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Pacto de Sangue",
+    "tipo": "Dano",
+    "descricao": "Executa Pacto de Sangue do jeito que só Demonologista sabe: dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Demônio na Coleira",
+    "tipo": "Invocação",
+    "descricao": "Demônio na Coleira é a assinatura de Demonologista em campo, e invoca um aliado que luta ao seu lado.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Fogo do Inferno",
+    "tipo": "Dano",
+    "descricao": "Ao usar Fogo do Inferno, Demonologista dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Alma por Poder",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Alma por Poder: Demonologista dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Garras do Abismo",
+    "tipo": "Dano",
+    "descricao": "Garras do Abismo transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Portal para Baixo",
+    "tipo": "Dano",
+    "descricao": "Com Portal para Baixo, Demonologista mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Demônio Interior",
+    "tipo": "Invocação",
+    "descricao": "É o truque favorito de Demonologista: Demônio Interior invoca um aliado que luta ao seu lado.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Príncipe Demoníaco",
+    "tipo": "Ultimate",
+    "descricao": "Príncipe Demoníaco parece simples, mas nas mãos de Demonologista efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "nome": "Corvin Fio-de-Ouro",
+  "classe": "Marionetista",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Corvin Fio-de-Ouro - Marionetista.jpg",
+  "perfil": "res://assets/characters/profiles/Corvin Fio-de-Ouro - Marionetista.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/40_marionetista.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Fios Invisíveis",
+    "tipo": "Controle",
+    "descricao": "Fios Invisíveis é a assinatura de Marionetista em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Boneco que Explode",
+    "tipo": "Invocação",
+    "descricao": "Ao usar Boneco que Explode, Marionetista invoca um aliado que luta ao seu lado, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Você Dança pra Mim",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Você Dança pra Mim: Marionetista dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Troca com o Boneco",
+    "tipo": "Mobilidade",
+    "descricao": "Troca com o Boneco transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Boneco-Escudo",
+    "tipo": "Defesa",
+    "descricao": "Com Boneco-Escudo, Marionetista mostra sua especialidade e gera escudo e reduz dano recebido.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Mil Fios",
+    "tipo": "Controle",
+    "descricao": "É o truque favorito de Marionetista: Mil Fios prende, lentifica ou enfraquece inimigos.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Cortar os Fios",
+    "tipo": "Controle",
+    "descricao": "Cortar os Fios parece simples, mas nas mãos de Marionetista prende, lentifica ou enfraquece inimigos.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Teatro de Marionetes Humanas",
+    "tipo": "Ultimate",
+    "descricao": "Executa Teatro de Marionetes Humanas do jeito que só Marionetista sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "nome": "Tessa Engrenafina",
+  "classe": "Engenheiro Arcano",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Tessa Engrenafina - Engenheiro Arcano.jpg",
+  "perfil": "res://assets/characters/profiles/Tessa Engrenafina - Engenheiro Arcano.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/41_engenheiro_arcano.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Torreta que Pensa",
+    "tipo": "Invocação",
+    "descricao": "Ao usar Torreta que Pensa, Engenheiro Arcano invoca um aliado que luta ao seu lado, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Autômato Socador",
+    "tipo": "Invocação",
+    "descricao": "Ninguém espera Autômato Socador: Engenheiro Arcano invoca um aliado que luta ao seu lado em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Mochila a Jato Rúnica",
+    "tipo": "Dano",
+    "descricao": "Mochila a Jato Rúnica transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Mina Mágica",
+    "tipo": "Dano",
+    "descricao": "Com Mina Mágica, Engenheiro Arcano mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Reparo Instantâneo",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Engenheiro Arcano: Reparo Instantâneo dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Drone-Olho",
+    "tipo": "Invocação",
+    "descricao": "Drone-Olho parece simples, mas nas mãos de Engenheiro Arcano invoca um aliado que luta ao seu lado.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.0,
+     "MAG": 0.7
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Exoesqueleto Improvisado",
+    "tipo": "Dano",
+    "descricao": "Executa Exoesqueleto Improvisado do jeito que só Engenheiro Arcano sabe: dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Máquina de Guerra Pessoal",
+    "tipo": "Ultimate",
+    "descricao": "Máquina de Guerra Pessoal é a assinatura de Engenheiro Arcano em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 42,
+  "nome": "Orien Valdast",
+  "classe": "Conjurador",
+  "categoria": "Invocação e Controle",
+  "imagem": "res://assets/characters/Orien Valdast - Conjurador.jpg",
+  "perfil": "res://assets/characters/profiles/Orien Valdast - Conjurador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/42_conjurador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Espada do Nada",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Espada do Nada: Conjurador dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "MP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Ponte Instantânea",
+    "tipo": "Dano",
+    "descricao": "Ponte Instantânea transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Parede do Nada",
+    "tipo": "Controle",
+    "descricao": "Com Parede do Nada, Conjurador mostra sua especialidade e prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "MP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Chave Conjura",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Conjurador: Chave Conjura dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Chuva de Objetos",
+    "tipo": "Dano",
+    "descricao": "Chuva de Objetos parece simples, mas nas mãos de Conjurador dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "MP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Cofre Conjura",
+    "tipo": "Dano",
+    "descricao": "Executa Cofre Conjura do jeito que só Conjurador sabe: dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Armadura que Aparece",
+    "tipo": "Defesa",
+    "descricao": "Armadura que Aparece é a assinatura de Conjurador em campo, e gera escudo e reduz dano recebido.",
+    "custo": 35,
+    "custo_tipo": "MP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Cidade Conjura",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Cidade Conjura, Conjurador efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "INT": 1.1,
+     "MAG": 0.8
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "nome": "Kaelen Arclume",
+  "classe": "Cavaleiro Arcano",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Kaelen Arclume - Cavaleiro Arcano.jpg",
+  "perfil": "res://assets/characters/profiles/Kaelen Arclume - Cavaleiro Arcano.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/43_cavaleiro_arcano.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Espada em Chamas Azuis",
+    "tipo": "Dano",
+    "descricao": "Espada em Chamas Azuis transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Corte que Lança Feitiço",
+    "tipo": "Dano",
+    "descricao": "Com Corte que Lança Feitiço, Cavaleiro Arcano mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Armadura Rúnica Viva",
+    "tipo": "Defesa",
+    "descricao": "É o truque favorito de Cavaleiro Arcano: Armadura Rúnica Viva gera escudo e reduz dano recebido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Teleporte e Corta",
+    "tipo": "Mobilidade",
+    "descricao": "Teleporte e Corta parece simples, mas nas mãos de Cavaleiro Arcano deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Lâmina Rouba-Mana",
+    "tipo": "Dano",
+    "descricao": "Executa Lâmina Rouba-Mana do jeito que só Cavaleiro Arcano sabe: dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Postura Mago-Guerreiro",
+    "tipo": "Buff / Passiva",
+    "descricao": "Postura Mago-Guerreiro é a assinatura de Cavaleiro Arcano em campo, e fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Explosão no Impacto",
+    "tipo": "Dano",
+    "descricao": "Ao usar Explosão no Impacto, Cavaleiro Arcano dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Espada que é Cajado",
+    "tipo": "Ultimate",
+    "descricao": "Ninguém espera Espada que é Cajado: Cavaleiro Arcano efeito máximo e único da classe, muda o rumo da luta em um instante decisivo.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "nome": "Morcant Véu-Cinzento",
+  "classe": "Ceifador",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Morcant Véu-Cinzento - Ceifador.jpg",
+  "perfil": "res://assets/characters/profiles/Morcant Véu-Cinzento - Ceifador.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/44_ceifador.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Foice que Colhe Almas",
+    "tipo": "Dano",
+    "descricao": "Com Foice que Colhe Almas, Ceifador mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Passo entre Mortos",
+    "tipo": "Mobilidade",
+    "descricao": "É o truque favorito de Ceifador: Passo entre Mortos deslocamento rápido reposicionando o personagem.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Marca do Fim",
+    "tipo": "Controle",
+    "descricao": "Marca do Fim parece simples, mas nas mãos de Ceifador prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Drenar Anos de Vida",
+    "tipo": "Dano",
+    "descricao": "Executa Drenar Anos de Vida do jeito que só Ceifador sabe: dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Névoa do Cemitério",
+    "tipo": "Controle",
+    "descricao": "Névoa do Cemitério é a assinatura de Ceifador em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Corte que Não Sangra",
+    "tipo": "Dano",
+    "descricao": "Ao usar Corte que Não Sangra, Ceifador dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Você já Morreu",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Você já Morreu: Ceifador dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Hora da Colheita",
+    "tipo": "Ultimate",
+    "descricao": "Hora da Colheita transforma a luta porque efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "nome": "Alys Ventor",
+  "classe": "Espadachim Mágico",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Alys Ventor - Espadachim Mágico.jpg",
+  "perfil": "res://assets/characters/profiles/Alys Ventor - Espadachim Mágico.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/45_espadachim_magico.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Três Lâminas Flutuantes",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Espadachim Mágico: Três Lâminas Flutuantes dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Lâmina que Defende Sozinha",
+    "tipo": "Defesa",
+    "descricao": "Lâmina que Defende Sozinha parece simples, mas nas mãos de Espadachim Mágico gera escudo e reduz dano recebido.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Dança de Espadas",
+    "tipo": "Dano",
+    "descricao": "Executa Dança de Espadas do jeito que só Espadachim Mágico sabe: dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Espada de Gelo",
+    "tipo": "Dano",
+    "descricao": "Espada de Gelo é a assinatura de Espadachim Mágico em campo, e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Espada de Raio",
+    "tipo": "Dano",
+    "descricao": "Ao usar Espada de Raio, Espadachim Mágico dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Lâminas que Voltam",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Lâminas que Voltam: Espadachim Mágico dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Círculo de Lâminas",
+    "tipo": "Dano",
+    "descricao": "Círculo de Lâminas transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Tempestade de Aço Vivo",
+    "tipo": "Ultimate",
+    "descricao": "Com Tempestade de Aço Vivo, Espadachim Mágico mostra sua especialidade e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "nome": "Roderic Escamafria",
+  "classe": "Caçador de Dragões",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Roderic Escamafria - Caçador de Dragões.jpg",
+  "perfil": "res://assets/characters/profiles/Roderic Escamafria - Caçador de Dragões.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/46_cacador_de_dragoes.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Escama Quebrada",
+    "tipo": "Dano",
+    "descricao": "Escama Quebrada parece simples, mas nas mãos de Caçador de Dragões dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Lança Anti-Voo",
+    "tipo": "Dano",
+    "descricao": "Executa Lança Anti-Voo do jeito que só Caçador de Dragões sabe: dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Veneno de Dragão",
+    "tipo": "Controle",
+    "descricao": "Veneno de Dragão é a assinatura de Caçador de Dragões em campo, e prende, lentifica ou enfraquece inimigos.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Ponto Fraco",
+    "tipo": "Dano",
+    "descricao": "Ao usar Ponto Fraco, Caçador de Dragões dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Armadura de Escamas",
+    "tipo": "Defesa",
+    "descricao": "Ninguém espera Armadura de Escamas: Caçador de Dragões gera escudo e reduz dano recebido em um instante decisivo.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "DEF": 1.0,
+     "MAG": 0.4
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Grito que Desafia Dragão",
+    "tipo": "Buff / Passiva",
+    "descricao": "Grito que Desafia Dragão transforma a luta porque fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Corrente Prende-Asa",
+    "tipo": "Dano",
+    "descricao": "Com Corrente Prende-Asa, Caçador de Dragões mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Matador de Lendas",
+    "tipo": "Ultimate",
+    "descricao": "É o truque favorito de Caçador de Dragões: Matador de Lendas efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "nome": "Liora Vesper",
+  "classe": "Vampiro",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Liora Vesper - Vampiro.jpg",
+  "perfil": "res://assets/characters/profiles/Liora Vesper - Vampiro.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/47_vampiro.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Mordida que Cura",
+    "tipo": "Cura",
+    "descricao": "Executa Mordida que Cura do jeito que só Vampiro sabe: restaura HP de aliados.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.5
+   },
+   {
+    "slot": 2,
+    "nome": "Virar Morcegos",
+    "tipo": "Mobilidade",
+    "descricao": "Virar Morcegos é a assinatura de Vampiro em campo, e deslocamento rápido reposicionando o personagem.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Névoa de Sangue",
+    "tipo": "Controle",
+    "descricao": "Ao usar Névoa de Sangue, Vampiro prende, lentifica ou enfraquece inimigos, pegando o inimigo desprevenido.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Olhar que Domina",
+    "tipo": "Controle",
+    "descricao": "Ninguém espera Olhar que Domina: Vampiro prende, lentifica ou enfraquece inimigos em um instante decisivo.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Garras de Sangue",
+    "tipo": "Dano",
+    "descricao": "Garras de Sangue transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Fome Crescente",
+    "tipo": "Buff / Passiva",
+    "descricao": "Com Fome Crescente, Vampiro mostra sua especialidade e fortalece atributos por tempo limitado.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Coração que Não Bate",
+    "tipo": "Buff / Passiva",
+    "descricao": "É o truque favorito de Vampiro: Coração que Não Bate fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Noite Eterna Pessoal",
+    "tipo": "Ultimate",
+    "descricao": "Noite Eterna Pessoal parece simples, mas nas mãos de Vampiro efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 48,
+  "nome": "Nox Umbrel",
+  "classe": "Manipulador de Sombras",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Nox Umbrel - Manipulador de Sombras.jpg",
+  "perfil": "res://assets/characters/profiles/Nox Umbrel - Manipulador de Sombras.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/48_manipulador_de_sombras.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Sombra que Estrangula",
+    "tipo": "Dano",
+    "descricao": "Sombra que Estrangula é a assinatura de Manipulador de Sombras em campo, e dano direto com efeito próprio da classe.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Entrar na Sua Sombra",
+    "tipo": "Mobilidade",
+    "descricao": "Ao usar Entrar na Sua Sombra, Manipulador de Sombras deslocamento rápido reposicionando o personagem, pegando o inimigo desprevenido.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Tentáculos do Escuro",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Tentáculos do Escuro: Manipulador de Sombras dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Troca com a Sombra",
+    "tipo": "Mobilidade",
+    "descricao": "Troca com a Sombra transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Apagar a Luz",
+    "tipo": "Dano",
+    "descricao": "Com Apagar a Luz, Manipulador de Sombras mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Sombra que Copia Você",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Manipulador de Sombras: Sombra que Copia Você dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Medo do Escuro",
+    "tipo": "Dano",
+    "descricao": "Medo do Escuro parece simples, mas nas mãos de Manipulador de Sombras dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "O Escuro Tem Dentes",
+    "tipo": "Ultimate",
+    "descricao": "Executa O Escuro Tem Dentes do jeito que só Manipulador de Sombras sabe: efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 49,
+  "nome": "Seren Auralis",
+  "classe": "Transcendente",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Seren Auralis - Transcendente.jpg",
+  "perfil": "res://assets/characters/profiles/Seren Auralis - Transcendente.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/49_transcendente.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Corpo de Luz",
+    "tipo": "Dano",
+    "descricao": "Ao usar Corpo de Luz, Transcendente dano direto com efeito próprio da classe, pegando o inimigo desprevenido.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Toque que Desfaz",
+    "tipo": "Dano",
+    "descricao": "Ninguém espera Toque que Desfaz: Transcendente dano direto com efeito próprio da classe em um instante decisivo.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Flutuar sobre a Batalha",
+    "tipo": "Mobilidade",
+    "descricao": "Flutuar sobre a Batalha transforma a luta porque deslocamento rápido reposicionando o personagem.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "SOR": 0.8,
+     "ATK": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Energia que Vira Matéria",
+    "tipo": "Dano",
+    "descricao": "Com Energia que Vira Matéria, Transcendente mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Sem Forma, Sem Limite",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Transcendente: Sem Forma, Sem Limite dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Curar com a Própria Vida",
+    "tipo": "Cura",
+    "descricao": "Curar com a Própria Vida parece simples, mas nas mãos de Transcendente restaura HP de aliados.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "MAG": 1.2,
+     "INT": 0.8
+    },
+    "cura": true,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Explosão de Aura",
+    "tipo": "Buff / Passiva",
+    "descricao": "Executa Explosão de Aura do jeito que só Transcendente sabe: fortalece atributos por tempo limitado.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "SOR": 0.6,
+     "INT": 0.6
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Além do Humano",
+    "tipo": "Ultimate",
+    "descricao": "Além do Humano é a assinatura de Transcendente em campo, e efeito máximo e único da classe, muda o rumo da luta.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ },
+ {
+  "id": 50,
+  "nome": "Aurelian Voss",
+  "classe": "Soberano",
+  "categoria": "Especiais e Híbridas",
+  "imagem": "res://assets/characters/Aurelian Voss - Soberano.jpg",
+  "perfil": "res://assets/characters/profiles/Aurelian Voss - Soberano.jpg",
+  "sprite_sheet": "res://assets/sprite_sheets_pixel/50_soberano.png",
+  "habilidades": [
+   {
+    "slot": 1,
+    "nome": "Decreto: Ajoelhe-se",
+    "tipo": "Controle",
+    "descricao": "Ninguém espera Decreto: Ajoelhe-se: Soberano prende, lentifica ou enfraquece inimigos em um instante decisivo.",
+    "custo": 5,
+    "custo_tipo": "SP",
+    "cooldown": 3.0,
+    "nivel_desbloqueio": 1,
+    "poder_base": 20,
+    "escala": {
+     "INT": 0.7,
+     "SOR": 0.5
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 2,
+    "nome": "Exército Fantasma Real",
+    "tipo": "Dano",
+    "descricao": "Exército Fantasma Real transforma a luta porque dano direto com efeito próprio da classe.",
+    "custo": 10,
+    "custo_tipo": "MP",
+    "cooldown": 8.0,
+    "nivel_desbloqueio": 5,
+    "poder_base": 35,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 3,
+    "nome": "Coroa dos Elementos",
+    "tipo": "Dano",
+    "descricao": "Com Coroa dos Elementos, Soberano mostra sua especialidade e dano direto com efeito próprio da classe.",
+    "custo": 12,
+    "custo_tipo": "SP",
+    "cooldown": 6.0,
+    "nivel_desbloqueio": 10,
+    "poder_base": 45,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 4,
+    "nome": "Julgamento do Trono",
+    "tipo": "Dano",
+    "descricao": "É o truque favorito de Soberano: Julgamento do Trono dano direto com efeito próprio da classe.",
+    "custo": 15,
+    "custo_tipo": "MP",
+    "cooldown": 10.0,
+    "nivel_desbloqueio": 15,
+    "poder_base": 55,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 5,
+    "nome": "Tesouro que Vira Arma",
+    "tipo": "Dano",
+    "descricao": "Tesouro que Vira Arma parece simples, mas nas mãos de Soberano dano direto com efeito próprio da classe.",
+    "custo": 20,
+    "custo_tipo": "SP",
+    "cooldown": 14.0,
+    "nivel_desbloqueio": 20,
+    "poder_base": 70,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 6,
+    "nome": "Todos os Poderes, Um Só",
+    "tipo": "Dano",
+    "descricao": "Executa Todos os Poderes, Um Só do jeito que só Soberano sabe: dano direto com efeito próprio da classe.",
+    "custo": 25,
+    "custo_tipo": "MP",
+    "cooldown": 18.0,
+    "nivel_desbloqueio": 25,
+    "poder_base": 85,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 7,
+    "nome": "Reino em Miniatura",
+    "tipo": "Dano",
+    "descricao": "Reino em Miniatura é a assinatura de Soberano em campo, e dano direto com efeito próprio da classe.",
+    "custo": 35,
+    "custo_tipo": "SP",
+    "cooldown": 28.0,
+    "nivel_desbloqueio": 30,
+    "poder_base": 110,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   },
+   {
+    "slot": 8,
+    "nome": "Eu Sou a Lei da Realidade",
+    "tipo": "Ultimate",
+    "descricao": "Ao usar Eu Sou a Lei da Realidade, Soberano efeito máximo e único da classe, muda o rumo da luta, pegando o inimigo desprevenido.",
+    "custo": 60,
+    "custo_tipo": "MP",
+    "cooldown": 90.0,
+    "nivel_desbloqueio": 40,
+    "poder_base": 180,
+    "escala": {
+     "ATK": 0.8,
+     "MAG": 0.8,
+     "CRI": 0.3
+    },
+    "cura": false,
+    "roubo_de_vida": 0.0
+   }
+  ]
+ }
+]

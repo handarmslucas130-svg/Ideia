@@ -1,0 +1,842 @@
+class_name World
+extends Node2D
+## Mundo do jogo: mapa tile-based, jogador, inimigos, NPCs, baús, santuários,
+## loot, efeitos, missão e chefe.
+
+signal player_died
+signal victory
+signal toast_event(text: String)
+
+const TILE := 64
+const MAP_W := 64
+const MAP_H := 44
+const QUEST_TARGET := 8
+const SHRINE_TOTAL := 3
+
+const SPAWN_TILE := Vector2i(32, 30)
+const ELDER_TILE := Vector2i(29, 26)
+const MERCHANT_TILE := Vector2i(35, 26)
+const CASTLE_TILE := Vector2i(54, 4)
+const BOSS_TILE := Vector2i(54, 10)
+const SHRINE_TILES := [Vector2i(10, 8), Vector2i(58, 34), Vector2i(9, 40)]
+const CHEST_TILES := [Vector2i(24, 18), Vector2i(40, 20), Vector2i(50, 26), Vector2i(18, 36), Vector2i(55, 38), Vector2i(44, 12)]
+
+var data: Dictionary = {}
+var player: Player = null
+var tiles: TileMapLayer = null
+var entities: Node2D = null
+var enemies: Array = []
+var npcs: Array = []
+var chests: Array = []
+var shrines: Array = []
+var pickups: Array = []
+var damage_numbers: Array = []
+var fx_list: Array = []
+
+var rng := RandomNumberGenerator.new()
+var map_seed := 20261218
+var world_px := Vector2(MAP_W * TILE, MAP_H * TILE)
+var camera: Camera2D = null
+var clock := 0.0
+var shake_t := 0.0
+var shake_amp := 0.0
+
+var quest_state := 0  # 0 = não aceita, 1 = ativa, 2 = concluída
+var quest_kills := 0
+var kills := 0
+var shrines_found := 0
+var boss_defeated := false
+var boss: Enemy = null
+var finished := false
+var summon_t := 0.0
+var summon_power := 0.0
+var summon_tick := 0.0
+
+var _autosave_t := 0.0
+var _water_cells: Dictionary = {}
+var _reserved: Array = []
+
+
+func setup(char_id: int, saved: Dictionary = {}) -> void:
+	data = GameData.get_character(char_id)
+	rng.seed = map_seed
+	_build_tiles()
+	entities = Node2D.new()
+	entities.y_sort_enabled = true
+	add_child(entities)
+	_build_reserved()
+	_spawn_objects()
+	_spawn_enemies()
+
+	player = Player.new()
+	player.world = self
+	entities.add_child(player)
+	player.setup(data, saved)
+	player.global_position = cell_center(SPAWN_TILE.x, SPAWN_TILE.y)
+	if saved.has("pos") and typeof(saved["pos"]) == TYPE_ARRAY and (saved["pos"] as Array).size() >= 2:
+		player.global_position = Vector2(float(saved["pos"][0]), float(saved["pos"][1]))
+	player.died.connect(_on_player_died)
+
+	camera = Camera2D.new()
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 7.0
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(world_px.x)
+	camera.limit_bottom = int(world_px.y)
+	camera.zoom = Vector2(1.15, 1.15)
+	player.add_child(camera)
+	camera.make_current()
+
+	_restore(saved)
+	AudioManager.play_music("field")
+
+
+func cell_center(tx: float, ty: float) -> Vector2:
+	return Vector2((tx + 0.5) * TILE, (ty + 0.5) * TILE)
+
+
+# ------------------------------------------------------------------ mapa
+func _make_tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TILE, TILE)
+	var src := TileSetAtlasSource.new()
+	src.texture = load("res://assets/tiles/tileset.png")
+	src.texture_region_size = Vector2i(TILE, TILE)
+	for i in range(8):
+		src.create_tile(Vector2i(i % 4, i / 4))
+	ts.add_source(src, 0)
+	return ts
+
+
+func _build_tiles() -> void:
+	tiles = TileMapLayer.new()
+	tiles.tile_set = _make_tileset()
+	tiles.z_index = -5
+	add_child(tiles)
+	_generate_map()
+
+
+func _set_tile(tx: int, ty: int, idx: int) -> void:
+	if tx < 0 or ty < 0 or tx >= MAP_W or ty >= MAP_H:
+		return
+	tiles.set_cell(Vector2i(tx, ty), 0, Vector2i(idx % 4, idx / 4))
+
+
+func _generate_map() -> void:
+	_water_cells.clear()
+	# base: grama e variações
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			_set_tile(x, y, 1 if rng.randf() < 0.16 else 0)
+	# lago a oeste
+	var lake := Vector2i(12, 23)
+	for y in range(lake.y - 6, lake.y + 7):
+		for x in range(lake.x - 8, lake.x + 9):
+			var dx := float(x - lake.x) / 8.0
+			var dy := float(y - lake.y) / 6.0
+			if dx * dx + dy * dy <= 1.0:
+				_set_tile(x, y, 3)
+				_water_cells[Vector2i(x, y)] = true
+	# bosque a sudoeste
+	for i in range(90):
+		var bx := rng.randi_range(2, 18)
+		var by := rng.randi_range(29, MAP_H - 3)
+		if _water_cells.has(Vector2i(bx, by)) or _water_cells.has(Vector2i(bx + 1, by)) or _water_cells.has(Vector2i(bx, by + 1)):
+			continue
+		_set_tile(bx, by, 7)
+		if rng.randf() < 0.5:
+			_set_tile(bx + 1, by, 7)
+	# praia ao redor do lago
+	for y in range(lake.y - 7, lake.y + 8):
+		for x in range(lake.x - 9, lake.x + 10):
+			if _water_cells.has(Vector2i(x, y)):
+				continue
+			var dx := float(x - lake.x) / 9.0
+			var dy := float(y - lake.y) / 7.0
+			if dx * dx + dy * dy <= 1.0 and rng.randf() < 0.8:
+				_set_tile(x, y, 6)
+	# pátio do castelo (nordeste)
+	for y in range(2, 13):
+		for x in range(46, 62):
+			_set_tile(x, y, 4 if (x + y) % 5 != 0 else 5)
+	# caminhos de terra
+	var targets: Array = [ELDER_TILE, MERCHANT_TILE, CASTLE_TILE + Vector2i(0, 8),
+		SHRINE_TILES[0], SHRINE_TILES[1], SHRINE_TILES[2],
+		CHEST_TILES[0], CHEST_TILES[1], CHEST_TILES[2],
+		CHEST_TILES[3], CHEST_TILES[4], CHEST_TILES[5]]
+	for t in targets:
+		_carve_path(SPAWN_TILE, t, 2)
+
+
+func _carve_path(a: Vector2i, b: Vector2i, tile_idx: int = 2) -> void:
+	var x := a.x
+	var y := a.y
+	while x != b.x:
+		x += signi(b.x - x)
+		_carve_cell(x, y, tile_idx)
+	while y != b.y:
+		y += signi(b.y - y)
+		_carve_cell(x, y, tile_idx)
+
+
+func _carve_cell(x: int, y: int, tile_idx: int) -> void:
+	if x < 1 or y < 1 or x >= MAP_W - 1 or y >= MAP_H - 1:
+		return
+	if _water_cells.has(Vector2i(x, y)):
+		return
+	_set_tile(x, y, tile_idx)
+
+
+# ------------------------------------------------------------------ objetos
+func _build_reserved() -> void:
+	_reserved = [
+		cell_center(SPAWN_TILE.x, SPAWN_TILE.y),
+		cell_center(ELDER_TILE.x, ELDER_TILE.y),
+		cell_center(MERCHANT_TILE.x, MERCHANT_TILE.y),
+		cell_center(CASTLE_TILE.x, CASTLE_TILE.y),
+		cell_center(BOSS_TILE.x, BOSS_TILE.y),
+	]
+	for t in SHRINE_TILES:
+		_reserved.append(cell_center(t.x, t.y))
+	for t in CHEST_TILES:
+		_reserved.append(cell_center(t.x, t.y))
+
+
+func _is_reserved(pos: Vector2, radius: float) -> bool:
+	for r in _reserved:
+		if pos.distance_to(r) < radius:
+			return true
+	return false
+
+
+func _add_sprite_texture(path: String, pos: Vector2, scale_val: float, parent: Node = null) -> Sprite2D:
+	var spr := Sprite2D.new()
+	if ResourceLoader.exists(path):
+		spr.texture = load(path)
+	spr.scale = Vector2(scale_val, scale_val)
+	spr.position = pos
+	if parent != null:
+		parent.add_child(spr)
+	return spr
+
+
+func _add_static(tex_path: String, pos: Vector2, radius: float, scale_val: float = 1.0) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.position = pos
+	body.z_index = 1
+	var spr := _add_sprite_texture(tex_path, Vector2.ZERO, scale_val, body)
+	spr.name = "Sprite"
+	if radius > 0.0:
+		var col := CollisionShape2D.new()
+		var shape := CircleShape2D.new()
+		shape.radius = radius
+		col.shape = shape
+		body.add_child(col)
+	entities.add_child(body)
+	return body
+
+
+func _add_decoration(tex_path: String, pos: Vector2, scale_val: float = 1.0) -> Node2D:
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	_add_sprite_texture(tex_path, Vector2.ZERO, scale_val, node)
+	entities.add_child(node)
+	return node
+
+
+func _add_npc(kind: String, tex_path: String, pos: Vector2, label_text: String) -> void:
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	_add_sprite_texture(tex_path, Vector2.ZERO, 1.0, node)
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.position = Vector2(-60.0, -54.0)
+	lbl.size = Vector2(120.0, 18.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	lbl.add_theme_constant_override("outline_size", 4)
+	node.add_child(lbl)
+	entities.add_child(node)
+	npcs.append({"kind": kind, "pos": pos, "node": node})
+
+
+func _spawn_objects() -> void:
+	# castelo
+	_add_static("res://assets/sprites/objects/castle.png", cell_center(CASTLE_TILE.x, CASTLE_TILE.y), 95.0, 1.0)
+	# NPCs
+	_add_npc("elder", "res://assets/sprites/objects/npc_elder.png", cell_center(ELDER_TILE.x, ELDER_TILE.y), Loc.t("elder_name"))
+	_add_npc("merchant", "res://assets/sprites/objects/npc_merchant.png", cell_center(MERCHANT_TILE.x, MERCHANT_TILE.y), Loc.t("merchant_name"))
+	# santuários
+	for t in SHRINE_TILES:
+		var pos := cell_center(t.x, t.y)
+		var node := _add_static("res://assets/sprites/objects/shrine.png", pos, 26.0, 1.0)
+		shrines.append({"pos": pos, "found": false, "node": node})
+	# baús
+	for t in CHEST_TILES:
+		var pos := cell_center(t.x, t.y)
+		var node := _add_decoration("res://assets/sprites/objects/chest.png", pos, 0.9)
+		chests.append({"pos": pos, "opened": false, "node": node})
+	# árvores e rochas decorativas (com colisão)
+	var tree_tex := "res://assets/sprites/objects/tree.png"
+	var rock_tex := "res://assets/sprites/objects/rock.png"
+	var placed := 0
+	var guard := 0
+	while placed < 95 and guard < 900:
+		guard += 1
+		var tx := rng.randi_range(1, MAP_W - 2)
+		var ty := rng.randi_range(1, MAP_H - 2)
+		if _water_cells.has(Vector2i(tx, ty)):
+			continue
+		var pos := cell_center(tx, ty)
+		if _is_reserved(pos, 150.0):
+			continue
+		if rng.randf() < 0.72:
+			_add_static(tree_tex, pos, 16.0, 0.9)
+		else:
+			_add_static(rock_tex, pos, 20.0, 0.9)
+		placed += 1
+
+
+# ------------------------------------------------------------------ inimigos
+func _spawn_enemies() -> void:
+	var spawn_pos := cell_center(SPAWN_TILE.x, SPAWN_TILE.y)
+	var castle_pos := cell_center(CASTLE_TILE.x, CASTLE_TILE.y)
+	var count := 0
+	var guard := 0
+	while count < 26 and guard < 800:
+		guard += 1
+		var tx := rng.randi_range(2, MAP_W - 3)
+		var ty := rng.randi_range(2, MAP_H - 3)
+		if _water_cells.has(Vector2i(tx, ty)):
+			continue
+		var pos := cell_center(tx, ty)
+		if pos.distance_to(spawn_pos) < 420.0:
+			continue
+		if pos.distance_to(castle_pos) < 300.0:
+			continue
+		if _is_reserved(pos, 90.0):
+			continue
+		var lvl := clampi(1 + int(pos.distance_to(spawn_pos) / 420.0), 1, 8)
+		var kind := "slime"
+		var r := rng.randf()
+		if lvl >= 5 and r < 0.45:
+			kind = "skeleton"
+		elif lvl >= 3 and r < 0.65:
+			kind = "wolf"
+		elif r < 0.25:
+			kind = "wolf"
+		spawn_enemy(kind, lvl, pos)
+		count += 1
+	# chefe no pátio do castelo
+	spawn_enemy("boss", 1, cell_center(BOSS_TILE.x, BOSS_TILE.y))
+
+
+func spawn_enemy(kind: String, lvl: int, pos: Vector2) -> Enemy:
+	var e := Enemy.new()
+	e.world = self
+	e.setup(kind, lvl)
+	entities.add_child(e)
+	e.global_position = pos
+	enemies.append(e)
+	if kind == "boss":
+		boss = e
+	return e
+
+
+func clamp_enemy(e: Enemy) -> void:
+	e.global_position.x = clampf(e.global_position.x, 24.0, world_px.x - 24.0)
+	e.global_position.y = clampf(e.global_position.y, 24.0, world_px.y - 24.0)
+
+
+# ------------------------------------------------------------------ loop
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	clock += delta
+	if not finished and not player.dead:
+		_autosave_t += delta
+		if _autosave_t >= 20.0:
+			_autosave_t = 0.0
+			SaveManager.save_game(build_save())
+	if shake_t > 0.0:
+		shake_t -= delta
+		if camera != null:
+			camera.offset = Vector2(rng.randf_range(-shake_amp, shake_amp), rng.randf_range(-shake_amp, shake_amp))
+	elif camera != null and camera.offset != Vector2.ZERO:
+		camera.offset = Vector2.ZERO
+
+	if player.gold >= 100:
+		_unlock("ach_rich")
+
+	_update_pickups(delta)
+	_update_shrines()
+	_update_summon(delta)
+	_update_damage_numbers(delta)
+	_update_fx(delta)
+
+	if boss != null and is_instance_valid(boss) and boss.alive and not finished:
+		if player.global_position.distance_to(boss.global_position) < 800.0:
+			if AudioManager.music_name != "boss":
+				AudioManager.play_music("boss")
+		elif AudioManager.music_name == "boss":
+			AudioManager.play_music("field")
+
+
+func start_shake(amp: float, time: float) -> void:
+	if not bool(SaveManager.settings.get("shake", true)):
+		return
+	shake_amp = maxf(shake_amp, amp)
+	shake_t = maxf(shake_t, time)
+
+
+func _spawn_fx_ring(pos: Vector2, radius: float, color: Color, dur: float) -> void:
+	var ring := FxRing.new()
+	ring.radius = radius
+	ring.color = color
+	ring.position = pos
+	ring.z_index = 4
+	add_child(ring)
+	fx_list.append({"node": ring, "t": 0.0, "dur": dur})
+
+
+func spawn_damage_number(pos: Vector2, amount: int, is_crit: bool = false, color: Color = Color(1.0, 1.0, 1.0)) -> void:
+	if not bool(SaveManager.settings.get("damage_numbers", true)):
+		return
+	var lbl := Label.new()
+	lbl.text = str(amount) + ("!" if is_crit else "")
+	lbl.add_theme_font_size_override("font_size", 22 if is_crit else 16)
+	lbl.add_theme_color_override("font_color", color)
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.position = pos + Vector2(-8.0, -18.0)
+	lbl.z_index = 10
+	add_child(lbl)
+	damage_numbers.append({"node": lbl, "t": 0.0})
+
+
+func _update_damage_numbers(delta: float) -> void:
+	for d in damage_numbers.duplicate():
+		var node = d["node"]
+		if node == null or not is_instance_valid(node):
+			damage_numbers.erase(d)
+			continue
+		d["t"] = float(d["t"]) + delta
+		node.position.y -= 46.0 * delta
+		node.modulate.a = clampf(1.0 - float(d["t"]) / 0.8, 0.0, 1.0)
+		if float(d["t"]) >= 0.8:
+			node.queue_free()
+			damage_numbers.erase(d)
+
+
+func _update_fx(delta: float) -> void:
+	for f in fx_list.duplicate():
+		var node = f["node"]
+		if node == null or not is_instance_valid(node):
+			fx_list.erase(f)
+			continue
+		f["t"] = float(f["t"]) + delta
+		node.modulate.a = clampf(1.0 - float(f["t"]) / float(f["dur"]), 0.0, 1.0)
+		if float(f["t"]) >= float(f["dur"]):
+			node.queue_free()
+			fx_list.erase(f)
+
+
+# ------------------------------------------------------------------ loot
+func spawn_pickup(kind: String, pos: Vector2, value: int = 0) -> void:
+	var node := Node2D.new()
+	node.position = pos
+	var spr := Sprite2D.new()
+	match kind:
+		"coin":
+			spr.texture = load("res://assets/icons/items/coin.png")
+			spr.scale = Vector2(0.55, 0.55)
+		"potion":
+			spr.texture = load("res://assets/icons/items/potion.png")
+			spr.scale = Vector2(0.8, 0.8)
+		"crystal":
+			spr.texture = load("res://assets/icons/items/crystal.png")
+			spr.scale = Vector2(0.8, 0.8)
+	node.add_child(spr)
+	entities.add_child(node)
+	pickups.append({"node": node, "kind": kind, "value": value, "t": 0.0})
+
+
+func _update_pickups(delta: float) -> void:
+	for p in pickups.duplicate():
+		var node = p["node"]
+		if node == null or not is_instance_valid(node):
+			pickups.erase(p)
+			continue
+		p["t"] = float(p["t"]) + delta
+		if player.global_position.distance_to(node.global_position) < 80.0:
+			_collect_pickup(p)
+			pickups.erase(p)
+
+
+func _collect_pickup(p: Dictionary) -> void:
+	var kind := str(p["kind"])
+	var value := int(p["value"])
+	match kind:
+		"coin":
+			player.gold += maxi(1, value)
+			emit_signal("toast_event", Loc.t("gold_gain", [value]))
+		"potion":
+			player.potions += 1
+			toast_loc("potion_found")
+		"crystal":
+			player.gain_xp(25)
+			player.gold += 15
+			toast_loc("crystal_found")
+	AudioManager.play_sfx("coin")
+	var node = p["node"]
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+	player.stats_changed.emit()
+
+
+# ------------------------------------------------------------------ santuários
+func _update_shrines() -> void:
+	for i in range(shrines.size()):
+		if shrines[i]["found"]:
+			continue
+		if player.global_position.distance_to(shrines[i]["pos"]) < 85.0:
+			_discover_shrine(i)
+
+
+func _discover_shrine(i: int) -> void:
+	if shrines[i]["found"]:
+		return
+	shrines[i]["found"] = true
+	shrines_found += 1
+	var node = shrines[i].get("node")
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+		shrines[i]["node"] = null
+	player.gain_xp(40)
+	player.gold += 20
+	toast_loc("shrine_found", [shrines_found])
+	AudioManager.play_sfx("levelup")
+	_spawn_fx_ring(shrines[i]["pos"], 110.0, Color(0.45, 0.9, 1.0), 0.5)
+	if shrines_found >= SHRINE_TOTAL:
+		_unlock("ach_explorer")
+
+
+# ------------------------------------------------------------------ invocação
+func _update_summon(delta: float) -> void:
+	if summon_t <= 0.0:
+		return
+	summon_t -= delta
+	summon_tick -= delta
+	if summon_tick <= 0.0:
+		summon_tick = 0.8
+		var origin := player.global_position
+		for e in enemies.duplicate():
+			if is_instance_valid(e) and e.alive and origin.distance_to(e.global_position) <= 240.0:
+				e.take_damage(int(round(summon_power * 0.5)))
+		_spawn_fx_ring(origin, 240.0, Color(0.5, 0.9, 1.0, 0.8), 0.3)
+
+
+# ------------------------------------------------------------------ habilidades
+func execute_skill(skill: Dictionary, _idx: int) -> void:
+	var tipo := str(skill.get("tipo", "Dano"))
+	var stats := player.get_stats()
+	var pos := player.global_position
+	AudioManager.play_sfx("skill")
+	var dmg := Combat.skill_damage(skill, stats)
+	match tipo:
+		"Dano":
+			_damage_nearest(pos, 420.0, dmg)
+			_spawn_fx_ring(pos, 150.0, Color(0.95, 0.85, 0.45, 0.8), 0.25)
+		"Ultimate":
+			_damage_area(pos, 360.0, dmg)
+			_spawn_fx_ring(pos, 360.0, Color(1.0, 0.55, 0.2, 0.9), 0.45)
+			start_shake(10.0, 0.3)
+		"Defesa":
+			player.shield_hp = 0.25 * player.max_hp + float(skill.get("poder_base", 10))
+			player.shield_t = 6.0
+			_spawn_fx_ring(pos, 100.0, Color(0.45, 0.7, 1.0, 0.85), 0.3)
+		"Cura":
+			var amount_heal := Combat.heal_amount(skill, stats)
+			player.heal(amount_heal)
+			spawn_damage_number(pos + Vector2(0.0, -40.0), amount_heal, false, Color(0.45, 1.0, 0.55))
+			_spawn_fx_ring(pos, 90.0, Color(0.45, 1.0, 0.55, 0.85), 0.3)
+		"Mobilidade":
+			var dir := player.facing
+			if dir.length() < 0.1:
+				dir = Vector2.DOWN
+			player.global_position += dir.normalized() * 170.0
+			player.global_position.x = clampf(player.global_position.x, 24.0, world_px.x - 24.0)
+			player.global_position.y = clampf(player.global_position.y, 24.0, world_px.y - 24.0)
+			player.invuln_t = 0.5
+			_spawn_fx_ring(pos, 70.0, Color(0.7, 0.8, 1.0, 0.85), 0.25)
+		"Buff / Passiva":
+			player.buff_t = 6.0
+			_spawn_fx_ring(pos, 110.0, Color(1.0, 0.85, 0.3, 0.85), 0.3)
+		"Controle":
+			for e in enemies.duplicate():
+				if not is_instance_valid(e) or not e.alive:
+					continue
+				if pos.distance_to(e.global_position) <= 280.0:
+					e.stun(3.0)
+					e.take_damage(int(round(dmg * 0.4)))
+			_spawn_fx_ring(pos, 280.0, Color(0.6, 0.5, 1.0, 0.85), 0.35)
+		"Invocacao", "Invocação":
+			summon_t = 6.0
+			summon_power = float(dmg)
+			summon_tick = 0.0
+			_spawn_fx_ring(pos, 140.0, Color(0.5, 0.9, 1.0, 0.85), 0.35)
+		_:
+			_damage_nearest(pos, 380.0, dmg)
+
+
+func _damage_nearest(origin: Vector2, radius: float, dmg: int) -> void:
+	var nearest: Enemy = null
+	var best := radius
+	for e in enemies:
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		var d := origin.distance_to(e.global_position)
+		if d <= best:
+			best = d
+			nearest = e
+	if nearest != null:
+		var is_crit := Combat.roll_crit(player.crit, rng.randf())
+		var final_dmg := int(round(float(dmg) * Combat.CRIT_MULTIPLIER)) if is_crit else dmg
+		nearest.take_damage(final_dmg, is_crit)
+
+
+func _damage_area(origin: Vector2, radius: float, dmg: int) -> void:
+	for e in enemies.duplicate():
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if origin.distance_to(e.global_position) <= radius:
+			e.take_damage(dmg)
+
+
+func player_basic_attack(dmg: int, is_crit: bool) -> void:
+	var origin := player.global_position
+	for e in enemies.duplicate():
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if origin.distance_to(e.global_position) <= 92.0:
+			e.take_damage(dmg, is_crit)
+	_spawn_fx_ring(origin, 78.0, Color(1.0, 0.95, 0.7, 0.8), 0.18)
+	AudioManager.play_sfx("hit")
+
+
+# ------------------------------------------------------------------ eventos
+func on_enemy_killed(e: Enemy) -> void:
+	enemies.erase(e)
+	kills += 1
+	if quest_state == 1:
+		quest_kills += 1
+	player.gain_xp(int(e.xp_reward))
+	spawn_pickup("coin", e.global_position, int(e.gold_reward))
+	if rng.randf() < 0.18:
+		spawn_pickup("potion", e.global_position + Vector2(22.0, 0.0), 1)
+	_unlock("ach_first_kill")
+	player.stats_changed.emit()
+	if e.is_boss:
+		boss_defeated = true
+		finished = true
+		toast_loc("boss_defeated")
+		emit_signal("victory")
+
+
+func on_player_hurt(dmg: int) -> void:
+	AudioManager.play_sfx("hurt")
+	_spawn_fx_ring(player.global_position, 40.0, Color(1.0, 0.35, 0.35, 0.85), 0.15)
+	start_shake(6.0, 0.18)
+
+
+func on_player_level_up() -> void:
+	var lv := player.level
+	toast_loc("level_up", [lv])
+	AudioManager.play_sfx("levelup")
+	SaveManager.register_level(lv)
+	if lv >= 5:
+		_unlock("ach_level_5")
+
+
+func _on_player_died() -> void:
+	AudioManager.play_sfx("gameover")
+	AudioManager.stop_music()
+	emit_signal("player_died")
+
+
+func _unlock(id: String) -> void:
+	if SaveManager.unlock(id):
+		emit_signal("toast_event", Loc.t("achievement_unlocked") + Loc.t(id))
+
+
+func toast_loc(key: String, args: Array = []) -> void:
+	emit_signal("toast_event", Loc.t(key, args))
+
+
+# ------------------------------------------------------------------ interação
+func nearest_interaction() -> Dictionary:
+	if player == null:
+		return {}
+	for n in npcs:
+		if player.global_position.distance_to(n["pos"]) < 95.0:
+			return {"type": "npc", "kind": n["kind"]}
+	for i in range(chests.size()):
+		if not chests[i]["opened"] and player.global_position.distance_to(chests[i]["pos"]) < 85.0:
+			return {"type": "chest", "index": i}
+	return {}
+
+
+func interact() -> Dictionary:
+	var target := nearest_interaction()
+	if target.is_empty():
+		return target
+	if str(target["type"]) == "chest":
+		open_chest(int(target["index"]))
+	return target
+
+
+func open_chest(i: int) -> void:
+	if i < 0 or i >= chests.size() or chests[i]["opened"]:
+		return
+	chests[i]["opened"] = true
+	var pos: Vector2 = chests[i]["pos"]
+	var node = chests[i].get("node")
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+		chests[i]["node"] = null
+	toast_loc("chest_open")
+	spawn_pickup("coin", pos + Vector2(-18.0, 10.0), rng.randi_range(25, 60))
+	spawn_pickup("crystal", pos + Vector2(18.0, 10.0), 1)
+	if rng.randf() < 0.5:
+		spawn_pickup("potion", pos + Vector2(0.0, 26.0), 1)
+	AudioManager.play_sfx("coin")
+
+
+func can_complete_quest() -> bool:
+	return quest_state == 1 and quest_kills >= QUEST_TARGET
+
+
+func accept_quest() -> void:
+	if quest_state != 0:
+		return
+	quest_state = 1
+	toast_loc("quest_accepted")
+
+
+func complete_quest() -> void:
+	if not can_complete_quest():
+		return
+	quest_state = 2
+	player.gain_xp(100)
+	player.gold += 60
+	toast_loc("quest_done")
+	_unlock("ach_quest")
+	AudioManager.play_sfx("levelup")
+	player.stats_changed.emit()
+
+
+func buy_item(kind: String) -> bool:
+	var price := 0
+	match kind:
+		"potion":
+			price = 25
+		"atk":
+			price = 50
+		"def":
+			price = 50
+	if player.gold < price:
+		toast_loc("not_enough_gold")
+		AudioManager.play_sfx("ui")
+		return false
+	player.gold -= price
+	match kind:
+		"potion":
+			player.potions += 1
+			toast_loc("bought_potion")
+		"atk":
+			player.upgrades["atk"] = int(player.upgrades["atk"]) + 2
+			player.atk += 2
+			toast_loc("bought_atk")
+		"def":
+			player.upgrades["def"] = int(player.upgrades["def"]) + 2
+			player.defense += 2
+			toast_loc("bought_def")
+	AudioManager.play_sfx("coin")
+	player.stats_changed.emit()
+	return true
+
+
+# ------------------------------------------------------------------ save/load
+func _found_shrine_indices() -> Array:
+	var out: Array = []
+	for i in range(shrines.size()):
+		if shrines[i]["found"]:
+			out.append(i)
+	return out
+
+
+func _opened_chest_indices() -> Array:
+	var out: Array = []
+	for i in range(chests.size()):
+		if chests[i]["opened"]:
+			out.append(i)
+	return out
+
+
+func build_save() -> Dictionary:
+	return {
+		"character_id": int(data.get("id", 1)),
+		"level": player.level,
+		"xp": player.xp,
+		"gold": player.gold,
+		"hp": player.hp,
+		"sp": int(player.sp),
+		"mp": int(player.mp),
+		"pos": [player.global_position.x, player.global_position.y],
+		"quest_state": quest_state,
+		"quest_kills": quest_kills,
+		"kills": kills,
+		"shrines": _found_shrine_indices(),
+		"chests": _opened_chest_indices(),
+		"potions": player.potions,
+		"upgrades": player.upgrades.duplicate(),
+		"boss_defeated": boss_defeated,
+		"time": clock,
+		"map_seed": map_seed,
+	}
+
+
+func _restore(saved: Dictionary) -> void:
+	if saved.is_empty():
+		return
+	quest_state = int(saved.get("quest_state", 0))
+	quest_kills = int(saved.get("quest_kills", 0))
+	kills = int(saved.get("kills", 0))
+	for v in saved.get("shrines", []):
+		var i := int(v)
+		if i >= 0 and i < shrines.size() and not shrines[i]["found"]:
+			shrines[i]["found"] = true
+			shrines_found += 1
+			var node = shrines[i].get("node")
+			if node != null and is_instance_valid(node):
+				node.queue_free()
+				shrines[i]["node"] = null
+	for v in saved.get("chests", []):
+		var i := int(v)
+		if i >= 0 and i < chests.size() and not chests[i]["opened"]:
+			chests[i]["opened"] = true
+			var node = chests[i].get("node")
+			if node != null and is_instance_valid(node):
+				node.queue_free()
+				chests[i]["node"] = null
+	boss_defeated = bool(saved.get("boss_defeated", false))
+	if boss_defeated and boss != null and is_instance_valid(boss):
+		enemies.erase(boss)
+		boss.queue_free()
+		boss = null
+	clock = float(saved.get("time", 0.0))

@@ -1,0 +1,66 @@
+# CHECKLIST — Coroa de Eldergard
+
+Legenda: `[x]` concluído e verificado · `[~]` parcial (ver observação) · `[ ]` pendente
+
+## 1. Conceito e design
+- [x] **Gênero, público e referências** — RPG de ação 2D medieval, público 10+, referências em GDD §1–2.
+- [x] **Core loop** — explorar → combater → evoluir → missão/loja → chefe (GDD §3).
+- [x] **Regras, objetivos, vitória/derrota** — GDD §4; vitória ao matar o chefe, derrota com HP 0 (testado).
+- [x] **Progressão, dificuldade e balanceamento** — níveis 1–20, XP `50+40×nv`, inimigos nível 1–8 por distância, fórmulas e tabelas no GDD §6–9.
+- [x] **Game Design Document (GDD)** — `GDD.md` completo, com decisões registradas.
+
+## 2. Programação (núcleo)
+- [x] **Engine/linguagem e estrutura do projeto** — Godot 4.4.1 / GDScript, autoloads e pastas organizadas (`README.md`).
+- [x] **Game loop, cenas e máquina de estados** — `scripts/main.gd` com estados menu, seleção, jogo, pausa, game over, vitória e telas secundárias; testado no smoke test.
+- [~] **Input (teclado, mouse, touch, controle)** — teclado, mouse e toque (botões + joystick virtual) funcionam; **gamepad não implementado**.
+- [x] **Física e colisões** — `CharacterBody2D` do jogador, `StaticBody2D` em árvores/rochas/castelo/NPCs/santuários, limites do mapa (testado no mundo).
+- [x] **Câmera (seguir, limites, zoom, shake)** — `Camera2D` suavizada, zoom 1,15×, limites 4096×2816, shake configurável.
+- [x] **Movimento do jogador e mecânicas principais** — movimento 8 direções (WASD/setas/joystick), ataque, 8 habilidades, poção, interação.
+- [x] **IA de inimigos/NPCs e pathfinding** — IA de vagar/perseguir/atacar, atordoado, aggro do chefe; sem A* (campo aberto, decisão registrada no GDD §9).
+- [x] **Sistema de combate/dano/vida** — `Combat` + `Player` + `Enemy`, crítico, defesa, escudo, cura, 8 tipos de habilidade; testes unitários passando.
+- [x] **Itens, inventário, loot, economia** — poções, moedas, cristais, baús, drops, loja com 3 itens e upgrades permanentes.
+- [x] **Diálogos, quests, eventos** — diálogos do Ancião e do Mercador, missão de 8 abates com recompensa, toasts e conquistas.
+- [x] **Save/load e persistência** — `SaveManager` (save.json, settings.cfg, records.json), autosave 20 s, salvar manual, restaurar mundo; testado.
+- [x] **Gerador/editor de fases (tilemap)** — `World._generate_map()` determinístico em `TileMapLayer` 64×44 com tileset 4×2.
+
+## 3. Arte
+- [x] **Estilo visual e paleta** — 2D medieval, ouro/madeira escura, fontes Cinzel + EB Garamond (GDD §14).
+- [~] **Sprites e animações (idle, andar, atacar, morrer)** — sprites de heróis, inimigos e objetos presentes; movimento por posição, virar sprite, flash de dano e efeitos; **sem animações quadro a quadro**.
+- [~] **Tilesets e cenários, parallax** — tileset 4×2, lago, praia, bosque, pátio e caminhos; **parallax não implementado** (câmera top-down).
+- [x] **Efeitos visuais (partículas, hit, magia)** — anéis expansivos por tipo de habilidade, flash de impacto, números de dano flutuantes e tremor de tela (partículas não usadas).
+- [x] **Ícones de itens e habilidades** — 400 ícones de habilidade 128×128 + poção, moeda, espada, escudo, cristal.
+- [x] **Interface (HUD, menus, botões, fontes)** — construída em código, 1280×720, responsiva com `canvas_items`/`expand`.
+- [x] **Logo e arte de capa/loja** — capa `assets/ui/menu_bg.png` (1392×752), título estilizado no menu, ícone `icon.svg`; retratos 72×72.
+
+## 4. Áudio
+- [x] **Trilha por cena (menu, fase, chefe)** — `menu.wav`, `field.wav`, `boss.wav` em loop; troca automática perto do chefe.
+- [x] **Efeitos sonoros (passos, golpes, UI)** — ui, hit, hurt, coin, skill, step, levelup, victory, gameover.
+- [x] **Mixagem e controle de volume** — buses Music/SFX, sliders 0–100% nas Opções, persistidos.
+
+## 5. Interface e experiência
+- [x] **Menu principal, pausa, opções, créditos** — todos implementados e exercitados no smoke test.
+- [x] **Tutorial/onboarding** — painel na primeira partida com controles e objetivo; não reaparece depois.
+- [x] **Telas de game over e vitória** — com estatísticas, tentar novamente/jogar de novo e menu principal.
+- [x] **Configurações (áudio, controles, idioma)** — música, efeitos, PT/EN, tremor de tela, números de dano; controles exibidos no tutorial.
+- [x] **Feedback visual/sonoro e acessibilidade** — toasts, números de dano, anéis, sons; botões grandes, alto contraste, opções de tremor/números de dano, idiomas e volume.
+
+## 6. Conteúdo
+- [x] **Fases/mapas, chefes, inimigos** — 1 mapa aberto, 4 tipos de inimigo (3 comuns + chefe), 3 santuários, 6 baús, 2 NPCs.
+- [x] **Textos, história, localização (idiomas)** — `Loc` com ~120 chaves em PT e EN; história na intro do Ancião e nos créditos.
+- [x] **Conquistas, ranking** — 6 conquistas e ranking local (vitórias, melhor tempo, maior nível).
+
+## 7. Qualidade e performance
+- [x] **Testes de jogabilidade e bugs** — `data_test.mjs` (dados), `test_runner.tscn` (lógica/mundo), `smoke_runner.tscn` (UI e fluxos); todos passando em 18/12/2026.
+- [~] **Otimização (FPS, memória, tamanho)** — decisões de performance no GDD §17; **FPS/memória não medidos** (testes em headless). Peso do pacote (~200–270 MB por build) dominado pelos sprites originais dos 50 heróis.
+- [ ] **Testes em vários dispositivos/resoluções** — só headless e resolução 1280×720; falta testar em Android real e telas pequenas.
+
+## 8. Publicação
+- [x] **Build e empacotamento (Web, PC, Android)** — Linux (`builds/linux/CoroaDeEldergard.x86_64`), Windows (`builds/windows/CoroaDeEldergard.exe`), Web (`builds/web/index.html`) e Android (`builds/android/CoroaDeEldergard.apk`, assinado em debug e verificado com apksigner).
+- [~] **Página da loja, screenshots, trailer** — textos PT/EN e ficha técnica em `STORE.md` e roteiro do trailer; **screenshots e trailer reais pendentes** (exigem execução com renderização).
+- [x] **Política de privacidade, licenças, ícone** — `PRIVACY.md`, `LICENSES.md`, `icon.svg` e capa.
+- [~] **Analytics, monetização (anúncios/compras), atualizações** — decisão: jogo offline, sem anúncios/compras/analytics (GDD §19); atualizações via CHANGELOG + CI. *Integração de anúncios/analytics não feita por escolha de design.*
+
+## Entregáveis finais
+- Jogo jogável: sim (Godot 4.4.1, builds Linux e Android).
+- Lista de concluídos/pendentes: este arquivo + GDD §20.
+- Instruções para rodar e publicar: `README.md` e `STORE.md`.

@@ -1,0 +1,123 @@
+name: Build
+
+on:
+  push:
+    branches: [main, "freebuff/**"]
+  pull_request:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          include-templates: true
+          cache: true
+
+      - name: Prepare Android debug keystore
+        run: |
+          mkdir -p "$HOME/.local/share/godot/keystores"
+          KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
+          if [ ! -f "$KEYSTORE" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storepass android -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Configure Godot editor settings
+        run: |
+          mkdir -p ~/.config/godot
+          KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
+          cat > ~/.config/godot/editor_settings-4.4.tres <<EOF
+          [gd_resource type="EditorSettings" load_steps=2 format=3]
+
+          [resource]
+          export/android/debug_keystore = "$KEYSTORE"
+          export/android/debug_keystore_pass = "android"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          EOF
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Data and logic tests
+        run: |
+          node tests/data_test.mjs
+          godot --headless --path . res://tests/test_runner.tscn
+          godot --headless --path . res://tests/smoke_runner.tscn
+
+      - name: Build Linux
+        run: |
+          mkdir -p builds/linux
+          godot --headless --path . --export-release "Linux Desktop" builds/linux/CoroaDeEldergard.x86_64
+
+      - name: Build Windows
+        run: |
+          mkdir -p builds/windows
+          godot --headless --path . --export-release "Windows Desktop" builds/windows/CoroaDeEldergard.exe
+
+      - name: Build Web
+        run: |
+          mkdir -p builds/web
+          godot --headless --path . --export-release "Web" builds/web/index.html
+
+      - name: Build Android
+        run: |
+          mkdir -p builds/android
+          godot --headless --path . --export-debug "Android" builds/android/CoroaDeEldergard.apk
+          BUILD_TOOLS=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
+          if ! "$BUILD_TOOLS/apksigner" verify builds/android/CoroaDeEldergard.apk >/dev/null 2>&1; then
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$HOME/.local/share/godot/keystores/debug.keystore" \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --out builds/android/CoroaDeEldergard-signed.apk builds/android/CoroaDeEldergard.apk
+            mv builds/android/CoroaDeEldergard-signed.apk builds/android/CoroaDeEldergard.apk
+          fi
+          "$BUILD_TOOLS/apksigner" verify builds/android/CoroaDeEldergard.apk
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v5
+        with:
+          name: linux-build
+          path: builds/linux/CoroaDeEldergard.x86_64
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v5
+        with:
+          name: windows-build
+          path: builds/windows/CoroaDeEldergard.exe
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v5
+        with:
+          name: web-build
+          path: builds/web/
+
+      - name: Upload Android build
+        uses: actions/upload-artifact@v5
+        with:
+          name: android-build
+          path: builds/android/CoroaDeEldergard.apk

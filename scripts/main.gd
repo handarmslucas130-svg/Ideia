@@ -1,0 +1,1283 @@
+extends Node
+## Controla o fluxo do jogo: menu, seleção de personagem, partida, pausa,
+## configurações, conquistas, ranking, créditos, game over e vitória.
+
+const MENU_BG := "res://assets/ui/menu_bg.png"
+
+var ui_layer: CanvasLayer
+var ui_root: Control
+var theme_res: Theme
+var _font_title: Font
+var _font_body: Font
+
+var world: World = null
+var hud_layer: CanvasLayer
+var hud: Dictionary = {}
+var state := "menu"
+var selected_char_id := 1
+var last_char_id := 1
+var settings_back := "menu"
+
+var _toast_label: Label = null
+var _toast_t := 0.0
+var _toast_text := ""
+var _toast_queue: Array = []
+var _pause_panel: Control = null
+var _settings_panel: Control = null
+var _dialogue_panel: Control = null
+var _tutorial_panel: Control = null
+var _over_panel: Control = null
+var _victory_panel: Control = null
+var _details_box: VBoxContainer = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if ResourceLoader.exists("res://assets/fonts/Cinzel.ttf"):
+		_font_title = load("res://assets/fonts/Cinzel.ttf")
+	if ResourceLoader.exists("res://assets/fonts/EBGaramond.ttf"):
+		_font_body = load("res://assets/fonts/EBGaramond.ttf")
+	theme_res = Theme.new()
+	if _font_body != null:
+		theme_res.default_font = _font_body
+	theme_res.default_font_size = 18
+	ui_layer = CanvasLayer.new()
+	ui_layer.layer = 10
+	ui_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(ui_layer)
+	show_menu()
+
+
+# =================================================================== helpers
+func _label(text: String, size: int = 18, color: Color = Color(0.92, 0.9, 0.85), title: bool = false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if title and _font_title != null:
+		l.add_theme_font_override("font", _font_title)
+	return l
+
+
+func _panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.09, 0.08, 0.07, 0.95)
+	sb.border_color = Color(0.78, 0.62, 0.32, 1.0)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(14)
+	return sb
+
+
+func _style_button(b: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.14, 0.12, 0.1, 0.96)
+	normal.border_color = Color(0.62, 0.5, 0.28)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(8)
+	normal.set_content_margin_all(8)
+	var hover: StyleBoxFlat = normal.duplicate()
+	hover.bg_color = Color(0.22, 0.18, 0.12, 0.98)
+	hover.border_color = Color(0.95, 0.78, 0.4)
+	var pressed: StyleBoxFlat = normal.duplicate()
+	pressed.bg_color = Color(0.3, 0.24, 0.15)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.add_theme_stylebox_override("focus", hover)
+	b.add_theme_color_override("font_color", Color(0.94, 0.9, 0.82))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.75))
+
+
+func _button(text: String, cb: Callable, min_size: Vector2 = Vector2(260, 46), size: int = 20) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = min_size
+	b.add_theme_font_size_override("font_size", size)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(_on_ui_sound)
+	b.pressed.connect(cb)
+	_style_button(b)
+	return b
+
+
+func _on_ui_sound() -> void:
+	AudioManager.play_sfx("ui")
+
+
+func _spacer(h: float) -> Control:
+	var s := Control.new()
+	s.custom_minimum_size = Vector2(0, h)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return s
+
+
+func _make_root() -> Control:
+	for c in ui_layer.get_children():
+		c.queue_free()
+	ui_root = Control.new()
+	ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.theme = theme_res
+	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_layer.add_child(ui_root)
+	return ui_root
+
+
+func _add_bg(texture_path: String = "") -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.07, 0.08, 0.11)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(bg)
+	if texture_path != "" and ResourceLoader.exists(texture_path):
+		var tr := TextureRect.new()
+		tr.texture = load(texture_path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_root.add_child(tr)
+		var dim := ColorRect.new()
+		dim.color = Color(0.02, 0.02, 0.05, 0.6)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_root.add_child(dim)
+
+
+func _make_overlay_panel() -> Array:
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.02, 0.04, 0.65)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(dim)
+	ui_root.add_child(overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.custom_minimum_size = Vector2(400, 0)
+	panel.add_child(v)
+	return [overlay, v]
+
+
+func _fmt_time(t: float) -> String:
+	return "%02d:%02d" % [int(t) / 60, int(t) % 60]
+
+
+# =================================================================== menu
+func show_menu() -> void:
+	get_tree().paused = false
+	state = "menu"
+	_clear_world()
+	_make_root()
+	_add_bg(MENU_BG)
+	AudioManager.play_music("menu")
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(center)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 9)
+	center.add_child(v)
+
+	var title := _label(Loc.t("game_title"), 52, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02))
+	title.add_theme_constant_override("outline_size", 10)
+	v.add_child(title)
+	var sub := _label(Loc.t("game_subtitle"), 20, Color(0.9, 0.87, 0.8))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
+	v.add_child(_spacer(14))
+
+	v.add_child(_button(Loc.t("play"), show_char_select, Vector2(360, 48)))
+	if SaveManager.has_save():
+		v.add_child(_button(Loc.t("continue"), _continue_game, Vector2(360, 48)))
+	v.add_child(_button(Loc.t("achievements"), _show_achievements, Vector2(360, 48)))
+	v.add_child(_button(Loc.t("ranking"), _show_ranking, Vector2(360, 48)))
+	v.add_child(_button(Loc.t("options"), _show_settings.bind("menu"), Vector2(360, 48)))
+	v.add_child(_button(Loc.t("credits"), _show_credits, Vector2(360, 48)))
+	v.add_child(_button(Loc.t("quit"), _on_quit, Vector2(360, 48)))
+
+	var ver := _label(Loc.t("version"), 13, Color(0.62, 0.6, 0.52))
+	ver.anchor_left = 1.0
+	ver.anchor_top = 1.0
+	ver.anchor_right = 1.0
+	ver.anchor_bottom = 1.0
+	ver.offset_left = -90.0
+	ver.offset_top = -28.0
+	ver.offset_right = -12.0
+	ver.offset_bottom = -6.0
+	ui_root.add_child(ver)
+
+
+func _on_quit() -> void:
+	get_tree().quit()
+
+
+func _continue_game() -> void:
+	var saved := SaveManager.load_game()
+	if saved.is_empty():
+		show_menu()
+		return
+	start_game(int(saved.get("character_id", 1)), saved)
+
+
+# =================================================================== seleção de personagem
+func show_char_select() -> void:
+	get_tree().paused = false
+	state = "menu"
+	_make_root()
+	_add_bg("")
+	AudioManager.play_music("menu")
+
+	var header := _label(Loc.t("choose_hero"), 34, Color(0.97, 0.83, 0.45), true)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.anchor_left = 0.0
+	header.anchor_right = 1.0
+	header.offset_top = 12.0
+	header.offset_bottom = 60.0
+	ui_root.add_child(header)
+
+	var main := HBoxContainer.new()
+	main.anchor_left = 0.0
+	main.anchor_top = 0.0
+	main.anchor_right = 1.0
+	main.anchor_bottom = 1.0
+	main.offset_left = 16.0
+	main.offset_top = 70.0
+	main.offset_right = -16.0
+	main.offset_bottom = -72.0
+	main.add_theme_constant_override("separation", 12)
+	ui_root.add_child(main)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	main.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+
+	for c in GameData.all_characters():
+		var b := Button.new()
+		var nome := str(c.get("nome", ""))
+		var classe := str(c.get("classe", ""))
+		b.text = "%s\n  %s" % [nome, classe]
+		var cid := int(c.get("id", 1))
+		var portrait_path := "res://assets/ui/portraits/%02d.png" % cid
+		if ResourceLoader.exists(portrait_path):
+			b.icon = load(portrait_path)
+		b.custom_minimum_size = Vector2(286, 78)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 15)
+		_style_button(b)
+		b.pressed.connect(_on_char_selected.bind(cid))
+		grid.add_child(b)
+
+	var details_panel := PanelContainer.new()
+	details_panel.custom_minimum_size = Vector2(430, 0)
+	details_panel.add_theme_stylebox_override("panel", _panel_style())
+	main.add_child(details_panel)
+	_details_box = VBoxContainer.new()
+	_details_box.add_theme_constant_override("separation", 6)
+	details_panel.add_child(_details_box)
+
+	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
+	back_btn.anchor_left = 0.0
+	back_btn.anchor_top = 1.0
+	back_btn.anchor_right = 0.0
+	back_btn.anchor_bottom = 1.0
+	back_btn.offset_left = 16.0
+	back_btn.offset_top = -60.0
+	back_btn.offset_right = 216.0
+	back_btn.offset_bottom = -16.0
+	ui_root.add_child(back_btn)
+
+	var start_btn := _button(Loc.t("start_adventure"), _on_start_adventure, Vector2(270, 44), 22)
+	start_btn.anchor_left = 1.0
+	start_btn.anchor_top = 1.0
+	start_btn.anchor_right = 1.0
+	start_btn.anchor_bottom = 1.0
+	start_btn.offset_left = -286.0
+	start_btn.offset_top = -60.0
+	start_btn.offset_right = -16.0
+	start_btn.offset_bottom = -16.0
+	ui_root.add_child(start_btn)
+
+	_on_char_selected(selected_char_id)
+
+
+func _on_start_adventure() -> void:
+	start_game(selected_char_id)
+
+
+func _on_char_selected(id: int) -> void:
+	selected_char_id = id
+	_refresh_details()
+
+
+func _refresh_details() -> void:
+	if _details_box == null or not is_instance_valid(_details_box):
+		return
+	for ch in _details_box.get_children():
+		ch.queue_free()
+	var c := GameData.get_character(selected_char_id)
+	if c.is_empty():
+		return
+	var nome := str(c.get("nome", ""))
+	var classe := str(c.get("classe", ""))
+	var cat := str(c.get("categoria", ""))
+
+	var prof := TextureRect.new()
+	var prof_path := str(c.get("perfil", ""))
+	if prof_path != "" and ResourceLoader.exists(prof_path):
+		prof.texture = load(prof_path)
+	prof.custom_minimum_size = Vector2(0, 140)
+	prof.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	prof.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_details_box.add_child(prof)
+
+	_details_box.add_child(_label(nome, 26, Color(0.97, 0.83, 0.45), true))
+	_details_box.add_child(_label("%s  -  %s" % [classe, cat], 15, Color(0.88, 0.85, 0.78)))
+
+	var st := GameData.stats_for_level(c, 1)
+	_details_box.add_child(_label("%s %d   %s %d   %s %d" % [Loc.t("hp"), st["hp"], Loc.t("sp"), st["sp"], Loc.t("mp"), st["mp"]], 14, Color(0.86, 0.86, 0.8)))
+	_details_box.add_child(_label("ATK %d  DEF %d  MAG %d  INT %d  SOR %d  Crit %.0f%%  Vel %d" % [st["atk"], st["def"], st["mag"], st["intel"], st["sor"], st["crit"], st["speed"]], 13, Color(0.86, 0.86, 0.8)))
+
+	_details_box.add_child(_label(Loc.t("skills"), 18, Color(0.97, 0.83, 0.45), true))
+	var skills_scroll := ScrollContainer.new()
+	skills_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	skills_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_details_box.add_child(skills_scroll)
+	var skills_v := VBoxContainer.new()
+	skills_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skills_v.add_theme_constant_override("separation", 4)
+	skills_scroll.add_child(skills_v)
+
+	var cid := selected_char_id
+	var habs: Array = c.get("habilidades", [])
+	for i in range(habs.size()):
+		var s: Dictionary = habs[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var ic := TextureRect.new()
+		ic.custom_minimum_size = Vector2(42, 42)
+		ic.texture = GameData.skill_icon_texture(cid, int(s.get("slot", i + 1)))
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(ic)
+		var txt := "%s (%s)\n%s %d %s  |  %s" % [
+			str(s.get("nome", "")), str(s.get("tipo", "")),
+			"SP/MP", int(s.get("custo", 0)), str(s.get("custo_tipo", "SP")),
+			Loc.t("unlock_at", [Combat.skill_unlock_level(s)]),
+		]
+		var lbl := _label(txt, 12, Color(0.9, 0.88, 0.82))
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size = Vector2(300, 0)
+		row.add_child(lbl)
+		skills_v.add_child(row)
+
+
+# =================================================================== partida
+func _clear_world() -> void:
+	get_tree().paused = false
+	if world != null and is_instance_valid(world):
+		world.queue_free()
+	world = null
+	if hud_layer != null and is_instance_valid(hud_layer):
+		hud_layer.queue_free()
+	hud_layer = null
+	hud = {}
+	_toast_label = null
+	_toast_t = 0.0
+	_toast_text = ""
+	_toast_queue.clear()
+	_pause_panel = null
+	_settings_panel = null
+	_dialogue_panel = null
+	_tutorial_panel = null
+	_over_panel = null
+	_victory_panel = null
+	_details_box = null
+
+
+func start_game(char_id: int, saved: Dictionary = {}) -> void:
+	get_tree().paused = false
+	last_char_id = char_id
+	state = "game"
+	_clear_world()
+	_make_root()
+	world = World.new()
+	add_child(world)
+	world.toast_event.connect(_on_toast)
+	world.player_died.connect(_on_player_died)
+	world.victory.connect(_on_victory)
+	world.setup(char_id, saved)
+	_build_hud()
+	if not bool(SaveManager.settings.get("seen_tutorial", false)):
+		_show_tutorial()
+
+
+func _build_hud() -> void:
+	hud = {}
+	hud_layer = CanvasLayer.new()
+	hud_layer.layer = 5
+	hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(hud_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.theme = theme_res
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_layer.add_child(root)
+	var p := world.player
+	var c := world.data
+
+	# --- painel do jogador (topo esquerdo)
+	var tl := PanelContainer.new()
+	tl.add_theme_stylebox_override("panel", _panel_style())
+	tl.position = Vector2(12, 12)
+	tl.custom_minimum_size = Vector2(400, 150)
+	root.add_child(tl)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 10)
+	tl.add_child(hb)
+	var avatar := TextureRect.new()
+	avatar.custom_minimum_size = Vector2(72, 72)
+	var pavatar := str(c.get("perfil", ""))
+	if pavatar != "" and ResourceLoader.exists(pavatar):
+		avatar.texture = load(pavatar)
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(avatar)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 3)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.add_child(col)
+	col.add_child(_label(str(c.get("nome", "")), 18, Color(0.97, 0.83, 0.45), true))
+	hud["sub_label"] = _label("", 13, Color(0.86, 0.83, 0.76))
+	col.add_child(hud["sub_label"])
+	var hp_bar := _make_bar(Color(0.8, 0.22, 0.22), 290.0, 15.0)
+	col.add_child(hp_bar["bg"])
+	hud["hp"] = hp_bar
+	var sp_bar := _make_bar(Color(0.85, 0.72, 0.2), 290.0, 12.0)
+	col.add_child(sp_bar["bg"])
+	hud["sp"] = sp_bar
+	var mp_bar := _make_bar(Color(0.28, 0.5, 0.85), 290.0, 12.0)
+	col.add_child(mp_bar["bg"])
+	hud["mp"] = mp_bar
+	var xp_bar := _make_bar(Color(0.58, 0.36, 0.82), 290.0, 10.0)
+	col.add_child(xp_bar["bg"])
+	hud["xp"] = xp_bar
+
+	# --- painel de informações (topo direito)
+	var tr := PanelContainer.new()
+	tr.add_theme_stylebox_override("panel", _panel_style())
+	tr.anchor_left = 1.0
+	tr.anchor_top = 0.0
+	tr.anchor_right = 1.0
+	tr.anchor_bottom = 0.0
+	tr.offset_left = -286.0
+	tr.offset_top = 12.0
+	tr.offset_right = -12.0
+	tr.offset_bottom = 136.0
+	root.add_child(tr)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 4)
+	tr.add_child(tv)
+	tv.add_child(_label(Loc.t("gold") + ": 0", 16, Color(0.97, 0.83, 0.45)))
+	hud["gold_label"] = tv.get_child(tv.get_child_count() - 1)
+	hud["obj_label"] = _label("", 12, Color(0.86, 0.83, 0.76))
+	hud["obj_label"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud["obj_label"].custom_minimum_size = Vector2(236, 0)
+	tv.add_child(hud["obj_label"])
+
+	var pause_btn := _button("II", _pause_game, Vector2(52, 48), 18)
+	pause_btn.anchor_left = 1.0
+	pause_btn.anchor_top = 0.0
+	pause_btn.anchor_right = 1.0
+	pause_btn.anchor_bottom = 0.0
+	pause_btn.offset_left = -350.0
+	pause_btn.offset_top = 12.0
+	pause_btn.offset_right = -298.0
+	pause_btn.offset_bottom = 60.0
+	root.add_child(pause_btn)
+
+	# --- barra de habilidades (base, centro)
+	var bar_holder := HBoxContainer.new()
+	bar_holder.anchor_left = 0.5
+	bar_holder.anchor_top = 1.0
+	bar_holder.anchor_right = 0.5
+	bar_holder.anchor_bottom = 1.0
+	bar_holder.offset_left = -276.0
+	bar_holder.offset_top = -96.0
+	bar_holder.offset_right = 276.0
+	bar_holder.offset_bottom = -14.0
+	bar_holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar_holder.add_theme_constant_override("separation", 6)
+	root.add_child(bar_holder)
+	hud["slots"] = []
+	for i in range(8):
+		var slot := _make_skill_slot(i, c)
+		bar_holder.add_child(slot["root"])
+		hud["slots"].append(slot)
+
+	# --- botões de toque (canto inferior direito)
+	var attack_btn := _button(Loc.t("attack"), _do_attack, Vector2(146, 112), 22)
+	attack_btn.anchor_left = 1.0
+	attack_btn.anchor_top = 1.0
+	attack_btn.anchor_right = 1.0
+	attack_btn.anchor_bottom = 1.0
+	attack_btn.offset_left = -176.0
+	attack_btn.offset_top = -164.0
+	attack_btn.offset_right = -30.0
+	attack_btn.offset_bottom = -40.0
+	root.add_child(attack_btn)
+
+	var potion_btn := _button(Loc.t("potion") + " x3", _do_potion, Vector2(170, 46), 16)
+	potion_btn.anchor_left = 1.0
+	potion_btn.anchor_top = 1.0
+	potion_btn.anchor_right = 1.0
+	potion_btn.anchor_bottom = 1.0
+	potion_btn.offset_left = -206.0
+	potion_btn.offset_top = -224.0
+	potion_btn.offset_right = -30.0
+	potion_btn.offset_bottom = -176.0
+	root.add_child(potion_btn)
+	hud["potion_btn"] = potion_btn
+
+	var use_btn := _button("[E]", _do_interact, Vector2(170, 46), 15)
+	use_btn.anchor_left = 1.0
+	use_btn.anchor_top = 1.0
+	use_btn.anchor_right = 1.0
+	use_btn.anchor_bottom = 1.0
+	use_btn.offset_left = -206.0
+	use_btn.offset_top = -284.0
+	use_btn.offset_right = -30.0
+	use_btn.offset_bottom = -236.0
+	root.add_child(use_btn)
+	hud["use_btn"] = use_btn
+
+	# --- joystick virtual
+	var joy := VirtualJoystick.new()
+	joy.anchor_left = 0.0
+	joy.anchor_top = 1.0
+	joy.anchor_right = 0.0
+	joy.anchor_bottom = 1.0
+	joy.offset_left = 20.0
+	joy.offset_top = -214.0
+	joy.offset_right = 204.0
+	joy.offset_bottom = -30.0
+	root.add_child(joy)
+	joy.moved.connect(_on_joystick_moved)
+	hud["joy"] = joy
+
+	# --- aviso flutuante (toast)
+	_toast_label = Label.new()
+	_toast_label.anchor_left = 0.0
+	_toast_label.anchor_right = 1.0
+	_toast_label.anchor_top = 0.0
+	_toast_label.offset_top = 96.0
+	_toast_label.offset_bottom = 132.0
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.add_theme_font_size_override("font_size", 20)
+	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+	_toast_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	_toast_label.add_theme_constant_override("outline_size", 6)
+	_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_label.modulate.a = 0.0
+	root.add_child(_toast_label)
+
+	_update_hud()
+
+
+func _make_bar(color: Color, width: float = 220.0, height: float = 16.0) -> Dictionary:
+	var bg := ColorRect.new()
+	bg.color = Color(0.04, 0.04, 0.06, 0.85)
+	bg.custom_minimum_size = Vector2(width, height)
+	var fill := ColorRect.new()
+	fill.color = color
+	fill.position = Vector2(2.0, 2.0)
+	fill.size = Vector2(width - 4.0, height - 4.0)
+	bg.add_child(fill)
+	var lbl := Label.new()
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	lbl.add_theme_constant_override("outline_size", 3)
+	bg.add_child(lbl)
+	return {"bg": bg, "fill": fill, "label": lbl, "w": width - 4.0}
+
+
+func _set_bar(bar: Dictionary, value: float, max_value: float, text: String) -> void:
+	var ratio := 0.0
+	if max_value > 0.0:
+		ratio = clampf(value / max_value, 0.0, 1.0)
+	bar["fill"].size.x = float(bar["w"]) * ratio
+	bar["label"].text = text
+
+
+func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
+	var root := Control.new()
+	root.custom_minimum_size = Vector2(64, 76)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.position = Vector2(0.0, 0.0)
+	btn.size = Vector2(64.0, 60.0)
+	btn.custom_minimum_size = Vector2(64.0, 60.0)
+	btn.expand_icon = true
+	var skill: Dictionary = {}
+	if i < world.player.skills.size():
+		skill = world.player.skills[i]
+	btn.icon = GameData.skill_icon_texture(int(c.get("id", 1)), int(skill.get("slot", i + 1)))
+	btn.tooltip_text = "%s (%s)" % [str(skill.get("nome", "")), str(skill.get("tipo", ""))]
+	_style_button(btn)
+	btn.pressed.connect(_on_skill_clicked.bind(i))
+	root.add_child(btn)
+	var hotkey := Label.new()
+	hotkey.text = str(i + 1)
+	hotkey.position = Vector2(4.0, 1.0)
+	hotkey.add_theme_font_size_override("font_size", 12)
+	hotkey.add_theme_color_override("font_color", Color(1.0, 0.95, 0.7))
+	hotkey.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	hotkey.add_theme_constant_override("outline_size", 4)
+	hotkey.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hotkey)
+	var cd := Label.new()
+	cd.position = Vector2(0.0, 14.0)
+	cd.size = Vector2(64.0, 32.0)
+	cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cd.add_theme_font_size_override("font_size", 18)
+	cd.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	cd.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	cd.add_theme_constant_override("outline_size", 5)
+	cd.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(cd)
+	var lock := Label.new()
+	lock.position = Vector2(0.0, 58.0)
+	lock.size = Vector2(64.0, 16.0)
+	lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lock.add_theme_font_size_override("font_size", 10)
+	lock.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+	lock.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	lock.add_theme_constant_override("outline_size", 3)
+	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(lock)
+	return {"root": root, "btn": btn, "hotkey": hotkey, "cd": cd, "lock": lock}
+
+
+func _on_joystick_moved(v: Vector2) -> void:
+	if world != null and is_instance_valid(world) and world.player != null:
+		world.player.touch_move = v
+
+
+func _on_skill_clicked(i: int) -> void:
+	if state == "game" and world != null and is_instance_valid(world) and world.player != null:
+		world.player.cast_skill(i)
+
+
+func _do_attack() -> void:
+	if state == "game" and world != null and is_instance_valid(world) and world.player != null and not world.player.dead:
+		world.player.basic_attack()
+
+
+func _do_skill(i: int) -> void:
+	_on_skill_clicked(i)
+
+
+func _do_potion() -> void:
+	if state == "game" and world != null and is_instance_valid(world) and world.player != null and not world.player.dead:
+		world.player.use_potion()
+
+
+func _do_interact() -> void:
+	if world == null or not is_instance_valid(world) or world.player == null or world.player.dead:
+		return
+	var target := world.interact()
+	if str(target.get("type", "")) == "npc":
+		_open_npc_dialogue(str(target.get("kind", "")))
+
+
+func _process(delta: float) -> void:
+	# toast
+	if _toast_label != null and is_instance_valid(_toast_label):
+		if _toast_t > 0.0:
+			_toast_t -= delta
+			_toast_label.modulate.a = clampf(_toast_t / 0.4, 0.0, 1.0)
+			if _toast_t <= 0.0:
+				_toast_label.modulate.a = 0.0
+		if _toast_t <= 0.0 and not _toast_queue.is_empty():
+			var txt: String = str(_toast_queue.pop_front())
+			_toast_label.text = txt
+			_toast_t = 2.4
+			_toast_label.modulate.a = 1.0
+	if state == "game" and world != null and is_instance_valid(world) and world.player != null:
+		_update_hud()
+
+
+func _on_toast(text: String) -> void:
+	_toast_queue.append(text)
+	if _toast_queue.size() > 5:
+		_toast_queue.pop_front()
+
+
+func _update_hud() -> void:
+	if hud.is_empty() or world == null or not is_instance_valid(world) or world.player == null:
+		return
+	var p := world.player
+	if hud.has("hp"):
+		_set_bar(hud["hp"], p.hp, float(p.max_hp), "%s %d / %d" % [Loc.t("hp"), int(p.hp), p.max_hp])
+		_set_bar(hud["sp"], p.sp, float(p.max_sp), "%s %d / %d" % [Loc.t("sp"), int(p.sp), p.max_sp])
+		_set_bar(hud["mp"], p.mp, float(p.max_mp), "%s %d / %d" % [Loc.t("mp"), int(p.mp), p.max_mp])
+		var next_xp := Combat.xp_to_next(p.level)
+		_set_bar(hud["xp"], float(p.xp), float(next_xp), "%s %d / %d" % [Loc.t("xp"), p.xp, next_xp])
+	if hud.has("sub_label"):
+		hud["sub_label"].text = "%s  |  %s %d" % [str(world.data.get("classe", "")), Loc.t("level"), p.level]
+	if hud.has("gold_label"):
+		hud["gold_label"].text = "%s: %d" % [Loc.t("gold"), p.gold]
+	if hud.has("obj_label"):
+		var lines: Array = []
+		lines.append(Loc.t("objectives") + ":")
+		if world.quest_state == 0:
+			lines.append("- " + Loc.t("elder_name"))
+		elif world.quest_state == 1 and not world.can_complete_quest():
+			lines.append("- " + Loc.t("quest_active", [world.quest_kills, World.QUEST_TARGET]))
+		elif world.quest_state == 1:
+			lines.append("- " + Loc.t("elder_name"))
+		else:
+			lines.append("- " + Loc.t("boss_hp"))
+		lines.append("- %s: %d / %d" % [Loc.t("shrines"), world.shrines_found, World.SHRINE_TOTAL])
+		lines.append("- %s: %d" % [Loc.t("kills"), world.kills])
+		hud["obj_label"].text = "\n".join(lines)
+	if hud.has("slots"):
+		for i in range(hud["slots"].size()):
+			var slot: Dictionary = hud["slots"][i]
+			var unlocked: bool = p.is_unlocked(i)
+			slot["btn"].modulate = Color(1.0, 1.0, 1.0, 1.0) if unlocked else Color(0.35, 0.35, 0.42, 1.0)
+			slot["cd"].text = ("%.1f" % p.cooldowns[i]) if p.cooldowns[i] > 0.05 else ""
+			slot["lock"].text = "" if unlocked else "Nv %d" % Combat.skill_unlock_level(p.skills[i])
+	if hud.has("potion_btn"):
+		hud["potion_btn"].text = "%s x%d" % [Loc.t("potion"), p.potions]
+	if hud.has("use_btn"):
+		var target := world.nearest_interaction()
+		if target.is_empty():
+			hud["use_btn"].text = "[E]"
+		elif str(target.get("type", "")) == "npc":
+			hud["use_btn"].text = "[E] %s" % (Loc.t("elder_name") if str(target.get("kind", "")) == "elder" else Loc.t("merchant_name"))
+		else:
+			hud["use_btn"].text = "[E] %s" % Loc.t("hint_chest")
+
+
+# =================================================================== entrada
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var key: int = event.keycode
+	if state != "game":
+		if key == KEY_ESCAPE and state == "menu_sub":
+			show_menu()
+		return
+	if key == KEY_ESCAPE:
+		if _dialogue_panel != null and is_instance_valid(_dialogue_panel):
+			_close_dialogue()
+		elif _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+			_close_tutorial()
+		elif _settings_panel != null and is_instance_valid(_settings_panel):
+			_close_settings()
+		elif get_tree().paused:
+			_resume_game()
+		else:
+			_pause_game()
+		return
+	if get_tree().paused:
+		return
+	if key == KEY_SPACE:
+		_do_attack()
+	elif key == KEY_E:
+		_do_interact()
+	elif key == KEY_Q:
+		_do_potion()
+	elif key >= KEY_1 and key <= KEY_8:
+		_do_skill(key - KEY_1)
+
+
+# =================================================================== diálogo
+func _open_npc_dialogue(kind: String) -> void:
+	_close_dialogue()
+	if world == null or not is_instance_valid(world):
+		return
+	get_tree().paused = true
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	panel.anchor_left = 0.5
+	panel.anchor_top = 1.0
+	panel.anchor_right = 0.5
+	panel.anchor_bottom = 1.0
+	panel.offset_left = -420.0
+	panel.offset_top = -270.0
+	panel.offset_right = 420.0
+	panel.offset_bottom = -100.0
+	ui_root.add_child(panel)
+	_dialogue_panel = panel
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(v)
+	var title_text := Loc.t("elder_name") if kind == "elder" else Loc.t("merchant_name")
+	v.add_child(_label(title_text, 24, Color(0.97, 0.83, 0.45), true))
+
+	var body_text := ""
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 8)
+	if kind == "elder":
+		if world.quest_state == 0:
+			body_text = Loc.t("elder_intro")
+			buttons.add_child(_button(Loc.t("accept_quest"), _on_accept_quest.bind(kind), Vector2(190, 40), 16))
+		elif world.quest_state == 1 and world.can_complete_quest():
+			body_text = Loc.t("elder_ready")
+			buttons.add_child(_button(Loc.t("receive_reward"), _on_receive_reward.bind(kind), Vector2(200, 40), 16))
+		elif world.quest_state == 1:
+			body_text = Loc.t("elder_progress", [world.quest_kills, World.QUEST_TARGET])
+		else:
+			body_text = Loc.t("elder_done")
+	elif kind == "merchant":
+		body_text = Loc.t("merchant_intro")
+		buttons.add_child(_button(Loc.t("buy_potion"), _on_buy.bind(kind, "potion"), Vector2(200, 40), 14))
+		buttons.add_child(_button(Loc.t("buy_atk"), _on_buy.bind(kind, "atk"), Vector2(230, 40), 14))
+		buttons.add_child(_button(Loc.t("buy_def"), _on_buy.bind(kind, "def"), Vector2(240, 40), 14))
+
+	var body := _label(body_text, 16, Color(0.92, 0.89, 0.82))
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(780, 0)
+	v.add_child(body)
+	var info := _label("%s: %d   |   %s: %d" % [Loc.t("gold"), world.player.gold, Loc.t("potion"), world.player.potions], 14, Color(0.97, 0.83, 0.45))
+	v.add_child(info)
+	v.add_child(buttons)
+	buttons.add_child(_button(Loc.t("close"), _close_dialogue, Vector2(110, 40), 16))
+
+
+func _on_accept_quest(kind: String) -> void:
+	if world != null and is_instance_valid(world):
+		world.accept_quest()
+	_open_npc_dialogue(kind)
+
+
+func _on_receive_reward(kind: String) -> void:
+	if world != null and is_instance_valid(world):
+		world.complete_quest()
+	_open_npc_dialogue(kind)
+
+
+func _on_buy(kind: String, item: String) -> void:
+	if world != null and is_instance_valid(world):
+		world.buy_item(item)
+	_open_npc_dialogue(kind)
+
+
+func _close_dialogue() -> void:
+	if _dialogue_panel != null and is_instance_valid(_dialogue_panel):
+		_dialogue_panel.queue_free()
+	_dialogue_panel = null
+	if state == "game" and _tutorial_panel == null and _pause_panel == null and _settings_panel == null:
+		get_tree().paused = false
+
+
+# =================================================================== tutorial
+func _show_tutorial() -> void:
+	get_tree().paused = true
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_tutorial_panel = overlay
+	var t := _label(Loc.t("tutorial_title"), 30, Color(0.97, 0.83, 0.45), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var body := _label(Loc.t("tutorial_body"), 16, Color(0.92, 0.89, 0.82))
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(620, 0)
+	v.add_child(body)
+	var b := _button(Loc.t("tutorial_start"), _close_tutorial, Vector2(300, 46), 20)
+	v.add_child(b)
+
+
+func _close_tutorial() -> void:
+	if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+		_tutorial_panel.queue_free()
+	_tutorial_panel = null
+	SaveManager.settings["seen_tutorial"] = true
+	SaveManager.save_settings()
+	if state == "game" and _dialogue_panel == null and _pause_panel == null and _settings_panel == null:
+		get_tree().paused = false
+
+
+# =================================================================== pausa
+func _pause_game() -> void:
+	if state != "game" or get_tree().paused:
+		return
+	get_tree().paused = true
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_pause_panel = overlay
+	var t := _label(Loc.t("pause"), 32, Color(0.97, 0.83, 0.45), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	v.add_child(_button(Loc.t("resume"), _resume_game, Vector2(340, 44)))
+	v.add_child(_button(Loc.t("options"), _show_settings.bind("pause"), Vector2(340, 44)))
+	v.add_child(_button(Loc.t("save"), _on_save_pressed, Vector2(340, 44)))
+	v.add_child(_button(Loc.t("save_exit"), _on_save_exit_pressed, Vector2(340, 44)))
+	v.add_child(_button(Loc.t("main_menu"), _on_quit_to_menu, Vector2(340, 44)))
+
+
+func _on_save_pressed() -> void:
+	if world != null and is_instance_valid(world):
+		SaveManager.save_game(world.build_save())
+		_on_toast(Loc.t("saved"))
+
+
+func _on_save_exit_pressed() -> void:
+	if world != null and is_instance_valid(world):
+		SaveManager.save_game(world.build_save())
+	show_menu()
+
+
+func _on_quit_to_menu() -> void:
+	show_menu()
+
+
+func _resume_game() -> void:
+	if _settings_panel != null and is_instance_valid(_settings_panel):
+		_settings_panel.queue_free()
+		_settings_panel = null
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
+	get_tree().paused = false
+
+
+# =================================================================== configurações
+func _show_settings(back: String) -> void:
+	settings_back = back
+	if _settings_panel != null and is_instance_valid(_settings_panel):
+		_settings_panel.queue_free()
+		_settings_panel = null
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_settings_panel = overlay
+	var t := _label(Loc.t("settings"), 30, Color(0.97, 0.83, 0.45), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+
+	# música
+	v.add_child(_label(Loc.t("music"), 16, Color(0.9, 0.88, 0.82)))
+	var s_music := HSlider.new()
+	s_music.min_value = 0.0
+	s_music.max_value = 100.0
+	s_music.step = 1.0
+	s_music.value = float(SaveManager.settings.get("music", 0.7)) * 100.0
+	s_music.custom_minimum_size = Vector2(340, 24)
+	s_music.value_changed.connect(_on_music_changed)
+	v.add_child(s_music)
+
+	# efeitos
+	v.add_child(_label(Loc.t("sfx"), 16, Color(0.9, 0.88, 0.82)))
+	var s_sfx := HSlider.new()
+	s_sfx.min_value = 0.0
+	s_sfx.max_value = 100.0
+	s_sfx.step = 1.0
+	s_sfx.value = float(SaveManager.settings.get("sfx", 0.8)) * 100.0
+	s_sfx.custom_minimum_size = Vector2(340, 24)
+	s_sfx.value_changed.connect(_on_sfx_changed)
+	v.add_child(s_sfx)
+
+	# idioma
+	v.add_child(_label(Loc.t("language"), 16, Color(0.9, 0.88, 0.82)))
+	var opt := OptionButton.new()
+	opt.add_item(Loc.t("portuguese"))
+	opt.add_item(Loc.t("english"))
+	opt.selected = 0 if Loc.lang == "pt" else 1
+	opt.custom_minimum_size = Vector2(340, 40)
+	opt.item_selected.connect(_on_lang_selected)
+	v.add_child(opt)
+
+	# tremor de tela
+	var cb_shake := CheckButton.new()
+	cb_shake.text = Loc.t("screen_shake")
+	cb_shake.button_pressed = bool(SaveManager.settings.get("shake", true))
+	cb_shake.toggled.connect(_on_shake_toggled)
+	v.add_child(cb_shake)
+
+	# números de dano
+	var cb_dmg := CheckButton.new()
+	cb_dmg.text = Loc.t("damage_numbers")
+	cb_dmg.button_pressed = bool(SaveManager.settings.get("damage_numbers", true))
+	cb_dmg.toggled.connect(_on_dmg_toggled)
+	v.add_child(cb_dmg)
+
+	var back_btn := _button(Loc.t("back"), _close_settings, Vector2(340, 44))
+	v.add_child(back_btn)
+
+
+func _on_music_changed(val: float) -> void:
+	SaveManager.settings["music"] = val / 100.0
+	AudioManager.set_music_volume(val / 100.0)
+	SaveManager.save_settings()
+
+
+func _on_sfx_changed(val: float) -> void:
+	SaveManager.settings["sfx"] = val / 100.0
+	AudioManager.set_sfx_volume(val / 100.0)
+	SaveManager.save_settings()
+
+
+func _on_lang_selected(idx: int) -> void:
+	SaveManager.settings["lang"] = "en" if idx == 1 else "pt"
+	Loc.set_lang(str(SaveManager.settings["lang"]))
+	SaveManager.save_settings()
+	_show_settings(settings_back)
+
+
+func _on_shake_toggled(pressed: bool) -> void:
+	SaveManager.settings["shake"] = pressed
+	SaveManager.save_settings()
+
+
+func _on_dmg_toggled(pressed: bool) -> void:
+	SaveManager.settings["damage_numbers"] = pressed
+	SaveManager.save_settings()
+
+
+func _close_settings() -> void:
+	if _settings_panel != null and is_instance_valid(_settings_panel):
+		_settings_panel.queue_free()
+	_settings_panel = null
+	if settings_back == "menu":
+		show_menu()
+	elif settings_back == "pause":
+		# reconstrói o menu de pausa no idioma atual
+		if _pause_panel != null and is_instance_valid(_pause_panel):
+			_pause_panel.queue_free()
+			_pause_panel = null
+		get_tree().paused = false
+		_pause_game()
+
+
+# =================================================================== conquistas / ranking / créditos
+func _show_achievements() -> void:
+	state = "menu_sub"
+	_make_root()
+	_add_bg("")
+	AudioManager.play_music("menu")
+	var header := _label(Loc.t("achievements_title"), 32, Color(0.97, 0.83, 0.45), true)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.anchor_left = 0.0
+	header.anchor_right = 1.0
+	header.offset_top = 16.0
+	header.offset_bottom = 64.0
+	ui_root.add_child(header)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(center)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	center.add_child(v)
+	for id in Loc.ACHIEVEMENTS:
+		var unlocked := SaveManager.is_unlocked(str(id))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var mark := _label("[X]" if unlocked else "[  ]", 18, Color(0.45, 0.9, 0.55) if unlocked else Color(0.6, 0.58, 0.5))
+		row.add_child(mark)
+		var lbl := _label("%s - %s" % [Loc.t(str(id)), Loc.t(str(id) + "_d")], 17, Color(0.95, 0.92, 0.85) if unlocked else Color(0.6, 0.58, 0.52))
+		lbl.custom_minimum_size = Vector2(540, 0)
+		row.add_child(lbl)
+		v.add_child(row)
+	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
+	back_btn.anchor_left = 0.0
+	back_btn.anchor_top = 1.0
+	back_btn.anchor_right = 0.0
+	back_btn.anchor_bottom = 1.0
+	back_btn.offset_left = 16.0
+	back_btn.offset_top = -60.0
+	back_btn.offset_right = 216.0
+	back_btn.offset_bottom = -16.0
+	ui_root.add_child(back_btn)
+
+
+func _show_ranking() -> void:
+	state = "menu_sub"
+	_make_root()
+	_add_bg("")
+	AudioManager.play_music("menu")
+	var header := _label(Loc.t("ranking_title"), 32, Color(0.97, 0.83, 0.45), true)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.anchor_left = 0.0
+	header.anchor_right = 1.0
+	header.offset_top = 16.0
+	header.offset_bottom = 64.0
+	ui_root.add_child(header)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(center)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	center.add_child(v)
+	var rec: Dictionary = SaveManager.records
+	var best_t := float(rec.get("best_time", 0.0))
+	var lines := [
+		Loc.t("victories") + ": " + str(int(rec.get("victories", 0))),
+		Loc.t("best_time") + ": " + (_fmt_time(best_t) if best_t > 0.0 else Loc.t("earth")),
+		Loc.t("best_level") + ": " + str(int(rec.get("best_level", 1))),
+	]
+	for ln in lines:
+		var l := _label(str(ln), 20, Color(0.93, 0.9, 0.83))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
+	back_btn.anchor_left = 0.0
+	back_btn.anchor_top = 1.0
+	back_btn.anchor_right = 0.0
+	back_btn.anchor_bottom = 1.0
+	back_btn.offset_left = 16.0
+	back_btn.offset_top = -60.0
+	back_btn.offset_right = 216.0
+	back_btn.offset_bottom = -16.0
+	ui_root.add_child(back_btn)
+
+
+func _show_credits() -> void:
+	state = "menu_sub"
+	_make_root()
+	_add_bg("")
+	AudioManager.play_music("menu")
+	var header := _label(Loc.t("credits_title"), 32, Color(0.97, 0.83, 0.45), true)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.anchor_left = 0.0
+	header.anchor_right = 1.0
+	header.offset_top = 16.0
+	header.offset_bottom = 64.0
+	ui_root.add_child(header)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(center)
+	var body := _label(Loc.t("credits_body"), 18, Color(0.93, 0.9, 0.83))
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(560, 0)
+	center.add_child(body)
+	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
+	back_btn.anchor_left = 0.0
+	back_btn.anchor_top = 1.0
+	back_btn.anchor_right = 0.0
+	back_btn.anchor_bottom = 1.0
+	back_btn.offset_left = 16.0
+	back_btn.offset_top = -60.0
+	back_btn.offset_right = 216.0
+	back_btn.offset_bottom = -16.0
+	ui_root.add_child(back_btn)
+
+
+# =================================================================== game over / vitória
+func _clear_overlays() -> void:
+	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel]:
+		if ref != null and is_instance_valid(ref):
+			ref.queue_free()
+	_tutorial_panel = null
+	_dialogue_panel = null
+	_pause_panel = null
+	_settings_panel = null
+
+
+func _on_player_died() -> void:
+	if state != "game":
+		return
+	state = "game_over"
+	get_tree().paused = true
+	_clear_overlays()
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_over_panel = overlay
+	var t := _label(Loc.t("game_over"), 34, Color(0.95, 0.45, 0.4), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var stats := ""
+	if world != null and is_instance_valid(world):
+		stats = "%s %d  |  %s %d  |  %s %d  |  %s %s" % [
+			Loc.t("level"), world.player.level, Loc.t("kills"), world.kills,
+			Loc.t("gold"), world.player.gold, Loc.t("time"), _fmt_time(world.clock),
+		]
+	var sl := _label(stats, 15, Color(0.9, 0.88, 0.82))
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sl.custom_minimum_size = Vector2(520, 0)
+	v.add_child(sl)
+	v.add_child(_button(Loc.t("retry"), _on_retry, Vector2(340, 46)))
+	v.add_child(_button(Loc.t("main_menu"), show_menu, Vector2(340, 46)))
+
+
+func _on_retry() -> void:
+	start_game(last_char_id)
+
+
+func _on_victory() -> void:
+	if state != "game":
+		return
+	state = "victory"
+	get_tree().paused = true
+	_clear_overlays()
+	var time := 0.0
+	var lv := 1
+	var kills := 0
+	var gold := 0
+	if world != null and is_instance_valid(world):
+		time = world.clock
+		lv = world.player.level
+		kills = world.kills
+		gold = world.player.gold
+	SaveManager.register_victory(time, lv)
+	SaveManager.unlock("ach_boss")
+	SaveManager.delete_save()
+	AudioManager.stop_music()
+	AudioManager.play_sfx("victory")
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_victory_panel = overlay
+	var t := _label(Loc.t("victory"), 38, Color(0.97, 0.83, 0.45), true)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var sub := _label(Loc.t("victory_sub"), 17, Color(0.92, 0.89, 0.82))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
+	var stats := "%s %d  |  %s %d  |  %s %d  |  %s %s" % [
+		Loc.t("level"), lv, Loc.t("kills"), kills, Loc.t("gold"), gold, Loc.t("time"), _fmt_time(time),
+	]
+	var sl := _label(stats, 15, Color(0.9, 0.88, 0.82))
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sl.custom_minimum_size = Vector2(520, 0)
+	v.add_child(sl)
+	v.add_child(_button(Loc.t("new_game"), _on_play_again, Vector2(340, 46)))
+	v.add_child(_button(Loc.t("main_menu"), show_menu, Vector2(340, 46)))
+
+
+func _on_play_again() -> void:
+	show_char_select()
