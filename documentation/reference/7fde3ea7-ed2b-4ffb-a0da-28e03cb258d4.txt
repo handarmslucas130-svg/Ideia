@@ -1,6 +1,0 @@
-func _ready() -> void:
-	%CastleCombatHUD.skill_requested.connect(_on_skill_requested)
-
-
-func _on_skill_requested(skill_index: int) -> void:
-	player.use_skill(skill_index)

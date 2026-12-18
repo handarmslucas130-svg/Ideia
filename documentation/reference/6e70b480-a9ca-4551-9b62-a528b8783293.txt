@@ -1,9 +1,0 @@
-%CastleCombatHUD.update_castle("Castelo da Coroa", 28, "Rei Alaric", 450, 12)
-
-%CastleCombatHUD.set_resource("owner", "hp", player.hp, player.max_hp)
-%CastleCombatHUD.set_resource("owner", "mp", player.mp, player.max_mp)
-%CastleCombatHUD.set_resource("owner", "sp", player.sp, player.max_sp)
-
-%CastleCombatHUD.set_resource("adversary", "hp", enemy.hp, enemy.max_hp)
-%CastleCombatHUD.set_resource("adversary", "mp", enemy.mp, enemy.max_mp)
-%CastleCombatHUD.set_resource("adversary", "sp", enemy.sp, enemy.max_sp)
