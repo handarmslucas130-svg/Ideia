@@ -178,7 +178,7 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 - Testes automatizados: `tests/data_test.mjs` (dados/arquivos), `tests/test_runner.tscn` (combate, save, mundo, missão, loja, chefe, morte), `tests/smoke_runner.tscn` (fluxo de UI: menu → seleção → jogo → pausa → opções → save → continuar → diálogos → game over → vitória), `tools/verify_ui.sh` (layout real renderizado em 1280×720 e 720×1280, PT e EN), `tests/feature_runner.tscn` (gamepad, animações, parallax e chefe em execução real) e `tools/measure_perf.sh` (`tests/perf_runner.tscn`, FPS e memória).
 - **Medição real de FPS e memória** (18/12/2026, `tools/measure_perf.sh --seconds=12`, Xvfb + Mesa llvmpipe 24.0.5, OpenGL 4.5 por software, janela 1280×720, partida com jogador nível 12 no pátio do castelo, chefe + 12 inimigos, movimento e habilidades): **FPS médio 18,7**, mínimo 8,0, 1% baixo 8,9, máximo 31,8 (188 quadros em 10,06 s após 2 s de aquecimento; uma execução anterior deu média 28,6 — a VM é compartilhada e o FPS depende da carga). **Memória estática do Godot 38,8 MB** (pico 38,9 MB), **RSS do processo 485,4 MB** (pico 485,4 MB), 504 nós, 3 105 objetos, 0 nós órfãos. O RSS alto vem das texturas importadas sem compressão de VRAM no modo Compatibility; o FPS é limitado pela rasterização por CPU (sem GPU no sandbox).
-- Performance por design: 1 TileMapLayer, ~26 inimigos, ~95 objetos estáticos, sem partículas pesadas; 400 ícones 128 px e retratos pequenos. O peso do pacote vem dos sprites originais dos 50 heróis.
+- Performance por design: 1 TileMapLayer, ~26 inimigos, ~95 objetos estáticos; partículas CPUParticles2D leves; 400 ícones 128 px e retratos pequenos. O pacote foi reduzido ao substituir as folhas de pixels não usadas (2,5 MB cada) pelas folhas de animação geradas (≈120 KB cada).
 - Resolução: viewport 1280×720, stretch `canvas_items` + aspect `expand`, orientação landscape (funciona de 16:9 a 20:9).
 
 ## 18. Publicação
@@ -204,6 +204,4 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 - Trailer em vídeo para a loja (as 16 capturas, incluindo a luta contra o chefe, estão em `store/screenshots/`).
 - Publicação em Google Play/Steam/itch.io (exige conta e chaves do desenvolvedor).
 - Assinatura de release Android (keystore própria) e geração de AAB.
-- Tamanho do pacote (~200–270 MB por build): os sprites originais dos 50 heróis dominam o peso; comprimir/reduzir assets é a próxima otimização.
-- Partículas (os efeitos usam anéis, flash e números flutuantes) e remapeamento de controles pelo jogador.
-- Gamepad não navega nos menus (botões sem foco); funciona no jogo, pausa, diálogos e tutorial.
+- Tamanho do pacote: as folhas de pixels não usadas (≈122 MB no total) foram removidas; os dados agora apontam para as folhas de animação geradas (≈6 MB no total). O peso restante vem dos retratos dos 50 heróis e dos ícones.

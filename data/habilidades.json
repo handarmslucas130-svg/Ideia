@@ -3,7 +3,7 @@
     "id": 1,
     "classe": "Guerreiro",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/01_guerreiro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_01.png",
     "habilidades": [
       {
         "slot": 1,
@@ -147,7 +147,7 @@
     "id": 2,
     "classe": "Berserker",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/02_berserker.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_02.png",
     "habilidades": [
       {
         "slot": 1,
@@ -291,7 +291,7 @@
     "id": 3,
     "classe": "Paladino",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/03_paladino.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_03.png",
     "habilidades": [
       {
         "slot": 1,
@@ -435,7 +435,7 @@
     "id": 4,
     "classe": "Cavaleiro",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/04_cavaleiro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_04.png",
     "habilidades": [
       {
         "slot": 1,
@@ -579,7 +579,7 @@
     "id": 5,
     "classe": "Gladiador",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/05_gladiador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_05.png",
     "habilidades": [
       {
         "slot": 1,
@@ -723,7 +723,7 @@
     "id": 6,
     "classe": "Espadachim",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/06_espadachim.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_06.png",
     "habilidades": [
       {
         "slot": 1,
@@ -867,7 +867,7 @@
     "id": 7,
     "classe": "Lanceiro",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/07_lanceiro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_07.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1011,7 +1011,7 @@
     "id": 8,
     "classe": "Bárbaro",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/08_barbaro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_08.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1155,7 +1155,7 @@
     "id": 9,
     "classe": "Monge",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/09_monge.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_09.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1299,7 +1299,7 @@
     "id": 10,
     "classe": "Guardião",
     "categoria": "Combate Físico",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/10_guardiao.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_10.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1443,7 +1443,7 @@
     "id": 11,
     "classe": "Assassino",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/11_assassino.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_11.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1591,7 +1591,7 @@
     "id": 12,
     "classe": "Ladrão",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/12_ladrao.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_12.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1741,7 +1741,7 @@
     "id": 13,
     "classe": "Ninja",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/13_ninja.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_13.png",
     "habilidades": [
       {
         "slot": 1,
@@ -1890,7 +1890,7 @@
     "id": 14,
     "classe": "Arqueiro",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/14_arqueiro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_14.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2039,7 +2039,7 @@
     "id": 15,
     "classe": "Atirador",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/15_atirador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_15.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2186,7 +2186,7 @@
     "id": 16,
     "classe": "Caçador",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/16_cacador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_16.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2334,7 +2334,7 @@
     "id": 17,
     "classe": "Duelista",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/17_duelista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_17.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2486,7 +2486,7 @@
     "id": 18,
     "classe": "Acrobata",
     "categoria": "Agilidade e Furtividade",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/18_acrobata.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_18.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2634,7 +2634,7 @@
     "id": 19,
     "classe": "Mago",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/19_mago.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_19.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2778,7 +2778,7 @@
     "id": 20,
     "classe": "Arquimago",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/20_arquimago.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_20.png",
     "habilidades": [
       {
         "slot": 1,
@@ -2922,7 +2922,7 @@
     "id": 21,
     "classe": "Piromante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/21_piromante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_21.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3066,7 +3066,7 @@
     "id": 22,
     "classe": "Criomante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/22_criomante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_22.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3210,7 +3210,7 @@
     "id": 23,
     "classe": "Eletromante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/23_eletromante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_23.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3354,7 +3354,7 @@
     "id": 24,
     "classe": "Geomante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/24_geomante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_24.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3498,7 +3498,7 @@
     "id": 25,
     "classe": "Hidromante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/25_hidromante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_25.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3642,7 +3642,7 @@
     "id": 26,
     "classe": "Necromante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/26_necromante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_26.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3786,7 +3786,7 @@
     "id": 27,
     "classe": "Ilusionista",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/27_ilusionista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_27.png",
     "habilidades": [
       {
         "slot": 1,
@@ -3930,7 +3930,7 @@
     "id": 28,
     "classe": "Cronomante",
     "categoria": "Mágicas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/28_cronomante.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_28.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4074,7 +4074,7 @@
     "id": 29,
     "classe": "Sacerdote",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/29_sacerdote.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_29.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4218,7 +4218,7 @@
     "id": 30,
     "classe": "Clérigo",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/30_clerigo.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_30.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4362,7 +4362,7 @@
     "id": 31,
     "classe": "Druida",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/31_druida.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_31.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4506,7 +4506,7 @@
     "id": 32,
     "classe": "Bardo",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/32_bardo.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_32.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4650,7 +4650,7 @@
     "id": 33,
     "classe": "Oráculo",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/33_oraculo.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_33.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4794,7 +4794,7 @@
     "id": 34,
     "classe": "Alquimista",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/34_alquimista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_34.png",
     "habilidades": [
       {
         "slot": 1,
@@ -4938,7 +4938,7 @@
     "id": 35,
     "classe": "Xamã",
     "categoria": "Suporte e Restauração",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/35_xama.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_35.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5082,7 +5082,7 @@
     "id": 36,
     "classe": "Invocador",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/36_invocador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_36.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5226,7 +5226,7 @@
     "id": 37,
     "classe": "Domador",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/37_domador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_37.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5370,7 +5370,7 @@
     "id": 38,
     "classe": "Espiritualista",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/38_espiritualista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_38.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5514,7 +5514,7 @@
     "id": 39,
     "classe": "Demonologista",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/39_demonologista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_39.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5658,7 +5658,7 @@
     "id": 40,
     "classe": "Marionetista",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/40_marionetista.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_40.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5802,7 +5802,7 @@
     "id": 41,
     "classe": "Engenheiro Arcano",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/41_engenheiro_arcano.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_41.png",
     "habilidades": [
       {
         "slot": 1,
@@ -5946,7 +5946,7 @@
     "id": 42,
     "classe": "Conjurador",
     "categoria": "Invocação e Controle",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/42_conjurador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_42.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6090,7 +6090,7 @@
     "id": 43,
     "classe": "Cavaleiro Arcano",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/43_cavaleiro_arcano.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_43.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6239,7 +6239,7 @@
     "id": 44,
     "classe": "Ceifador",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/44_ceifador.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_44.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6388,7 +6388,7 @@
     "id": 45,
     "classe": "Espadachim Mágico",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/45_espadachim_magico.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_45.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6539,7 +6539,7 @@
     "id": 46,
     "classe": "Caçador de Dragões",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/46_cacador_de_dragoes.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_46.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6688,7 +6688,7 @@
     "id": 47,
     "classe": "Vampiro",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/47_vampiro.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_47.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6834,7 +6834,7 @@
     "id": 48,
     "classe": "Manipulador de Sombras",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/48_manipulador_de_sombras.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_48.png",
     "habilidades": [
       {
         "slot": 1,
@@ -6984,7 +6984,7 @@
     "id": 49,
     "classe": "Transcendente",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/49_transcendente.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_49.png",
     "habilidades": [
       {
         "slot": 1,
@@ -7133,7 +7133,7 @@
     "id": 50,
     "classe": "Soberano",
     "categoria": "Especiais e Híbridas",
-    "sprite_sheet": "res://assets/sprite_sheets_pixel/50_soberano.png",
+    "sprite_sheet": "res://assets/animations/heroes/hero_50.png",
     "habilidades": [
       {
         "slot": 1,
