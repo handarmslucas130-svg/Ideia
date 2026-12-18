@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.3] — 2026-12-18
+
+### Corrigido
+- **Checkout limpo**: `tools/verify_ui.sh` e `tools/capture_screenshots.sh` agora rodam `godot --headless --import` quando não existe `.godot/` (cache de classes `class_name` e assets importados). Sem isso, num clone novo de `origin/main`, `test_runner`, `smoke_runner` e a verificação falhavam com erros de parse (`Identifier "Combat" not declared`, `Could not find type "World"`) e o script de verificação não chegava a rodar.
+- README passa a incluir o passo de importação no bloco de testes; `data_test.mjs` exige que `verify_ui.sh` faça a importação.
+
+### Verificado (clone limpo de `origin/main`)
+- `tools/verify_ui.sh` parte do zero (sem `.godot/`): importa, roda as 4 execuções e termina com `UI VERIFY TOTAL ... telas=256 ... nos=21188 violacoes=0`.
+- `tools/verify_ui.sh --self-test`: 4/4 violações detectadas.
+- `data_test.mjs`, `test_runner.tscn` e `smoke_runner.tscn` passam a partir do clone limpo.
+- Screenshots em `store/screenshots` (50 arquivos versionados: raiz, `small/` e `mobile/`) conferidos por diff: 19 alterados no commit da correção (1.0.2), incluindo os títulos com margem.
+
 ## [1.0.2] — 2026-12-18
 
 ### Adicionado

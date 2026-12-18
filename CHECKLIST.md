@@ -73,6 +73,8 @@ Resultado final: **4 execuções, 256 telas, 21 188 nós checados, 0 violações
 
 Primeira execução acusou 61 violações reais (Labels de largura total encostando na borda: título da seleção de heróis, avisos flutuantes e títulos de Conquistas/Ranking/Créditos); todas corrigidas com margem lateral de 16 px e as capturas foram regeneradas.
 
+Em um clone limpo (`git clone` de `origin/main`, sem `.godot/`) o script detecta a falta do cache e roda `godot --headless --import` antes de verificar; por isso `test_runner`, `smoke_runner` e a verificação funcionam do zero. Validado em 18/12/2026 a partir de um clone novo: verify (256 telas, 21 188 nós, 0 violações), self-test 4/4 e os três testes passando.
+
 ## Verificação visual (18/12/2026)
 
 O jogo foi renderizado de verdade com Xvfb (display virtual) + Mesa llvmpipe, driver OpenGL 4.5, sem `--headless`. Capturas em `store/screenshots/`:

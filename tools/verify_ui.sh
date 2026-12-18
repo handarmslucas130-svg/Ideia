@@ -56,6 +56,21 @@ start_xvfb() { # display WxH
   fi
 }
 
+# Em um checkout limpo o Godot ainda nao tem o cache de classes (class_name) nem os
+# assets importados; sem isso os scripts falham ao carregar. Gera o cache uma vez.
+ensure_import() {
+  if [ -f "$ROOT/.godot/global_script_class_cache.cfg" ] && [ -d "$ROOT/.godot/imported" ]; then
+    return 0
+  fi
+  echo "== Importando recursos do projeto (checkout limpo; pode levar ~1 min)..."
+  if ! "$GODOT_BIN" --headless --path "$ROOT" --import >"$TMP/import.log" 2>&1; then
+    echo "Falha ao importar o projeto:" >&2
+    tail -20 "$TMP/import.log" >&2
+    exit 1
+  fi
+}
+ensure_import
+
 export LIBGL_ALWAYS_SOFTWARE=1
 export GALLIUM_DRIVER=llvmpipe
 start_xvfb :99 1280x720

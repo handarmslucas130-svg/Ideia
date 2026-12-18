@@ -167,6 +167,7 @@ for (const name of ['01_menu', '02_char_select', '04_gameplay', '05_pause', '06_
 }
 ok(exists('tests/ui_verify_runner.gd') && exists('tests/ui_verify_runner.tscn'), 'runner de verificacao de layout ausente');
 ok(exists('tools/verify_ui.sh'), 'script tools/verify_ui.sh ausente');
+ok(fs.readFileSync(path.join(root, 'tools/verify_ui.sh'), 'utf8').includes('--import'), 'verify_ui.sh nao importa o projeto em checkout limpo');
 ok(storeMd.includes('verify_ui.sh'), 'STORE.md nao menciona a verificacao automatica de layout');
 ok(fs.readFileSync(path.join(root, 'CHECKLIST.md'), 'utf8').includes('verify_ui.sh'), 'CHECKLIST.md nao menciona verify_ui.sh');
 ok(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').includes('verify_ui.sh'), 'CHANGELOG.md nao menciona verify_ui.sh');

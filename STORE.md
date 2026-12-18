@@ -88,6 +88,7 @@ Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmp
 - Resultado atual: **4 execuções, 256 telas, 21 188 nós, 0 violações**.
 - `tools/verify_ui.sh --self-test`: injeta 4 violações (overflow, truncado, sobreposição, tela em branco) e confirma que todas são detectadas (4/4).
 - As capturas em `store/screenshots/` são geradas por `tools/capture_screenshots.sh` a partir do estado aprovado pela verificação.
+- Funciona em checkout limpo: quando não existe `.godot/`, o script roda `godot --headless --import` antes (cache de classes e assets).
 
 > Ainda pendente: trailer em vídeo (roteiro abaixo) e capturas da luta contra o chefe.
 

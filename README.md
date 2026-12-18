@@ -60,11 +60,12 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3
 ## Testes
 
 ```bash
+godot --headless --path . --import                                    # checkout limpo: gera cache de classes e importa assets
+tools/verify_ui.sh                                                    # layout real sob Xvfb: 1280x720 e 720x1280, PT e EN (importa sozinho se preciso)
+tools/verify_ui.sh --self-test                                       # prova que a verificação detecta violações injetadas
 node tests/data_test.mjs                                              # dados e arquivos (50 personagens, 400 habilidades)
 godot --headless --path . res://tests/test_runner.tscn                # lógica: combate, save, mundo, missão, chefe
 godot --headless --path . res://tests/smoke_runner.tscn               # fluxo de UI e telas
-tools/verify_ui.sh                                                    # layout real sob Xvfb: 1280x720 e 720x1280, PT e EN
-tools/verify_ui.sh --self-test                                       # prova que a verificação detecta violações injetadas
 # captura visual (precisa de display): ver tools/capture_screenshots.sh e tests/screenshot_runner.tscn
 ```
 
