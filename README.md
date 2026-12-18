@@ -63,8 +63,12 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3
 node tests/data_test.mjs                                              # dados e arquivos (50 personagens, 400 habilidades)
 godot --headless --path . res://tests/test_runner.tscn                # lógica: combate, save, mundo, missão, chefe
 godot --headless --path . res://tests/smoke_runner.tscn               # fluxo de UI e telas
-# captura visual (precisa de display): ver tests/screenshot_runner.tscn
+tools/verify_ui.sh                                                    # layout real sob Xvfb: 1280x720 e 720x1280, PT e EN
+tools/verify_ui.sh --self-test                                       # prova que a verificação detecta violações injetadas
+# captura visual (precisa de display): ver tools/capture_screenshots.sh e tests/screenshot_runner.tscn
 ```
+
+`tools/verify_ui.sh` falha com nó + medida se encontrar tela em branco, texto esperado ausente, Control fora do viewport/área segura/container, texto cortado/truncado ou sobreposição de textos. Última execução: 4 execuções × 64 telas = 256 telas, 21 188 nós, 0 violações.
 
 ## Gerar assets e builds
 

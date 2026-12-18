@@ -50,15 +50,28 @@ Legenda: `[x]` concluído e verificado · `[~]` parcial (ver observação) · `[
 - [x] **Conquistas, ranking** — 6 conquistas e ranking local (vitórias, melhor tempo, maior nível).
 
 ## 7. Qualidade e performance
-- [x] **Testes de jogabilidade e bugs** — `data_test.mjs` (dados), `test_runner.tscn` (lógica/mundo), `smoke_runner.tscn` (UI e fluxos) e `screenshot_runner.tscn` (15 telas renderizadas e revisadas visualmente); todos passando em 18/12/2026. Defeitos visuais encontrados nas imagens foram corrigidos (ver CHANGELOG 1.0.1).
+- [x] **Testes de jogabilidade e bugs** — `data_test.mjs` (dados), `test_runner.tscn` (lógica/mundo), `smoke_runner.tscn` (UI e fluxos), `screenshot_runner.tscn` (15 telas renderizadas) e `ui_verify_runner.tscn` via `tools/verify_ui.sh` (verificação automática de layout: 4 execuções, 256 telas, 21 188 nós, 0 violações; auto-teste 4/4); todos passando em 18/12/2026. Defeitos visuais encontrados foram corrigidos (ver CHANGELOG 1.0.1 e 1.0.2).
 - [~] **Otimização (FPS, memória, tamanho)** — decisões de performance no GDD §17; **FPS/memória não medidos** (renderização por software, llvmpipe). Peso do pacote (~200–270 MB por build) dominado pelos sprites originais dos 50 heróis.
-- [~] **Testes em vários dispositivos/resoluções** — renderização real verificada em 1280×720, 960×540 e retrato 720×1280 (Xvfb + Mesa llvmpipe); **falta testar em aparelho Android real** e em telas muito pequenas.
+- [~] **Testes em vários dispositivos/resoluções** — renderização e layout verificados automaticamente em 1280×720 e retrato 720×1280 (PT e EN) e capturas em 960×540, sob Xvfb + Mesa llvmpipe; **falta testar em aparelho Android real** e em telas muito pequenas.
 
 ## 8. Publicação
 - [x] **Build e empacotamento (Web, PC, Android)** — Linux (`builds/linux/CoroaDeEldergard.x86_64`), Windows (`builds/windows/CoroaDeEldergard.exe`), Web (`builds/web/index.html`) e Android (`builds/android/CoroaDeEldergard.apk`, assinado em debug e verificado com apksigner).
 - [~] **Página da loja, screenshots, trailer** — textos PT/EN, ficha técnica, ícone 512, banner 1024×500 e **15 screenshots reais** em `store/screenshots/` (1280×720, mais conjuntos em 960×540 e 720×1280), incorporados em `STORE.md`; **trailer em vídeo ainda pendente**.
 - [x] **Política de privacidade, licenças, ícone** — `PRIVACY.md`, `LICENSES.md`, `icon.svg` e capa.
 - [~] **Analytics, monetização (anúncios/compras), atualizações** — decisão: jogo offline, sem anúncios/compras/analytics (GDD §19); atualizações via CHANGELOG + CI. *Integração de anúncios/analytics não feita por escolha de design.*
+
+## Verificação automática de layout (18/12/2026)
+
+Comando único: `tools/verify_ui.sh` (roda o jogo de verdade sob Xvfb + Mesa llvmpipe; `tests/ui_verify_runner.gd`). Percorre 64 telas por execução (menu, seleção dos 50 heróis + detalhes de cada um dos 50 heróis, tutorial, gameplay, pausa, opções, diálogo do Ancião, loja do Mercador, game over, vitória, conquistas, ranking, créditos) em **1280×720 e 720×1280**, em **PT e EN**, e falha indicando nó e medida quando encontra:
+
+- (a) imagem em branco/uniforme (mede cores e pixels de tinta) ou texto esperado ausente;
+- (b) Control visual fora do viewport, fora da área segura (4 px) ou fora do container;
+- (c) texto cortado, truncado ou maior que o recipiente (medido com a fonte real, em Label/Button/CheckButton/OptionButton);
+- (d) sobreposição entre dois controles com texto visível.
+
+Resultado final: **4 execuções, 256 telas, 21 188 nós checados, 0 violações**. `tools/verify_ui.sh --self-test` injeta 4 violações (overflow, truncate, overlap, blank) e todas são detectadas (4/4).
+
+Primeira execução acusou 61 violações reais (Labels de largura total encostando na borda: título da seleção de heróis, avisos flutuantes e títulos de Conquistas/Ranking/Créditos); todas corrigidas com margem lateral de 16 px e as capturas foram regeneradas.
 
 ## Verificação visual (18/12/2026)
 

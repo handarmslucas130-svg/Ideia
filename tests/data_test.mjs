@@ -165,6 +165,11 @@ const storeMd = fs.readFileSync(path.join(root, 'STORE.md'), 'utf8');
 for (const name of ['01_menu', '02_char_select', '04_gameplay', '05_pause', '06_settings', '08_game_over', '09_victory']) {
   ok(storeMd.includes(`store/screenshots/${name}.png`), `STORE.md nao referencia ${name}.png`);
 }
+ok(exists('tests/ui_verify_runner.gd') && exists('tests/ui_verify_runner.tscn'), 'runner de verificacao de layout ausente');
+ok(exists('tools/verify_ui.sh'), 'script tools/verify_ui.sh ausente');
+ok(storeMd.includes('verify_ui.sh'), 'STORE.md nao menciona a verificacao automatica de layout');
+ok(fs.readFileSync(path.join(root, 'CHECKLIST.md'), 'utf8').includes('verify_ui.sh'), 'CHECKLIST.md nao menciona verify_ui.sh');
+ok(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').includes('verify_ui.sh'), 'CHANGELOG.md nao menciona verify_ui.sh');
 
 // ---------------------------------------------------------------- resultado
 if (errors.length === 0) {

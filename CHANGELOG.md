@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.2] — 2026-12-18
+
+### Adicionado
+- **Verificação automática de layout da UI**: `tests/ui_verify_runner.gd/.tscn` e `tools/verify_ui.sh` (comando único, roda sob Xvfb + Mesa llvmpipe). Percorre o fluxo real em 1280×720 e 720×1280, em PT e EN (64 telas por execução: menu, seleção dos 50 heróis + detalhes de cada herói, tutorial, gameplay, pausa, opções, diálogos, loja, game over, vitória, conquistas, ranking, créditos) e falha com diagnóstico nomeando o nó e a medida quando encontra:
+  - (a) imagem em branco/uniforme (mede cores e pixels de “tinta”) ou texto esperado da tela ausente;
+  - (b) Control visual fora do viewport, fora da área segura (4 px) ou fora do container que o abriga;
+  - (c) texto cortado, truncado ou maior que o recipiente (medido com a fonte real: Label, Button, CheckButton, OptionButton);
+  - (d) sobreposição entre dois controles com texto visível (retângulos de texto desenhados).
+- `tools/verify_ui.sh --self-test`: injeta 4 violações conhecidas (overflow, truncate, overlap, blank) e prova que todas são detectadas (4/4).
+- Nomes de nós na UI (PlayerPanel, Bar/BarLabel, SkillSlot_N, Hero_01..50, HeroDetailsPanel, ToastLabel, AttackButton etc.) para diagnósticos legíveis.
+- Etapa de verificação de layout no workflow de CI.
+
+### Corrigido (violações acusadas pela verificação)
+- 61 violações de área segura, todas de Labels que ocupavam a largura toda (x = 0..1280): título da seleção de heróis, ToastLabel (avisos flutuantes) e títulos das telas Conquistas, Ranking e Créditos. Agora têm margem lateral de 16 px e ficam dentro da área segura.
+- `data_test.mjs` passa a exigir os arquivos da verificação e as referências em STORE/CHECKLIST/CHANGELOG.
+
+### Verificado
+- `tools/verify_ui.sh`: 4 execuções (PT/EN × 1280×720/720×1280), 256 telas, 21 188 nós checados, 0 violações.
+- `tools/verify_ui.sh --self-test`: 4/4 violações injetadas detectadas.
+- Screenshots em `store/screenshots` (desktop, small e mobile) regenerados após as correções.
+- `data_test.mjs`, `test_runner.tscn` e `smoke_runner.tscn` continuam passando.
+
 ## [1.0.1] — 2026-12-18
 
 ### Adicionado

@@ -146,6 +146,7 @@ func _add_bg(texture_path: String = "") -> void:
 
 func _make_overlay_panel() -> Array:
 	var overlay := Control.new()
+	overlay.name = "Overlay"
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -188,11 +189,13 @@ func show_menu() -> void:
 	center.add_child(v)
 
 	var title := _label(Loc.t("game_title"), 52, Color(0.97, 0.83, 0.45), true)
+	title.name = "MenuTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02))
 	title.add_theme_constant_override("outline_size", 10)
 	v.add_child(title)
 	var sub := _label(Loc.t("game_subtitle"), 20, Color(0.9, 0.87, 0.8))
+	sub.name = "MenuSubtitle"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	v.add_child(_spacer(14))
@@ -207,6 +210,7 @@ func show_menu() -> void:
 	v.add_child(_button(Loc.t("quit"), _on_quit, Vector2(360, 48)))
 
 	var ver := _label(Loc.t("version"), 13, Color(0.62, 0.6, 0.52))
+	ver.name = "VersionLabel"
 	ver.anchor_left = 1.0
 	ver.anchor_top = 1.0
 	ver.anchor_right = 1.0
@@ -239,11 +243,14 @@ func show_char_select() -> void:
 	AudioManager.play_music("menu")
 
 	var header := _label(Loc.t("choose_hero"), 34, Color(0.97, 0.83, 0.45), true)
+	header.name = "HeroSelectTitle"
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.anchor_left = 0.0
 	header.anchor_right = 1.0
-	header.offset_top = 8.0
-	header.offset_bottom = 54.0
+	header.offset_left = 16.0
+	header.offset_top = 10.0
+	header.offset_right = -16.0
+	header.offset_bottom = 58.0
 	ui_root.add_child(header)
 
 	var main := HBoxContainer.new()
@@ -273,6 +280,7 @@ func show_char_select() -> void:
 
 	for c in GameData.all_characters():
 		var b := Button.new()
+		b.name = "Hero_%02d" % int(c.get("id", 1))
 		var nome := str(c.get("nome", ""))
 		var classe := str(c.get("classe", ""))
 		b.text = "%s\n  %s" % [nome, classe]
@@ -289,6 +297,7 @@ func show_char_select() -> void:
 		grid.add_child(b)
 
 	var details_panel := PanelContainer.new()
+	details_panel.name = "HeroDetailsPanel"
 	details_panel.custom_minimum_size = Vector2(410, 0)
 	details_panel.add_theme_stylebox_override("panel", _panel_style())
 	main.add_child(details_panel)
@@ -297,6 +306,7 @@ func show_char_select() -> void:
 	details_panel.add_child(_details_box)
 
 	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
+	back_btn.name = "BackButton"
 	back_btn.anchor_left = 0.0
 	back_btn.anchor_top = 1.0
 	back_btn.anchor_right = 0.0
@@ -308,6 +318,7 @@ func show_char_select() -> void:
 	ui_root.add_child(back_btn)
 
 	var start_btn := _button(Loc.t("start_adventure"), _on_start_adventure, Vector2(270, 44), 22)
+	start_btn.name = "StartButton"
 	start_btn.anchor_left = 1.0
 	start_btn.anchor_top = 1.0
 	start_btn.anchor_right = 1.0
@@ -449,6 +460,7 @@ func _build_hud() -> void:
 
 	# --- painel do jogador (topo esquerdo)
 	var tl := PanelContainer.new()
+	tl.name = "PlayerPanel"
 	tl.add_theme_stylebox_override("panel", _panel_style())
 	tl.position = Vector2(12, 12)
 	tl.custom_minimum_size = Vector2(424, 0)
@@ -457,6 +469,7 @@ func _build_hud() -> void:
 	hb.add_theme_constant_override("separation", 10)
 	tl.add_child(hb)
 	var avatar := TextureRect.new()
+	avatar.name = "PlayerAvatar"
 	avatar.custom_minimum_size = Vector2(76, 76)
 	var pavatar := str(c.get("perfil", ""))
 	if pavatar != "" and ResourceLoader.exists(pavatar):
@@ -470,6 +483,7 @@ func _build_hud() -> void:
 	hb.add_child(col)
 	col.add_child(_label(str(c.get("nome", "")), 18, Color(0.97, 0.83, 0.45), true))
 	hud["sub_label"] = _label("", 13, Color(0.86, 0.83, 0.76))
+	hud["sub_label"].name = "PlayerClassLabel"
 	col.add_child(hud["sub_label"])
 	var hp_bar := _make_bar(Color(0.6, 0.14, 0.14), 304.0, 22.0, 12)
 	col.add_child(hp_bar["bg"])
@@ -486,6 +500,7 @@ func _build_hud() -> void:
 
 	# --- painel de informações (topo direito)
 	var tr := PanelContainer.new()
+	tr.name = "InfoPanel"
 	tr.add_theme_stylebox_override("panel", _panel_style())
 	tr.anchor_left = 1.0
 	tr.anchor_top = 0.0
@@ -501,12 +516,15 @@ func _build_hud() -> void:
 	tr.add_child(tv)
 	tv.add_child(_label(Loc.t("gold") + ": 0", 16, Color(0.97, 0.83, 0.45)))
 	hud["gold_label"] = tv.get_child(tv.get_child_count() - 1)
+	hud["gold_label"].name = "GoldLabel"
 	hud["obj_label"] = _label("", 12, Color(0.86, 0.83, 0.76))
+	hud["obj_label"].name = "ObjectivesLabel"
 	hud["obj_label"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud["obj_label"].custom_minimum_size = Vector2(236, 0)
 	tv.add_child(hud["obj_label"])
 
 	var pause_btn := _button("II", _pause_game, Vector2(52, 48), 18)
+	pause_btn.name = "PauseButton"
 	pause_btn.anchor_left = 1.0
 	pause_btn.anchor_top = 0.0
 	pause_btn.anchor_right = 1.0
@@ -519,6 +537,7 @@ func _build_hud() -> void:
 
 	# --- barra de habilidades (base, centro)
 	var bar_holder := HBoxContainer.new()
+	bar_holder.name = "SkillBar"
 	bar_holder.anchor_left = 0.5
 	bar_holder.anchor_top = 1.0
 	bar_holder.anchor_right = 0.5
@@ -538,6 +557,7 @@ func _build_hud() -> void:
 
 	# --- botões de toque (canto inferior direito)
 	var attack_btn := _button(Loc.t("attack"), _do_attack, Vector2(146, 112), 22)
+	attack_btn.name = "AttackButton"
 	attack_btn.anchor_left = 1.0
 	attack_btn.anchor_top = 1.0
 	attack_btn.anchor_right = 1.0
@@ -549,6 +569,7 @@ func _build_hud() -> void:
 	root.add_child(attack_btn)
 
 	var potion_btn := _button(Loc.t("potion") + " x3", _do_potion, Vector2(170, 46), 16)
+	potion_btn.name = "PotionButton"
 	potion_btn.anchor_left = 1.0
 	potion_btn.anchor_top = 1.0
 	potion_btn.anchor_right = 1.0
@@ -561,6 +582,7 @@ func _build_hud() -> void:
 	hud["potion_btn"] = potion_btn
 
 	var use_btn := _button("[E]", _do_interact, Vector2(170, 46), 15)
+	use_btn.name = "UseButton"
 	use_btn.anchor_left = 1.0
 	use_btn.anchor_top = 1.0
 	use_btn.anchor_right = 1.0
@@ -574,6 +596,7 @@ func _build_hud() -> void:
 
 	# --- joystick virtual
 	var joy := VirtualJoystick.new()
+	joy.name = "Joystick"
 	joy.anchor_left = 0.0
 	joy.anchor_top = 1.0
 	joy.anchor_right = 0.0
@@ -588,10 +611,13 @@ func _build_hud() -> void:
 
 	# --- aviso flutuante (toast)
 	_toast_label = Label.new()
+	_toast_label.name = "ToastLabel"
 	_toast_label.anchor_left = 0.0
 	_toast_label.anchor_right = 1.0
 	_toast_label.anchor_top = 0.0
+	_toast_label.offset_left = 16.0
 	_toast_label.offset_top = 96.0
+	_toast_label.offset_right = -16.0
 	_toast_label.offset_bottom = 132.0
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.add_theme_font_size_override("font_size", 20)
@@ -607,6 +633,7 @@ func _build_hud() -> void:
 
 func _make_bar(color: Color, width: float = 220.0, height: float = 16.0, font_size: int = 12) -> Dictionary:
 	var bg := ColorRect.new()
+	bg.name = "Bar"
 	bg.color = Color(0.03, 0.03, 0.05, 0.92)
 	bg.custom_minimum_size = Vector2(width, height)
 	var fill := ColorRect.new()
@@ -615,6 +642,7 @@ func _make_bar(color: Color, width: float = 220.0, height: float = 16.0, font_si
 	fill.size = Vector2(width - 4.0, height - 4.0)
 	bg.add_child(fill)
 	var lbl := Label.new()
+	lbl.name = "BarLabel"
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lbl.offset_left = 6.0
 	lbl.offset_right = -6.0
@@ -640,9 +668,11 @@ func _set_bar(bar: Dictionary, value: float, max_value: float, text: String) -> 
 
 func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
 	var root := Control.new()
+	root.name = "SkillSlot_%d" % (i + 1)
 	root.custom_minimum_size = Vector2(64, 76)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var btn := Button.new()
+	btn.name = "SkillButton"
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.position = Vector2(0.0, 0.0)
 	btn.size = Vector2(64.0, 60.0)
@@ -657,6 +687,7 @@ func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
 	btn.pressed.connect(_on_skill_clicked.bind(i))
 	root.add_child(btn)
 	var hotkey := Label.new()
+	hotkey.name = "Hotkey"
 	hotkey.text = str(i + 1)
 	hotkey.position = Vector2(4.0, 1.0)
 	hotkey.add_theme_font_size_override("font_size", 12)
@@ -666,6 +697,7 @@ func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
 	hotkey.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(hotkey)
 	var cd := Label.new()
+	cd.name = "CooldownLabel"
 	cd.position = Vector2(0.0, 14.0)
 	cd.size = Vector2(64.0, 32.0)
 	cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -677,6 +709,7 @@ func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
 	cd.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(cd)
 	var lock := Label.new()
+	lock.name = "LockLabel"
 	lock.position = Vector2(0.0, 58.0)
 	lock.size = Vector2(64.0, 16.0)
 	lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1101,7 +1134,9 @@ func _show_achievements() -> void:
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.anchor_left = 0.0
 	header.anchor_right = 1.0
+	header.offset_left = 16.0
 	header.offset_top = 16.0
+	header.offset_right = -16.0
 	header.offset_bottom = 64.0
 	ui_root.add_child(header)
 	var center := CenterContainer.new()
@@ -1141,7 +1176,9 @@ func _show_ranking() -> void:
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.anchor_left = 0.0
 	header.anchor_right = 1.0
+	header.offset_left = 16.0
 	header.offset_top = 16.0
+	header.offset_right = -16.0
 	header.offset_bottom = 64.0
 	ui_root.add_child(header)
 	var center := CenterContainer.new()
@@ -1182,7 +1219,9 @@ func _show_credits() -> void:
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.anchor_left = 0.0
 	header.anchor_right = 1.0
+	header.offset_left = 16.0
 	header.offset_top = 16.0
+	header.offset_right = -16.0
 	header.offset_bottom = 64.0
 	ui_root.add_child(header)
 	var center := CenterContainer.new()

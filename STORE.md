@@ -81,6 +81,14 @@ Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmp
 - Ícone 512×512: `store/icon_512.png`
 - Banner / feature graphic 1024×500: `store/banner_1024x500.png`
 
+### Verificação automática das capturas
+
+`tools/verify_ui.sh` roda o jogo de verdade sob Xvfb + Mesa llvmpipe em **1280×720 e 720×1280**, em **PT e EN**, e mede cada Control de cada tela (64 telas por execução, incluindo os detalhes dos 50 heróis): tela em branco/uniforme, texto esperado ausente, Control fora do viewport/área segura/container, texto cortado ou truncado (medido com a fonte real) e sobreposição de textos. Sai com erro e imprime nó + medida quando algo falha.
+
+- Resultado atual: **4 execuções, 256 telas, 21 188 nós, 0 violações**.
+- `tools/verify_ui.sh --self-test`: injeta 4 violações (overflow, truncado, sobreposição, tela em branco) e confirma que todas são detectadas (4/4).
+- As capturas em `store/screenshots/` são geradas por `tools/capture_screenshots.sh` a partir do estado aprovado pela verificação.
+
 > Ainda pendente: trailer em vídeo (roteiro abaixo) e capturas da luta contra o chefe.
 
 ## Roteiro do trailer (30 s)

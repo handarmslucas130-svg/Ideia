@@ -136,6 +136,7 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 - **Conquistas**: 6 conquistas com estado; **Ranking local** (vitórias, melhor tempo, maior nível); **Créditos**.
 - Acessibilidade: botões grandes (≥ 44 px), contraste alto (texto claro com contorno sobre painéis escuros), opção de desligar tremor de tela e números de dano, dois idiomas, áudio ajustável (0–100%).
 - **Verificação visual**: em 18/12/2026 as telas foram renderizadas com Xvfb + Mesa llvmpipe e revisadas em 1280×720, 960×540 e retrato 720×1280; capturas em `store/screenshots/`. Ajustes feitos após a revisão: barras do HUD mais altas com texto legível; seleção de heróis sem transbordo (botões 262 px, painel 410 px, 8 habilidades visíveis); opções sem o painel de pausa ao fundo; HUD oculto em game over/vitória.
+- **Verificação automática de layout** (`tools/verify_ui.sh`, Xvfb + llvmpipe): 1280×720 e 720×1280, PT e EN, 64 telas por execução (inclui os detalhes dos 50 heróis); mede tela em branco/texto ausente, overflow de viewport/área segura (4 px)/container, texto cortado ou truncado com a fonte real e sobreposição de textos. Resultado: 4 execuções, 256 telas, 21 188 nós, 0 violações; `--self-test` injeta 4 violações e todas são detectadas.
 
 ## 13. Controles
 
@@ -169,7 +170,7 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 ## 17. QA e performance
 
-- Testes automatizados: `tests/data_test.mjs` (dados/arquivos), `tests/test_runner.tscn` (combate, save, mundo, missão, loja, chefe, morte) e `tests/smoke_runner.tscn` (fluxo de UI: menu → seleção → jogo → pausa → opções → save → continuar → diálogos → game over → vitória).
+- Testes automatizados: `tests/data_test.mjs` (dados/arquivos), `tests/test_runner.tscn` (combate, save, mundo, missão, loja, chefe, morte), `tests/smoke_runner.tscn` (fluxo de UI: menu → seleção → jogo → pausa → opções → save → continuar → diálogos → game over → vitória) e `tools/verify_ui.sh` (layout real renderizado em 1280×720 e 720×1280, PT e EN).
 - Performance por design: 1 TileMapLayer, ~26 inimigos, ~95 objetos estáticos, sem partículas pesadas; 400 ícones 128 px e retratos pequenos. O peso do pacote vem dos sprites originais dos 50 heróis.
 - Resolução: viewport 1280×720, stretch `canvas_items` + aspect `expand`, orientação landscape (funciona de 16:9 a 20:9).
 
