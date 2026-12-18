@@ -242,8 +242,8 @@ func show_char_select() -> void:
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.anchor_left = 0.0
 	header.anchor_right = 1.0
-	header.offset_top = 12.0
-	header.offset_bottom = 60.0
+	header.offset_top = 8.0
+	header.offset_bottom = 54.0
 	ui_root.add_child(header)
 
 	var main := HBoxContainer.new()
@@ -251,11 +251,11 @@ func show_char_select() -> void:
 	main.anchor_top = 0.0
 	main.anchor_right = 1.0
 	main.anchor_bottom = 1.0
-	main.offset_left = 16.0
-	main.offset_top = 70.0
-	main.offset_right = -16.0
-	main.offset_bottom = -72.0
-	main.add_theme_constant_override("separation", 12)
+	main.offset_left = 14.0
+	main.offset_top = 60.0
+	main.offset_right = -14.0
+	main.offset_bottom = -64.0
+	main.add_theme_constant_override("separation", 10)
 	ui_root.add_child(main)
 
 	var scroll := ScrollContainer.new()
@@ -280,7 +280,7 @@ func show_char_select() -> void:
 		var portrait_path := "res://assets/ui/portraits/%02d.png" % cid
 		if ResourceLoader.exists(portrait_path):
 			b.icon = load(portrait_path)
-		b.custom_minimum_size = Vector2(286, 78)
+		b.custom_minimum_size = Vector2(262, 82)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 15)
@@ -289,11 +289,11 @@ func show_char_select() -> void:
 		grid.add_child(b)
 
 	var details_panel := PanelContainer.new()
-	details_panel.custom_minimum_size = Vector2(430, 0)
+	details_panel.custom_minimum_size = Vector2(410, 0)
 	details_panel.add_theme_stylebox_override("panel", _panel_style())
 	main.add_child(details_panel)
 	_details_box = VBoxContainer.new()
-	_details_box.add_theme_constant_override("separation", 6)
+	_details_box.add_theme_constant_override("separation", 4)
 	details_panel.add_child(_details_box)
 
 	var back_btn := _button(Loc.t("back"), show_menu, Vector2(200, 44))
@@ -346,26 +346,27 @@ func _refresh_details() -> void:
 	var prof_path := str(c.get("perfil", ""))
 	if prof_path != "" and ResourceLoader.exists(prof_path):
 		prof.texture = load(prof_path)
-	prof.custom_minimum_size = Vector2(0, 140)
+	prof.custom_minimum_size = Vector2(0, 92)
 	prof.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	prof.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_details_box.add_child(prof)
 
-	_details_box.add_child(_label(nome, 26, Color(0.97, 0.83, 0.45), true))
-	_details_box.add_child(_label("%s  -  %s" % [classe, cat], 15, Color(0.88, 0.85, 0.78)))
+	_details_box.add_child(_label(nome, 24, Color(0.97, 0.83, 0.45), true))
+	_details_box.add_child(_label("%s  -  %s" % [classe, cat], 14, Color(0.88, 0.85, 0.78)))
 
 	var st := GameData.stats_for_level(c, 1)
-	_details_box.add_child(_label("%s %d   %s %d   %s %d" % [Loc.t("hp"), st["hp"], Loc.t("sp"), st["sp"], Loc.t("mp"), st["mp"]], 14, Color(0.86, 0.86, 0.8)))
-	_details_box.add_child(_label("ATK %d  DEF %d  MAG %d  INT %d  SOR %d  Crit %.0f%%  Vel %d" % [st["atk"], st["def"], st["mag"], st["intel"], st["sor"], st["crit"], st["speed"]], 13, Color(0.86, 0.86, 0.8)))
+	_details_box.add_child(_label("%s %d   %s %d   %s %d" % [Loc.t("hp"), st["hp"], Loc.t("sp"), st["sp"], Loc.t("mp"), st["mp"]], 13, Color(0.86, 0.86, 0.8)))
+	_details_box.add_child(_label("ATK %d  DEF %d  MAG %d  INT %d" % [st["atk"], st["def"], st["mag"], st["intel"]], 12, Color(0.86, 0.86, 0.8)))
+	_details_box.add_child(_label("SOR %d  %s %.0f%%  %s %d" % [st["sor"], Loc.t("crit_short"), st["crit"], Loc.t("speed_short"), st["speed"]], 12, Color(0.86, 0.86, 0.8)))
 
-	_details_box.add_child(_label(Loc.t("skills"), 18, Color(0.97, 0.83, 0.45), true))
+	_details_box.add_child(_label(Loc.t("skills"), 17, Color(0.97, 0.83, 0.45), true))
 	var skills_scroll := ScrollContainer.new()
 	skills_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	skills_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_details_box.add_child(skills_scroll)
 	var skills_v := VBoxContainer.new()
 	skills_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skills_v.add_theme_constant_override("separation", 4)
+	skills_v.add_theme_constant_override("separation", 3)
 	skills_scroll.add_child(skills_v)
 
 	var cid := selected_char_id
@@ -375,7 +376,7 @@ func _refresh_details() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var ic := TextureRect.new()
-		ic.custom_minimum_size = Vector2(42, 42)
+		ic.custom_minimum_size = Vector2(34, 34)
 		ic.texture = GameData.skill_icon_texture(cid, int(s.get("slot", i + 1)))
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -385,9 +386,9 @@ func _refresh_details() -> void:
 			"SP/MP", int(s.get("custo", 0)), str(s.get("custo_tipo", "SP")),
 			Loc.t("unlock_at", [Combat.skill_unlock_level(s)]),
 		]
-		var lbl := _label(txt, 12, Color(0.9, 0.88, 0.82))
+		var lbl := _label(txt, 11, Color(0.9, 0.88, 0.82))
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.custom_minimum_size = Vector2(300, 0)
+		lbl.custom_minimum_size = Vector2(316, 0)
 		row.add_child(lbl)
 		skills_v.add_child(row)
 
@@ -450,13 +451,13 @@ func _build_hud() -> void:
 	var tl := PanelContainer.new()
 	tl.add_theme_stylebox_override("panel", _panel_style())
 	tl.position = Vector2(12, 12)
-	tl.custom_minimum_size = Vector2(400, 150)
+	tl.custom_minimum_size = Vector2(424, 0)
 	root.add_child(tl)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 10)
 	tl.add_child(hb)
 	var avatar := TextureRect.new()
-	avatar.custom_minimum_size = Vector2(72, 72)
+	avatar.custom_minimum_size = Vector2(76, 76)
 	var pavatar := str(c.get("perfil", ""))
 	if pavatar != "" and ResourceLoader.exists(pavatar):
 		avatar.texture = load(pavatar)
@@ -470,16 +471,16 @@ func _build_hud() -> void:
 	col.add_child(_label(str(c.get("nome", "")), 18, Color(0.97, 0.83, 0.45), true))
 	hud["sub_label"] = _label("", 13, Color(0.86, 0.83, 0.76))
 	col.add_child(hud["sub_label"])
-	var hp_bar := _make_bar(Color(0.8, 0.22, 0.22), 290.0, 15.0)
+	var hp_bar := _make_bar(Color(0.6, 0.14, 0.14), 304.0, 22.0, 12)
 	col.add_child(hp_bar["bg"])
 	hud["hp"] = hp_bar
-	var sp_bar := _make_bar(Color(0.85, 0.72, 0.2), 290.0, 12.0)
+	var sp_bar := _make_bar(Color(0.48, 0.36, 0.08), 304.0, 20.0, 11)
 	col.add_child(sp_bar["bg"])
 	hud["sp"] = sp_bar
-	var mp_bar := _make_bar(Color(0.28, 0.5, 0.85), 290.0, 12.0)
+	var mp_bar := _make_bar(Color(0.16, 0.3, 0.58), 304.0, 20.0, 11)
 	col.add_child(mp_bar["bg"])
 	hud["mp"] = mp_bar
-	var xp_bar := _make_bar(Color(0.58, 0.36, 0.82), 290.0, 10.0)
+	var xp_bar := _make_bar(Color(0.34, 0.2, 0.56), 304.0, 18.0, 11)
 	col.add_child(xp_bar["bg"])
 	hud["xp"] = xp_bar
 
@@ -604,9 +605,9 @@ func _build_hud() -> void:
 	_update_hud()
 
 
-func _make_bar(color: Color, width: float = 220.0, height: float = 16.0) -> Dictionary:
+func _make_bar(color: Color, width: float = 220.0, height: float = 16.0, font_size: int = 12) -> Dictionary:
 	var bg := ColorRect.new()
-	bg.color = Color(0.04, 0.04, 0.06, 0.85)
+	bg.color = Color(0.03, 0.03, 0.05, 0.92)
 	bg.custom_minimum_size = Vector2(width, height)
 	var fill := ColorRect.new()
 	fill.color = color
@@ -615,12 +616,16 @@ func _make_bar(color: Color, width: float = 220.0, height: float = 16.0) -> Dict
 	bg.add_child(fill)
 	var lbl := Label.new()
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.offset_left = 6.0
+	lbl.offset_right = -6.0
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.clip_text = true
+	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
-	lbl.add_theme_constant_override("outline_size", 3)
+	lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+	lbl.add_theme_constant_override("shadow_offset_x", 1)
+	lbl.add_theme_constant_override("shadow_offset_y", 1)
 	bg.add_child(lbl)
 	return {"bg": bg, "fill": fill, "label": lbl, "w": width - 4.0}
 
@@ -675,7 +680,7 @@ func _make_skill_slot(i: int, c: Dictionary) -> Dictionary:
 	lock.position = Vector2(0.0, 58.0)
 	lock.size = Vector2(64.0, 16.0)
 	lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lock.add_theme_font_size_override("font_size", 10)
+	lock.add_theme_font_size_override("font_size", 11)
 	lock.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 	lock.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
 	lock.add_theme_constant_override("outline_size", 3)
@@ -978,6 +983,10 @@ func _show_settings(back: String) -> void:
 	if _settings_panel != null and is_instance_valid(_settings_panel):
 		_settings_panel.queue_free()
 		_settings_panel = null
+	# esconde o painel de pausa enquanto as opções estão abertas
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
 	var res := _make_overlay_panel()
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]
@@ -1014,7 +1023,9 @@ func _show_settings(back: String) -> void:
 	opt.add_item(Loc.t("portuguese"))
 	opt.add_item(Loc.t("english"))
 	opt.selected = 0 if Loc.lang == "pt" else 1
-	opt.custom_minimum_size = Vector2(340, 40)
+	opt.custom_minimum_size = Vector2(340, 42)
+	opt.focus_mode = Control.FOCUS_NONE
+	_style_button(opt)
 	opt.item_selected.connect(_on_lang_selected)
 	v.add_child(opt)
 
@@ -1211,6 +1222,8 @@ func _on_player_died() -> void:
 	state = "game_over"
 	get_tree().paused = true
 	_clear_overlays()
+	if hud_layer != null and is_instance_valid(hud_layer):
+		hud_layer.visible = false
 	var res := _make_overlay_panel()
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]
@@ -1243,6 +1256,8 @@ func _on_victory() -> void:
 	state = "victory"
 	get_tree().paused = true
 	_clear_overlays()
+	if hud_layer != null and is_instance_valid(hud_layer):
+		hud_layer.visible = false
 	var time := 0.0
 	var lv := 1
 	var kills := 0

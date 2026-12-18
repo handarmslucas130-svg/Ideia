@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.1] — 2026-12-18
+
+### Adicionado
+- `tests/screenshot_runner.gd/.tscn`: renderiza o jogo de verdade e salva 15 telas em PNG (menu, seleção, tutorial, gameplay, pausa, opções, diálogos, game over, vitória, conquistas, ranking, créditos). Aceita `--shots-dir`, `--tag` e `--resolution`.
+- `tools/capture_screenshots.sh`: sobe Xvfb + Mesa llvmpipe e gera os conjuntos 1280×720, 960×540 e 720×1280.
+- `store/screenshots/` com capturas reais (desktop, janela menor e retrato), `store/icon_512.png` e `store/banner_1024x500.png`.
+- Chaves de localização PT/EN `crit_short` e `speed_short`.
+
+### Corrigido (defeitos achados nas imagens renderizadas)
+- HUD: texto de HP/SP/MP/XP cortado e sem contraste nas barras. Barras mais altas (22/20/20/18 px), cores mais escuras, fonte centralizada com sombra e sem contorno grosso.
+- Seleção de heróis: painel de detalhes transbordava para fora da tela em 1280×720 (botões 262 px, painel 410 px) e a lista de 8 habilidades ficava cortada. Layout compactado (retrato 92 px, ícones 34 px, texto 11 px) e atributos em duas linhas; as 8 habilidades aparecem inteiras.
+- Opções: painel de pausa aparecia por trás do painel de opções; agora é fechado ao abrir as opções e reconstruído ao voltar. Seletor de idioma recebeu o estilo dos demais botões.
+- Game over e vitória: HUD (barras, slots, botões) aparecia atrás do overlay; agora é ocultado.
+- Rótulo de bloqueio das habilidades com fonte 11 px (mais legível).
+
+### Verificado
+- Renderização com Xvfb + Mesa llvmpipe (OpenGL 4.5), sem erros de script no log, em 1280×720, 960×540 e 720×1280.
+- `data_test.mjs`, `test_runner.tscn` e `smoke_runner.tscn` continuam passando.
+
 ## [1.0.0] — 2026-12-18
 
 ### Adicionado

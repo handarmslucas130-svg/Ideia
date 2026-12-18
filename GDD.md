@@ -135,6 +135,7 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 - **Game over** e **Vitória** com estatísticas e ações.
 - **Conquistas**: 6 conquistas com estado; **Ranking local** (vitórias, melhor tempo, maior nível); **Créditos**.
 - Acessibilidade: botões grandes (≥ 44 px), contraste alto (texto claro com contorno sobre painéis escuros), opção de desligar tremor de tela e números de dano, dois idiomas, áudio ajustável (0–100%).
+- **Verificação visual**: em 18/12/2026 as telas foram renderizadas com Xvfb + Mesa llvmpipe e revisadas em 1280×720, 960×540 e retrato 720×1280; capturas em `store/screenshots/`. Ajustes feitos após a revisão: barras do HUD mais altas com texto legível; seleção de heróis sem transbordo (botões 262 px, painel 410 px, 8 habilidades visíveis); opções sem o painel de pausa ao fundo; HUD oculto em game over/vitória.
 
 ## 13. Controles
 
@@ -193,8 +194,8 @@ Comportamento em combate (`scripts/game/world.gd::execute_skill`):
 
 - Animações quadro a quadro dos personagens e inimigos, parallax e partículas.
 - Suporte a gamepad e remapeamento de controles.
-- Testes em dispositivos Android reais e em telas muito pequenas.
-- Screenshots e trailer reais para a loja (precisam de execução com renderização).
+- Testes em dispositivos Android reais e em telas muito pequenas (a renderização foi verificada em 1280×720, 960×540 e 720×1280 em Xvfb).
+- Trailer em vídeo e capturas da luta contra o chefe para a loja (as demais capturas estão em `store/screenshots/`).
 - Publicação em Google Play/Steam/itch.io (exige conta e chaves do desenvolvedor).
 - Assinatura de release Android (keystore própria) e geração de AAB.
 - Tamanho do pacote (~200–270 MB por build): os sprites originais dos 50 heróis dominam o peso; comprimir/reduzir assets é a próxima otimização.

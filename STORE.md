@@ -39,16 +39,49 @@ The Shadow Knight has taken the shrines and the castle of Eldergard. Pick one of
 - Pacote Android: `com.handarmslucas.coroadeeldergard`
 - Versão: 1.0 (code 1)
 
-## Screenshots (pendente de captura com renderização)
-1. Menu principal com a capa e o título.
-2. Seleção de herói com os 50 personagens e o painel de habilidades.
-3. Gameplay: HUD, joystick, barra de 8 habilidades, inimigos e números de dano.
-4. Santuário ou baú sendo descoberto com efeito e aviso.
-5. Diálogo com o Ancião Varen / loja do Mercador Odo.
-6. Luta contra o Cavaleiro das Sombras com a música de chefe.
-7. Tela de vitória com estatísticas.
-8. Configurações (áudio, idioma, acessibilidade).
-Tamanho recomendado: 1280×720 ou 1920×1080 (16:9), PNG.
+## Screenshots reais (1280×720, capturados do jogo em execução)
+
+Gerados por `tests/screenshot_runner.tscn` com display virtual Xvfb + Mesa llvmpipe (ver `tools/capture_screenshots.sh`). Arquivos em `store/screenshots/`.
+
+| # | Arquivo | Tela |
+|---|---|---|
+| 1 | `store/screenshots/01_menu.png` | Menu principal com a capa e o título |
+| 2 | `store/screenshots/02_char_select.png` | Seleção dos 50 heróis (Guerreiro) |
+| 3 | `store/screenshots/02b_char_select_mage.png` | Seleção de herói mágico (Hidromante) |
+| 4 | `store/screenshots/03_tutorial.png` | Tutorial / como jogar |
+| 5 | `store/screenshots/04_gameplay.png` | Gameplay: HUD, joystick, 8 habilidades, inimigos e dano |
+| 6 | `store/screenshots/04b_gameplay_skill2.png` | Gameplay: segunda habilidade e efeitos |
+| 7 | `store/screenshots/05_pause.png` | Pausa |
+| 8 | `store/screenshots/06_settings.png` | Opções (áudio, idioma, acessibilidade) |
+| 9 | `store/screenshots/07_dialogue_elder.png` | Diálogo com o Ancião Varen |
+| 10 | `store/screenshots/07b_dialogue_merchant.png` | Loja do Mercador Odo |
+| 11 | `store/screenshots/08_game_over.png` | Game over |
+| 12 | `store/screenshots/09_victory.png` | Vitória |
+| 13 | `store/screenshots/10_achievements.png` | Conquistas |
+| 14 | `store/screenshots/11_ranking.png` | Ranking local |
+| 15 | `store/screenshots/12_credits.png` | Créditos |
+
+### Galeria
+
+![Menu principal](store/screenshots/01_menu.png)
+![Seleção de heróis](store/screenshots/02_char_select.png)
+![Gameplay com HUD](store/screenshots/04_gameplay.png)
+![Pausa](store/screenshots/05_pause.png)
+![Opções](store/screenshots/06_settings.png)
+![Game over](store/screenshots/08_game_over.png)
+![Vitória](store/screenshots/09_victory.png)
+
+### Outras resoluções (mesmos fluxos, capturados com `--resolution`)
+
+- Janela menor 960×540: `store/screenshots/small/` (`02_char_select.png`, `04_gameplay.png`, `06_settings.png`).
+- Celular em retrato 720×1280: `store/screenshots/mobile/` (`01_menu.png`, `02_char_select.png`, `04_gameplay.png`, `05_pause.png`, `06_settings.png`, `08_game_over.png`, `09_victory.png`).
+
+### Arte de loja
+
+- Ícone 512×512: `store/icon_512.png`
+- Banner / feature graphic 1024×500: `store/banner_1024x500.png`
+
+> Ainda pendente: trailer em vídeo (roteiro abaixo) e capturas da luta contra o chefe.
 
 ## Roteiro do trailer (30 s)
 1. (0–5 s) Capa e título; menu principal.
@@ -78,7 +111,7 @@ Cada executável é um arquivo único com o PCK embutido. O build Web não usa t
    ```bash
    godot --headless --path . --export-release "Android" builds/android/CoroaDeEldergard.apk
    ```
-4. No Google Play Console: crie o app, envie o AAB, preencha a ficha com os textos acima, classificação de conteúdo, política de privacidade (`PRIVACY.md` publicado em URL pública, ex.: GitHub Pages), ícone 512×512 e banner 1024×500 (podem ser gerados a partir de `assets/ui/menu_bg.png`).
+4. No Google Play Console: crie o app, envie o AAB, preencha a ficha com os textos acima, classificação de conteúdo, política de privacidade (`PRIVACY.md` publicado em URL pública, ex.: GitHub Pages), ícone `store/icon_512.png` e banner `store/banner_1024x500.png`, e envie as capturas de `store/screenshots/`.
 
 ### 4. itch.io
 Compacte o build Linux como ZIP e envie como projeto HTML5/Linux; use os mesmos textos e a capa.

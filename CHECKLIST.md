@@ -50,17 +50,27 @@ Legenda: `[x]` concluído e verificado · `[~]` parcial (ver observação) · `[
 - [x] **Conquistas, ranking** — 6 conquistas e ranking local (vitórias, melhor tempo, maior nível).
 
 ## 7. Qualidade e performance
-- [x] **Testes de jogabilidade e bugs** — `data_test.mjs` (dados), `test_runner.tscn` (lógica/mundo), `smoke_runner.tscn` (UI e fluxos); todos passando em 18/12/2026.
-- [~] **Otimização (FPS, memória, tamanho)** — decisões de performance no GDD §17; **FPS/memória não medidos** (testes em headless). Peso do pacote (~200–270 MB por build) dominado pelos sprites originais dos 50 heróis.
-- [ ] **Testes em vários dispositivos/resoluções** — só headless e resolução 1280×720; falta testar em Android real e telas pequenas.
+- [x] **Testes de jogabilidade e bugs** — `data_test.mjs` (dados), `test_runner.tscn` (lógica/mundo), `smoke_runner.tscn` (UI e fluxos) e `screenshot_runner.tscn` (15 telas renderizadas e revisadas visualmente); todos passando em 18/12/2026. Defeitos visuais encontrados nas imagens foram corrigidos (ver CHANGELOG 1.0.1).
+- [~] **Otimização (FPS, memória, tamanho)** — decisões de performance no GDD §17; **FPS/memória não medidos** (renderização por software, llvmpipe). Peso do pacote (~200–270 MB por build) dominado pelos sprites originais dos 50 heróis.
+- [~] **Testes em vários dispositivos/resoluções** — renderização real verificada em 1280×720, 960×540 e retrato 720×1280 (Xvfb + Mesa llvmpipe); **falta testar em aparelho Android real** e em telas muito pequenas.
 
 ## 8. Publicação
 - [x] **Build e empacotamento (Web, PC, Android)** — Linux (`builds/linux/CoroaDeEldergard.x86_64`), Windows (`builds/windows/CoroaDeEldergard.exe`), Web (`builds/web/index.html`) e Android (`builds/android/CoroaDeEldergard.apk`, assinado em debug e verificado com apksigner).
-- [~] **Página da loja, screenshots, trailer** — textos PT/EN e ficha técnica em `STORE.md` e roteiro do trailer; **screenshots e trailer reais pendentes** (exigem execução com renderização).
+- [~] **Página da loja, screenshots, trailer** — textos PT/EN, ficha técnica, ícone 512, banner 1024×500 e **15 screenshots reais** em `store/screenshots/` (1280×720, mais conjuntos em 960×540 e 720×1280), incorporados em `STORE.md`; **trailer em vídeo ainda pendente**.
 - [x] **Política de privacidade, licenças, ícone** — `PRIVACY.md`, `LICENSES.md`, `icon.svg` e capa.
 - [~] **Analytics, monetização (anúncios/compras), atualizações** — decisão: jogo offline, sem anúncios/compras/analytics (GDD §19); atualizações via CHANGELOG + CI. *Integração de anúncios/analytics não feita por escolha de design.*
 
+## Verificação visual (18/12/2026)
+
+O jogo foi renderizado de verdade com Xvfb (display virtual) + Mesa llvmpipe, driver OpenGL 4.5, sem `--headless`. Capturas em `store/screenshots/`:
+
+- Desktop 1280×720: menu, seleção de heróis (2 heróis), tutorial, gameplay (2 momentos), pausa, opções, diálogos (Ancião e Mercador), game over, vitória, conquistas, ranking, créditos.
+- Janela menor 960×540: seleção, gameplay, opções.
+- Retrato de celular 720×1280: menu, seleção, gameplay, pausa, opções, game over, vitória.
+
+Defeitos visuais corrigidos após revisar as imagens: texto das barras de HP/SP/MP/XP cortado e com contraste ruim; painel de detalhes do herói transbordando para fora da tela (3ª coluna + painel largo demais) e lista de habilidades cortada; painel de pausa aparecendo atrás das opções; HUD aparecendo atrás de game over/vitória; caixa de idioma sem estilo. Log de renderização sem erros de script.
+
 ## Entregáveis finais
 - Jogo jogável: sim (Godot 4.4.1, builds Linux e Android).
-- Lista de concluídos/pendentes: este arquivo + GDD §20.
+- Lista de concluídos/pendentes: este arquivo + GDD §20 (pendências: trailer, chefe em screenshot, animações quadro a quadro, gamepad, Android real, publicação em loja).
 - Instruções para rodar e publicar: `README.md` e `STORE.md`.

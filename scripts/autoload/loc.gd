@@ -118,6 +118,8 @@ const TEXTS := {
 		"potion_found": "Poção encontrada!",
 		"crystal_found": "Cristal encontrado! +25 XP",
 		"hint_chest": "Abrir baú",
+		"crit_short": "Crít.",
+		"speed_short": "Vel.",
 	},
 	"en": {
 		"game_title": "CROWN OF ELDERGARD",
@@ -233,6 +235,8 @@ const TEXTS := {
 		"potion_found": "Potion found!",
 		"crystal_found": "Crystal found! +25 XP",
 		"hint_chest": "Open chest",
+		"crit_short": "Crit",
+		"speed_short": "Spd",
 	},
 }
 

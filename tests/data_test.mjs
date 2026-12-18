@@ -122,6 +122,50 @@ ok(exists('PRIVACY.md'), 'PRIVACY.md ausente');
 ok(exists('CHANGELOG.md'), 'CHANGELOG.md ausente');
 ok(exists('scenes/main.tscn'), 'scenes/main.tscn ausente');
 
+// ---------------------------------------------------------------- capturas reais e arte de loja
+const pngSize = (rel) => {
+  const b = fs.readFileSync(path.join(root, rel));
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+};
+const desktopShots = [
+  '01_menu', '02_char_select', '02b_char_select_mage', '03_tutorial', '04_gameplay',
+  '04b_gameplay_skill2', '05_pause', '06_settings', '07_dialogue_elder',
+  '07b_dialogue_merchant', '08_game_over', '09_victory', '10_achievements',
+  '11_ranking', '12_credits',
+];
+for (const name of desktopShots) {
+  const rel = `store/screenshots/${name}.png`;
+  ok(exists(rel), `captura ausente: ${rel}`);
+  if (exists(rel)) {
+    const s = pngSize(rel);
+    ok(s.w === 1280 && s.h === 720, `${rel}: esperado 1280x720, obtido ${s.w}x${s.h}`);
+  }
+}
+for (const name of ['01_menu', '02_char_select', '04_gameplay', '05_pause', '06_settings', '08_game_over', '09_victory']) {
+  const rel = `store/screenshots/mobile/${name}.png`;
+  ok(exists(rel), `captura mobile ausente: ${rel}`);
+  if (exists(rel)) {
+    const s = pngSize(rel);
+    ok(s.w === 720 && s.h === 1280, `${rel}: esperado 720x1280, obtido ${s.w}x${s.h}`);
+  }
+}
+for (const name of ['02_char_select', '04_gameplay', '06_settings']) {
+  const rel = `store/screenshots/small/${name}.png`;
+  ok(exists(rel), `captura 960x540 ausente: ${rel}`);
+  if (exists(rel)) {
+    const s = pngSize(rel);
+    ok(s.w === 960 && s.h === 540, `${rel}: esperado 960x540, obtido ${s.w}x${s.h}`);
+  }
+}
+ok(exists('store/icon_512.png'), 'icone de loja ausente');
+ok(exists('store/banner_1024x500.png'), 'banner de loja ausente');
+ok(exists('tests/screenshot_runner.gd') && exists('tests/screenshot_runner.tscn'), 'runner de capturas ausente');
+ok(exists('tools/capture_screenshots.sh'), 'script de captura ausente');
+const storeMd = fs.readFileSync(path.join(root, 'STORE.md'), 'utf8');
+for (const name of ['01_menu', '02_char_select', '04_gameplay', '05_pause', '06_settings', '08_game_over', '09_victory']) {
+  ok(storeMd.includes(`store/screenshots/${name}.png`), `STORE.md nao referencia ${name}.png`);
+}
+
 // ---------------------------------------------------------------- resultado
 if (errors.length === 0) {
   console.log(`DATA TEST OK — 50 personagens, ${totalSkills} habilidades, 400 ícones e assets completos.`);
