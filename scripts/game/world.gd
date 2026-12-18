@@ -438,6 +438,31 @@ func _spawn_fx_ring(pos: Vector2, radius: float, color: Color, dur: float) -> vo
 	add_child(ring)
 	fx_list.append({"node": ring, "t": 0.0, "dur": dur})
 
+func spawn_particles(pos: Vector2, amount: int = 16, color: Color = Color(1.0, 0.9, 0.5), speed: float = 140.0, lifetime: float = 0.45, gravity: Vector2 = Vector2(0.0, 120.0)) -> void:
+	var p := CPUParticles2D.new()
+	p.name = "Particles"
+	p.position = pos
+	p.z_index = 5
+	p.one_shot = true
+	p.emitting = true
+	p.amount = maxi(4, amount)
+	p.lifetime = lifetime
+	p.explosiveness = 1.0
+	p.spread = 180.0
+	p.direction = Vector2(0.0, -1.0)
+	p.initial_velocity_min = speed * 0.45
+	p.initial_velocity_max = speed
+	p.gravity = gravity
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 4.0
+	p.color = color
+	add_child(p)
+	p.finished.connect(p.queue_free)
+
+
+func spawn_hit_particles(pos: Vector2, color: Color = Color(1.0, 0.85, 0.45)) -> void:
+	spawn_particles(pos, 12, color, 150.0, 0.35)
+
 
 func spawn_damage_number(pos: Vector2, amount: int, is_crit: bool = false, color: Color = Color(1.0, 1.0, 1.0)) -> void:
 	if not bool(SaveManager.settings.get("damage_numbers", true)):
@@ -529,6 +554,7 @@ func _collect_pickup(p: Dictionary) -> void:
 			toast_loc("crystal_found")
 	AudioManager.play_sfx("coin")
 	var node = p["node"]
+	spawn_particles(node.global_position if node != null and is_instance_valid(node) else player.global_position, 10, Color(1.0, 0.9, 0.45), 120.0, 0.25)
 	if node != null and is_instance_valid(node):
 		node.queue_free()
 	player.stats_changed.emit()
@@ -557,6 +583,7 @@ func _discover_shrine(i: int) -> void:
 	toast_loc("shrine_found", [shrines_found])
 	AudioManager.play_sfx("levelup")
 	_spawn_fx_ring(shrines[i]["pos"], 110.0, Color(0.45, 0.9, 1.0), 0.5)
+	spawn_particles(shrines[i]["pos"], 24, Color(0.45, 0.9, 1.0), 160.0, 0.45)
 	if shrines_found >= SHRINE_TOTAL:
 		_unlock("ach_explorer")
 
@@ -574,6 +601,7 @@ func _update_summon(delta: float) -> void:
 			if is_instance_valid(e) and e.alive and origin.distance_to(e.global_position) <= 240.0:
 				e.take_damage(int(round(summon_power * 0.5)))
 		_spawn_fx_ring(origin, 240.0, Color(0.5, 0.9, 1.0, 0.8), 0.3)
+		spawn_particles(origin, 12, Color(0.5, 0.9, 1.0), 140.0, 0.25)
 
 
 # ------------------------------------------------------------------ habilidades
@@ -587,19 +615,23 @@ func execute_skill(skill: Dictionary, _idx: int) -> void:
 		"Dano":
 			_damage_nearest(pos, 420.0, dmg)
 			_spawn_fx_ring(pos, 150.0, Color(0.95, 0.85, 0.45, 0.8), 0.25)
+			spawn_particles(pos, 14, Color(1.0, 0.9, 0.45), 180.0, 0.3)
 		"Ultimate":
 			_damage_area(pos, 360.0, dmg)
 			_spawn_fx_ring(pos, 360.0, Color(1.0, 0.55, 0.2, 0.9), 0.45)
+			spawn_particles(pos, 28, Color(1.0, 0.55, 0.2), 220.0, 0.5)
 			start_shake(10.0, 0.3)
 		"Defesa":
 			player.shield_hp = 0.25 * player.max_hp + float(skill.get("poder_base", 10))
 			player.shield_t = 6.0
 			_spawn_fx_ring(pos, 100.0, Color(0.45, 0.7, 1.0, 0.85), 0.3)
+			spawn_particles(pos, 16, Color(0.45, 0.75, 1.0), 130.0, 0.35)
 		"Cura":
 			var amount_heal := Combat.heal_amount(skill, stats)
 			player.heal(amount_heal)
 			spawn_damage_number(pos + Vector2(0.0, -40.0), amount_heal, false, Color(0.45, 1.0, 0.55))
 			_spawn_fx_ring(pos, 90.0, Color(0.45, 1.0, 0.55, 0.85), 0.3)
+			spawn_particles(pos, 14, Color(0.45, 1.0, 0.55), 120.0, 0.35)
 		"Mobilidade":
 			var dir := player.facing
 			if dir.length() < 0.1:
@@ -620,11 +652,13 @@ func execute_skill(skill: Dictionary, _idx: int) -> void:
 					e.stun(3.0)
 					e.take_damage(int(round(dmg * 0.4)))
 			_spawn_fx_ring(pos, 280.0, Color(0.6, 0.5, 1.0, 0.85), 0.35)
+			spawn_particles(pos, 20, Color(0.6, 0.5, 1.0), 170.0, 0.4)
 		"Invocacao", "Invocação":
 			summon_t = 6.0
 			summon_power = float(dmg)
 			summon_tick = 0.0
 			_spawn_fx_ring(pos, 140.0, Color(0.5, 0.9, 1.0, 0.85), 0.35)
+			spawn_particles(pos, 18, Color(0.5, 0.9, 1.0), 150.0, 0.4)
 		_:
 			_damage_nearest(pos, 380.0, dmg)
 
@@ -643,6 +677,7 @@ func _damage_nearest(origin: Vector2, radius: float, dmg: int) -> void:
 		var is_crit := Combat.roll_crit(player.crit, rng.randf())
 		var final_dmg := int(round(float(dmg) * Combat.CRIT_MULTIPLIER)) if is_crit else dmg
 		nearest.take_damage(final_dmg, is_crit)
+		spawn_hit_particles(nearest.global_position + Vector2(0.0, -24.0), Color(1.0, 0.85, 0.45))
 
 
 func _damage_area(origin: Vector2, radius: float, dmg: int) -> void:
@@ -661,6 +696,7 @@ func player_basic_attack(dmg: int, is_crit: bool) -> void:
 		if origin.distance_to(e.global_position) <= 92.0:
 			e.take_damage(dmg, is_crit)
 	_spawn_fx_ring(origin, 78.0, Color(1.0, 0.95, 0.7, 0.8), 0.18)
+	spawn_particles(origin, 10, Color(1.0, 0.95, 0.7, 0.9), 160.0, 0.25)
 	AudioManager.play_sfx("hit")
 
 
@@ -672,6 +708,7 @@ func on_enemy_killed(e: Enemy) -> void:
 		quest_kills += 1
 	player.gain_xp(int(e.xp_reward))
 	spawn_pickup("coin", e.global_position, int(e.gold_reward))
+	spawn_particles(e.global_position + Vector2(0.0, -20.0), 22, Color(1.0, 0.85, 0.45), 180.0, 0.45)
 	if rng.randf() < 0.18:
 		spawn_pickup("potion", e.global_position + Vector2(22.0, 0.0), 1)
 	_unlock("ach_first_kill")
@@ -686,6 +723,7 @@ func on_enemy_killed(e: Enemy) -> void:
 func on_player_hurt(dmg: int) -> void:
 	AudioManager.play_sfx("hurt")
 	_spawn_fx_ring(player.global_position, 40.0, Color(1.0, 0.35, 0.35, 0.85), 0.15)
+	spawn_particles(player.global_position, 14, Color(1.0, 0.35, 0.35), 130.0, 0.3)
 	start_shake(6.0, 0.18)
 
 
@@ -693,6 +731,7 @@ func on_player_level_up() -> void:
 	var lv := player.level
 	toast_loc("level_up", [lv])
 	AudioManager.play_sfx("levelup")
+	spawn_particles(player.global_position, 28, Color(1.0, 0.85, 0.35), 200.0, 0.6)
 	SaveManager.register_level(lv)
 	if lv >= 5:
 		_unlock("ach_level_5")

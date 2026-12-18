@@ -12,6 +12,7 @@ var settings := {
 	"shake": true,
 	"damage_numbers": true,
 	"seen_tutorial": false,
+	"bindings": {},
 }
 var records := {"best_time": 0.0, "best_level": 1, "victories": 0}
 var achievements: Dictionary = {}
@@ -28,7 +29,11 @@ func load_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		for k in settings.keys():
 			settings[k] = cfg.get_value("settings", k, settings[k])
+	if not settings.has("bindings") or typeof(settings["bindings"]) != TYPE_DICTIONARY:
+		settings["bindings"] = {}
 	Loc.set_lang(str(settings.get("lang", "pt")))
+	if has_node("/root/GameInput"):
+		GameInput.apply_bindings(settings["bindings"])
 	if has_node("/root/AudioManager"):
 		AudioManager.set_music_volume(float(settings["music"]))
 		AudioManager.set_sfx_volume(float(settings["sfx"]))

@@ -29,6 +29,9 @@ var _tutorial_panel: Control = null
 var _over_panel: Control = null
 var _victory_panel: Control = null
 var _details_box: VBoxContainer = null
+var _rebinding_action := ""
+var _rebind_buttons: Dictionary = {}
+var _settings_hid_hud := false
 
 
 func _ready() -> void:
@@ -94,7 +97,7 @@ func _button(text: String, cb: Callable, min_size: Vector2 = Vector2(260, 46), s
 	b.text = text
 	b.custom_minimum_size = min_size
 	b.add_theme_font_size_override("font_size", size)
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(_on_ui_sound)
 	b.pressed.connect(cb)
 	_style_button(b)
@@ -290,7 +293,7 @@ func show_char_select() -> void:
 			b.icon = load(portrait_path)
 		b.custom_minimum_size = Vector2(262, 82)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
 		b.add_theme_font_size_override("font_size", 15)
 		_style_button(b)
 		b.pressed.connect(_on_char_selected.bind(cid))
@@ -829,12 +832,114 @@ func _update_hud() -> void:
 ## ataque (Espaço/A), interagir (E/B), poção (Q/Y), habilidades 1-8 (teclas 1-8 ou
 ## X/LB/RB/LT/RT/L3/R3/Back) e pausa (Esc/Start). O botão B também fecha
 ## diálogos, tutorial, opções e pausa, como o Esc.
+func _collect_focusable(root: Node, out: Array) -> void:
+	if root == null or not is_instance_valid(root):
+		return
+	if root is Control and root.visible and root.focus_mode != Control.FOCUS_NONE:
+		out.append(root)
+	for child in root.get_children():
+		_collect_focusable(child, out)
+
+
+func _focus_first_control() -> void:
+	if ui_root == null or not is_instance_valid(ui_root):
+		return
+	var focusables: Array = []
+	_collect_focusable(ui_root, focusables)
+	for c in focusables:
+		if c is Control and c.is_visible_in_tree():
+			(c as Control).grab_focus()
+			return
+
+
+func _navigate_focus(dir: Vector2) -> void:
+	if ui_root == null or not is_instance_valid(ui_root):
+		return
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	var focusables: Array = []
+	_collect_focusable(ui_root, focusables)
+	if focusables.is_empty():
+		return
+	if owner == null:
+		_focus_first_control()
+		return
+	var best: Control = null
+	var best_score: float = INF
+	var origin := owner.get_global_rect().get_center()
+	for c in focusables:
+		if c == owner or not (c is Control):
+			continue
+		var cc := c as Control
+		if not cc.is_visible_in_tree():
+			continue
+		var target := cc.get_global_rect().get_center()
+		var delta := target - origin
+		if delta.dot(dir) <= 8.0:
+			continue
+		var score: float = delta.length() + abs(delta.cross(dir)) * 0.35
+		if score < best_score:
+			best_score = score
+			best = cc
+	if best != null:
+		best.grab_focus()
+
+
+func _handle_menu_navigation(event: InputEvent) -> bool:
+	if _rebinding_action != "":
+		return false
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	if owner == null and (event.is_action_pressed("move_up") or event.is_action_pressed("move_down") or event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept")):
+		_focus_first_control()
+		owner = get_viewport().gui_get_focus_owner()
+	var nav_dir := Vector2.ZERO
+	if event.is_action_pressed("move_up") or event.is_action_pressed("ui_up"):
+		nav_dir = Vector2.UP
+	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
+		nav_dir = Vector2.DOWN
+	elif event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+		nav_dir = Vector2.LEFT
+	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+		nav_dir = Vector2.RIGHT
+	if nav_dir != Vector2.ZERO:
+		if owner is HSlider and nav_dir.x != 0.0:
+			var sld := owner as HSlider
+			sld.value = clamp(sld.value + (sld.step if nav_dir.x > 0.0 else -sld.step), sld.min_value, sld.max_value)
+			return true
+		_navigate_focus(nav_dir)
+		return true
+	if event.is_action_pressed("ui_accept"):
+		if owner is BaseButton:
+			(owner as BaseButton).emit_signal("pressed")
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var is_key: bool = event is InputEventKey and event.pressed and not event.echo
 	var is_pad: bool = event is InputEventJoypadButton and event.pressed
 	if not is_key and not is_pad:
 		return
+	# captura de tecla para remapeamento de controles
+	if _rebinding_action != "":
+		if is_key:
+			var keycode := (event as InputEventKey).physical_keycode
+			if keycode == 0:
+				keycode = (event as InputEventKey).keycode
+			if keycode == KEY_ESCAPE:
+				var old_action := _rebinding_action
+				_rebinding_action = ""
+				if _rebind_buttons.has(old_action):
+					(_rebind_buttons[old_action] as Button).text = GameInput.get_binding_text(old_action)
+			else:
+				GameInput.rebind_action(_rebinding_action, keycode)
+				SaveManager.settings["bindings"][_rebinding_action] = [keycode]
+				SaveManager.save_settings()
+				if _rebind_buttons.has(_rebinding_action):
+					(_rebind_buttons[_rebinding_action] as Button).text = GameInput.get_binding_text(_rebinding_action)
+				_rebinding_action = ""
+		return
 	if state != "game":
+		_handle_menu_navigation(event)
 		if state == "menu_sub" and (event.is_action_pressed("pause") or (is_pad and event.is_action_pressed("interact"))):
 			show_menu()
 		return
@@ -1036,6 +1141,7 @@ func _resume_game() -> void:
 # =================================================================== configurações
 func _show_settings(back: String) -> void:
 	settings_back = back
+	_rebind_buttons.clear()
 	if _settings_panel != null and is_instance_valid(_settings_panel):
 		_settings_panel.queue_free()
 		_settings_panel = null
@@ -1043,6 +1149,11 @@ func _show_settings(back: String) -> void:
 	if _pause_panel != null and is_instance_valid(_pause_panel):
 		_pause_panel.queue_free()
 		_pause_panel = null
+	# esconde o HUD do jogo para a tela de opções nao sobrepor os controles
+	_settings_hid_hud = false
+	if hud_layer != null and is_instance_valid(hud_layer) and hud_layer.visible:
+		hud_layer.visible = false
+		_settings_hid_hud = true
 	var res := _make_overlay_panel()
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]
@@ -1080,7 +1191,7 @@ func _show_settings(back: String) -> void:
 	opt.add_item(Loc.t("english"))
 	opt.selected = 0 if Loc.lang == "pt" else 1
 	opt.custom_minimum_size = Vector2(340, 42)
-	opt.focus_mode = Control.FOCUS_NONE
+	opt.focus_mode = Control.FOCUS_ALL
 	_style_button(opt)
 	opt.item_selected.connect(_on_lang_selected)
 	v.add_child(opt)
@@ -1099,8 +1210,36 @@ func _show_settings(back: String) -> void:
 	cb_dmg.toggled.connect(_on_dmg_toggled)
 	v.add_child(cb_dmg)
 
+	# controles (remapeamento)
+	v.add_child(_label(Loc.t("controls"), 16, Color(0.9, 0.88, 0.82)))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(400, 150)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var controls_box := VBoxContainer.new()
+	controls_box.add_theme_constant_override("separation", 6)
+	controls_box.custom_minimum_size = Vector2(380, 0)
+	scroll.add_child(controls_box)
+	v.add_child(scroll)
+	for spec in GameInput.ACTIONS:
+		var action_name: String = spec[0]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var lbl := _label(GameInput.action_label(action_name), 14, Color(0.92, 0.9, 0.85))
+		lbl.custom_minimum_size = Vector2(200, 24)
+		row.add_child(lbl)
+		var btn := _button(GameInput.get_binding_text(action_name), _start_rebind.bind(action_name), Vector2(160, 36), 14)
+		_rebind_buttons[action_name] = btn
+		row.add_child(btn)
+		controls_box.add_child(row)
+
 	var back_btn := _button(Loc.t("back"), _close_settings, Vector2(340, 44))
 	v.add_child(back_btn)
+
+
+func _start_rebind(action_name: String) -> void:
+	_rebinding_action = action_name
+	if _rebind_buttons.has(action_name):
+		(_rebind_buttons[action_name] as Button).text = Loc.t("press_key")
 
 
 func _on_music_changed(val: float) -> void:
@@ -1136,6 +1275,9 @@ func _close_settings() -> void:
 	if _settings_panel != null and is_instance_valid(_settings_panel):
 		_settings_panel.queue_free()
 	_settings_panel = null
+	if _settings_hid_hud and hud_layer != null and is_instance_valid(hud_layer):
+		hud_layer.visible = true
+		_settings_hid_hud = false
 	if settings_back == "menu":
 		show_menu()
 	elif settings_back == "pause":

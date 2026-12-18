@@ -89,6 +89,106 @@ func register_actions() -> void:
 			InputMap.action_add_event(action_name, _axis_event(int(trig[0]), float(trig[1])))
 	for row in PAD_STICK:
 		InputMap.action_add_event(str(row[0]), _axis_event(int(row[1]), float(row[2])))
+	_register_ui_actions()
+
+
+func apply_bindings(bindings: Dictionary) -> void:
+	for spec in ACTIONS:
+		var action_name: String = spec[0]
+		if not InputMap.has_action(action_name):
+			continue
+		# remove apenas eventos de teclado; gamepad continua com o padrão
+		for ev in InputMap.action_get_events(action_name).duplicate():
+			if ev is InputEventKey:
+				InputMap.action_erase_event(action_name, ev)
+		var codes: Array = []
+		if bindings.has(action_name):
+			var raw = bindings[action_name]
+			if typeof(raw) == TYPE_ARRAY:
+				codes = raw
+			elif typeof(raw) == TYPE_INT:
+				codes = [raw]
+		else:
+			codes = KEYS.get(action_name, [])
+		for code in codes:
+			InputMap.action_add_event(action_name, _key_event(int(code)))
+
+
+func rebind_action(action_name: String, keycode: int) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for ev in InputMap.action_get_events(action_name).duplicate():
+		if ev is InputEventKey:
+			InputMap.action_erase_event(action_name, ev)
+	InputMap.action_add_event(action_name, _key_event(keycode))
+
+
+func get_binding_text(action_name: String) -> String:
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventKey:
+			var code := (ev as InputEventKey).physical_keycode
+			if code == 0:
+				code = (ev as InputEventKey).keycode
+			if code != 0:
+				return OS.get_keycode_string(code)
+	return "—"
+
+
+func action_label(action_name: String) -> String:
+	var names := {
+		"pt": {
+			"move_left": "Mover à esquerda", "move_right": "Mover à direita",
+			"move_up": "Mover para cima", "move_down": "Mover para baixo",
+			"attack": "Atacar", "interact": "Interagir", "potion": "Poção", "pause": "Pausa",
+			"skill_1": "Habilidade 1", "skill_2": "Habilidade 2", "skill_3": "Habilidade 3",
+			"skill_4": "Habilidade 4", "skill_5": "Habilidade 5", "skill_6": "Habilidade 6",
+			"skill_7": "Habilidade 7", "skill_8": "Habilidade 8",
+		},
+		"en": {
+			"move_left": "Move left", "move_right": "Move right",
+			"move_up": "Move up", "move_down": "Move down",
+			"attack": "Attack", "interact": "Interact", "potion": "Potion", "pause": "Pause",
+			"skill_1": "Skill 1", "skill_2": "Skill 2", "skill_3": "Skill 3",
+			"skill_4": "Skill 4", "skill_5": "Skill 5", "skill_6": "Skill 6",
+			"skill_7": "Skill 7", "skill_8": "Skill 8",
+		},
+	}
+	var table: Dictionary = names.get(Loc.lang, names["pt"])
+	return str(table.get(action_name, action_name))
+
+
+func _register_ui_actions() -> void:
+	# Permite navegar e ativar controles com gamepad (D-pad + botão A/B).
+	var ui_events := {
+		"ui_up": [KEY_UP, KEY_W, JOY_BUTTON_DPAD_UP],
+		"ui_down": [KEY_DOWN, KEY_S, JOY_BUTTON_DPAD_DOWN],
+		"ui_left": [KEY_LEFT, KEY_A, JOY_BUTTON_DPAD_LEFT],
+		"ui_right": [KEY_RIGHT, KEY_D, JOY_BUTTON_DPAD_RIGHT],
+		"ui_accept": [KEY_ENTER, KEY_SPACE, JOY_BUTTON_A],
+		"ui_cancel": [KEY_ESCAPE, JOY_BUTTON_B],
+	}
+	for action in ui_events.keys():
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for code in (ui_events[action] as Array):
+			var ev: InputEvent = null
+			if code == JOY_BUTTON_A or code == JOY_BUTTON_B or code >= JOY_BUTTON_DPAD_UP:
+				var b := InputEventJoypadButton.new()
+				b.device = -1
+				b.button_index = code
+				b.pressed = true
+				ev = b
+			else:
+				var k := InputEventKey.new()
+				k.physical_keycode = code
+				ev = k
+			var exists := false
+			for old_ev in InputMap.action_get_events(action):
+				if old_ev.get_class() == ev.get_class() and old_ev.as_text() == ev.as_text():
+					exists = true
+					break
+			if not exists:
+				InputMap.action_add_event(action, ev)
 
 
 func _key_event(code: int) -> InputEventKey:
