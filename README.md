@@ -26,6 +26,8 @@ Builds empacotados em `builds/` (pasta ignorada pelo git):
 | Android (APK assinado em debug, arm64) | `builds/android/CoroaDeEldergard.apk` |
 | Web (HTML5, sem threads) | `builds/web/index.html` (servir a pasta em um servidor HTTP) |
 
+> A exportação Web exige a build **padrão** (não-Mono) do Godot 4.4.1; a build Mono/.NET não suporta Web no Godot 4.
+
 ## Controles
 
 | Ação | Teclado | Toque/Mouse | Gamepad (Xbox/XInput) |

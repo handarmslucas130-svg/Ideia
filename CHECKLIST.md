@@ -55,7 +55,7 @@ Legenda: `[x]` concluído e verificado · `[~]` parcial (ver observação) · `[
 - [~] **Testes em vários dispositivos/resoluções** — renderização e layout verificados automaticamente em 1280×720 e retrato 720×1280 (PT e EN) e capturas em 960×540, sob Xvfb + Mesa llvmpipe; **falta testar em aparelho Android real** e em telas muito pequenas.
 
 ## 8. Publicação
-- [x] **Build e empacotamento (Web, PC, Android)** — Linux (`builds/linux/CoroaDeEldergard.x86_64`), Windows (`builds/windows/CoroaDeEldergard.exe`), Web (`builds/web/index.html`) e Android (`builds/android/CoroaDeEldergard.apk`, assinado em debug e verificado com apksigner).
+- [x] **Build e empacotamento (Web, PC, Android)** — Linux (`builds/linux/CoroaDeEldergard.x86_64`), Windows (`builds/windows/CoroaDeEldergard.exe`), Web (`builds/web/index.html`, exportado com a build padrão não-Mono do Godot 4.4.1) e Android (`builds/android/CoroaDeEldergard.apk`, assinado em debug e verificado como APK válido).
 - [~] **Página da loja, screenshots, trailer** — textos PT/EN, ficha técnica, ícone 512, banner 1024×500 e **16 screenshots reais** em `store/screenshots/` (1280×720, incluindo `13_boss_fight.png` da luta contra o chefe, mais conjuntos em 960×540 e 720×1280), incorporados em `STORE.md`; **trailer em vídeo ainda pendente**.
 - [x] **Política de privacidade, licenças, ícone** — `PRIVACY.md`, `LICENSES.md`, `icon.svg` e capa.
 - [~] **Analytics, monetização (anúncios/compras), atualizações** — decisão: jogo offline, sem anúncios/compras/analytics (GDD §19); atualizações via CHANGELOG + CI. *Integração de anúncios/analytics não feita por escolha de design.*
