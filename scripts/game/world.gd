@@ -771,6 +771,8 @@ func on_enemy_killed(e: Enemy) -> void:
 	kills += 1
 	if quest_state == 1:
 		quest_kills += 1
+	if active_dungeon >= 0 and not e.is_boss:
+		dungeon_enemies_killed += 1
 	player.gain_xp(int(e.xp_reward))
 	spawn_pickup("coin", e.global_position, int(e.gold_reward))
 	spawn_particles(e.global_position + Vector2(0.0, -20.0), 22, Color(1.0, 0.85, 0.45), 180.0, 0.45)
@@ -779,10 +781,42 @@ func on_enemy_killed(e: Enemy) -> void:
 	_unlock("ach_first_kill")
 	player.stats_changed.emit()
 	if e.is_boss:
-		boss_defeated = true
-		finished = true
-		toast_loc("boss_defeated")
-		emit_signal("victory")
+		var ename := String(e.name)
+		if active_dungeon >= 0:
+			if ename.begins_with("miniboss_"):
+				_on_miniboss_defeated(active_dungeon)
+			else:
+				_on_boss_defeated(active_dungeon)
+		elif ename.begins_with("secret_boss_"):
+			on_secret_boss_defeated()
+		elif active_tower >= 0 or current_arena_wave > 0:
+			pass
+		else:
+			boss_defeated = true
+			finished = true
+			toast_loc("boss_defeated")
+			emit_signal("victory")
+	elif active_dungeon >= 0 or active_tower >= 0 or current_arena_wave > 0:
+		_check_area_cleared()
+
+
+func _check_area_cleared() -> void:
+	if not enemies.is_empty():
+		return
+	if active_dungeon >= 0:
+		_complete_dungeon(active_dungeon, false)
+	elif active_tower >= 0:
+		var lvl := active_tower
+		active_tower = -1
+		if lvl < TOWER_TOTAL:
+			unlock_tower_level(lvl + 1)
+		emit_signal("toast_event", "Torre: andar %d concluído!" % lvl)
+	elif current_arena_wave > 0:
+		var wave := current_arena_wave
+		current_arena_wave = 0
+		if wave < ARENA_WAVE_TOTAL:
+			unlock_arena_wave(wave + 1)
+		emit_signal("toast_event", "Arena: onda %d concluída!" % wave)
 
 
 func on_player_hurt(dmg: int) -> void:
@@ -1309,12 +1343,13 @@ func start_post_game() -> void:
 	for i in range(ARENA_WAVE_TOTAL):
 		arena_waves_unlocked.append(1)
 	if player != null:
-		SaveManager.save_game(build_save())
-		player.level = 1
+		player._apply_base(1)
 		player.sp = player.max_sp
 		for skill in player.skills:
 			if skill is Dictionary and skill.has("nivel_desbloqueio"):
 				skill["nivel_desbloqueio"] = 1
+		player.stats_changed.emit()
+		SaveManager.save_game(build_save())
 	emit_signal("toast_event", "Post-game content unlocked! New challenges available.")
 
 
