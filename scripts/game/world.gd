@@ -19,8 +19,71 @@ const MERCHANT_TILE := Vector2i(35, 26)
 const CASTLE_TILE := Vector2i(54, 4)
 const BOSS_TILE := Vector2i(54, 10)
 const SHRINE_TILES := [Vector2i(10, 8), Vector2i(58, 34), Vector2i(9, 40)]
-\
-## Region constants for world expansion\nconst REGION_WORLD := Vector2i(MAP_W, MAP_H)\nconst REGION_BASE := Vector2i(0, 0)  # mapa base original (castelo, lago, bosque)\nconst REGION_FOREST := Vector2i(0, MAP_H)  # floresta adjacente\nconst REGION_PLAINS := Vector2i(MAP_W, MAP_H)  # planícies adjacente\nconst REGION_MOUNTAINS := Vector2i(MAP_W * 2, MAP_H)  # montanhas adjacente\nconst REGION_DESERT := Vector2i(MAP_W * 3, MAP_H)  # deserto adjacente\nconst REGION_ICE := Vector2i(MAP_W * 4, MAP_H)  # região congelada adjacente\nconst REGION_SWAMP := Vector2i(MAP_W * 5, MAP_H)  # pântano adjacente\n\n## Posições de portais entre regiões (tiles)\nconst PORTAL_FOREST := Vector2i(32, MAP_H - 4)\nconst PORTAL_PLAINS := Vector2i(MAP_W - 4, 30)\nconst PORTAL_MOUNTAINS := Vector2i(32, 30)\nconst PORTAL_DESERT := Vector2i(MAP_W + 4, 30)\nconst PORTAL_ICE := Vector2i(MAP_W * 2 + 4, 30)\nconst PORTAL_SWAMP := Vector2i(MAP_W * 3 + 4, 30)\n\n## Posições de saída de dungeon (retorno ao mapa de origem)\nconst DUNGEON_RETURN_X := 32\nconst DUNGEON_RETURN_Y := 30\n\n## Indice da região atual\nvar current_region := REGION_BASE\n\n## Parallax global por região\nvar region_parallax_scales: Dictionary = {\n	REGION_BASE: Vector2(0.2, 0.2),\n	REGION_FOREST: Vector2(0.15, 0.15),\n	REGION_PLAINS: Vector2(0.25, 0.25),\n	REGION_MOUNTAINS: Vector2(0.3, 0.3),\n	REGION_DESERT: Vector2(0.35, 0.35),\n	REGION_ICE: Vector2(0.4, 0.4),\n	REGION_SWAMP: Vector2(0.25, 0.25)\n}\n\n## Inimigos por região (chance de spawn por nível)\nconst ENEMY_CHANCE_FOREST := 0.3\nconst ENEMY_CHANCE_PLAINS := 0.25\nconst ENEMY_CHANCE_MOUNTAINS := 0.2\nconst ENEMY_CHANCE_DESERT := 0.15\nconst ENEMY_CHANCE_ICE := 0.1\nconst ENEMY_CHANCE_SWAMP := 0.2\n\n## Textos de região\nconst REGION_NAMES := Dictionary.new()\nREGION_NAMES[REGION_BASE] = "Pátio do Castelo"\nREGION_NAMES[REGION_FOREST] = "Floresta Sombria"\nREGION_NAMES[REGION_PLAINS] = "Planícies de Aethelgard"\nREGION_NAMES[REGION_MOUNTAINS] = "Montanhas de Ferro"\nREGION_NAMES[REGION_DESERT] = "Deserto de Areia"\nREGION_NAMES[REGION_ICE] = "Terras Geladas"\nREGION_NAMES[REGION_SWAMP] = "Pântano da Veneno"\n\n## Música por região\nconst REGION_MUSIC := Dictionary.new()\nREGION_MUSIC[REGION_BASE] = "field"\nREGION_MUSIC[REGION_FOREST] = "forest"\nREGION_MUSIC[REGION_PLAINS] = "plains"\nREGION_MUSIC[REGION_MOUNTAINS] = "mountains"\nREGION_MUSIC[REGION_DESERT] = "desert"\nREGION_MUSIC[REGION_ICE] = "ice"\nREGION_MUSIC[REGION_SWAMP] = "swamp"
+## Region constants for world expansion
+const REGION_WORLD := Vector2i(MAP_W, MAP_H)
+const REGION_BASE := Vector2i(0, 0)  # mapa base original (castelo, lago, bosque)
+const REGION_FOREST := Vector2i(0, MAP_H)  # floresta adjacente
+const REGION_PLAINS := Vector2i(MAP_W, MAP_H)  # planícies adjacente
+const REGION_MOUNTAINS := Vector2i(MAP_W * 2, MAP_H)  # montanhas adjacente
+const REGION_DESERT := Vector2i(MAP_W * 3, MAP_H)  # deserto adjacente
+const REGION_ICE := Vector2i(MAP_W * 4, MAP_H)  # região congelada adjacente
+const REGION_SWAMP := Vector2i(MAP_W * 5, MAP_H)  # pântano adjacente
+
+## Posições de portais entre regiões (tiles)
+const PORTAL_FOREST := Vector2i(32, MAP_H - 4)
+const PORTAL_PLAINS := Vector2i(MAP_W - 4, 30)
+const PORTAL_MOUNTAINS := Vector2i(32, 30)
+const PORTAL_DESERT := Vector2i(MAP_W + 4, 30)
+const PORTAL_ICE := Vector2i(MAP_W * 2 + 4, 30)
+const PORTAL_SWAMP := Vector2i(MAP_W * 3 + 4, 30)
+
+## Posições de saída de dungeon (retorno ao mapa de origem)
+const DUNGEON_RETURN_X := 32
+const DUNGEON_RETURN_Y := 30
+
+## Indice da região atual
+var current_region := REGION_BASE
+
+## Parallax global por região
+var region_parallax_scales: Dictionary = {
+	REGION_BASE: Vector2(0.2, 0.2),
+	REGION_FOREST: Vector2(0.15, 0.15),
+	REGION_PLAINS: Vector2(0.25, 0.25),
+	REGION_MOUNTAINS: Vector2(0.3, 0.3),
+	REGION_DESERT: Vector2(0.35, 0.35),
+	REGION_ICE: Vector2(0.4, 0.4),
+	REGION_SWAMP: Vector2(0.25, 0.25)
+}
+
+## Inimigos por região (chance de spawn por nível)
+const ENEMY_CHANCE_FOREST := 0.3
+const ENEMY_CHANCE_PLAINS := 0.25
+const ENEMY_CHANCE_MOUNTAINS := 0.2
+const ENEMY_CHANCE_DESERT := 0.15
+const ENEMY_CHANCE_ICE := 0.1
+const ENEMY_CHANCE_SWAMP := 0.2
+
+## Textos de região
+const REGION_NAMES := {
+	REGION_BASE: "Pátio do Castelo",
+	REGION_FOREST: "Floresta Sombria",
+	REGION_PLAINS: "Planícies de Aethelgard",
+	REGION_MOUNTAINS: "Montanhas de Ferro",
+	REGION_DESERT: "Deserto de Areia",
+	REGION_ICE: "Terras Geladas",
+	REGION_SWAMP: "Pântano da Veneno",
+}
+
+## Música por região
+const REGION_MUSIC := {
+	REGION_BASE: "field",
+	REGION_FOREST: "forest",
+	REGION_PLAINS: "plains",
+	REGION_MOUNTAINS: "mountains",
+	REGION_DESERT: "desert",
+	REGION_ICE: "ice",
+	REGION_SWAMP: "swamp",
+}
 
 ## Parallax: 3 camadas de fundo entre o tilemap (z -5) e as entidades (z 1).
 ## Cada uma acompanha a câmera com uma velocidade diferente (scroll_scale).
@@ -916,310 +979,316 @@ func _restore(saved: Dictionary) -> void:
 		boss.queue_free()
 		boss = null
 	clock = float(saved.get("time", 0.0))
-
 ## Dungeon Generation System
 
 const DUNGEON_TOTAL := 20
+const DUNGEON_ENTRANCE := Vector2i(2, 2)
+const DUNGEON_EXIT := Vector2i(60, 40)
 
+var dungeon_unlocked: Array = []
 var active_dungeon := -1
 var dungeon_level := 1
 var dungeon_enemies_killed := 0
 
-const DUNGEON_ENTRANCE := Vector2i(2, 2)
-const DUNGEON_EXIT := Vector2i(60, 40)
+
+func get_region_from_position(pos: Vector2) -> Vector2i:
+	var ty := int(pos.y / TILE)
+	if ty < MAP_H:
+		return REGION_BASE
+	var column := clampi(int(pos.x / TILE) / MAP_W, 0, 5)
+	var regions := [REGION_FOREST, REGION_PLAINS, REGION_MOUNTAINS, REGION_DESERT, REGION_ICE, REGION_SWAMP]
+	return regions[column]
+
+
+func _load_region_map(region: Vector2i) -> void:
+	current_region = region
+
+
+func get_portal_position(region: Vector2i) -> Vector2:
+	var tile := SPAWN_TILE
+	match region:
+		REGION_FOREST:
+			tile = PORTAL_FOREST
+		REGION_PLAINS:
+			tile = PORTAL_PLAINS
+		REGION_MOUNTAINS:
+			tile = PORTAL_MOUNTAINS
+		REGION_DESERT:
+			tile = PORTAL_DESERT
+		REGION_ICE:
+			tile = PORTAL_ICE
+		REGION_SWAMP:
+			tile = PORTAL_SWAMP
+	return Vector2(tile) * TILE + Vector2(32, 32)
+
+
+func give_item(kind: String) -> void:
+	if player == null:
+		return
+	match kind:
+		"potion":
+			player.potions += 1
+		"coin":
+			player.gold += 25
+		"crystal":
+			player.gain_xp(25)
+		_:
+			_unlock(kind)
+	player.stats_changed.emit()
+
 
 func unlock_dungeon(dungeon_id: int) -> void:
-	if dungeon_id >= 0 and dungeon_id < DUNGEON_TOTAL:
-		## Mark dungeon as unlocked in persistent storage
-		var save := build_save()
-		var dungeons := save.has("dungeons") ? save.get("dungeons") : []
-		if dungeon_id >= dungeons.size():
-			while dungeons.size() <= dungeon_id:
-				dungeons.append(false)
-		dungeons[dungeon_id] = true
-	## Save the unlocked state
-	var current := build_save()
-	current["dungeons"] = dungeons
-	SaveManager.save_game(current)
+	if dungeon_id < 0 or dungeon_id >= DUNGEON_TOTAL:
+		return
+	while dungeon_unlocked.size() <= dungeon_id:
+		dungeon_unlocked.append(false)
+	dungeon_unlocked[dungeon_id] = true
+	var save := build_save()
+	save["dungeons"] = dungeon_unlocked.duplicate()
+	SaveManager.save_game(save)
+
 
 func is_dungeon_unlocked(dungeon_id: int) -> bool:
-	return dungeon_id >= 0 and dungeon_id < DUNGEON_TOTAL and dungeon_id < region_unlocked.size() and region_unlocked[dungeon_id]
+	return dungeon_id >= 0 and dungeon_id < DUNGEON_TOTAL and dungeon_id < dungeon_unlocked.size() and bool(dungeon_unlocked[dungeon_id])
+
 
 func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
+	if entities == null:
+		return
 	for i in count:
-		var level := min_level + int(rng.random * (max_level - min_level + 1))
-		var enemy_name := get_enemy_for_level(level)
-		var e := spawn_enemy(enemy_name, level, Vector2i(rng.random * MAP_W, rng.random * MAP_H) * 64 + Vector2(32, 32))
-		add_child(e)
+		var lvl := min_level + rng.randi_range(0, maxi(0, max_level - min_level))
+		var enemy_name := get_enemy_for_level(lvl)
+		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+
 
 func get_enemy_for_level(level: int) -> String:
-	var enemies := ["slime", "goblin", "skeleton", "wolf", "bat"]
-	var weighted := ["slime:0.5", "goblin:0.3", "skeleton:0.15", "wolf:0.05", "bat:0.05"]
-	var total := 0
+	var weighted := [["slime", 0.5], ["goblin", 0.3], ["skeleton", 0.15], ["wolf", 0.03], ["bat", 0.02]]
+	var total := 0.0
 	for w in weighted:
-		total += float(w.split(":")[1])
-	var r := rng.random * total
-	var current := 0
+		total += float(w[1])
+	var r := rng.randf() * total
+	var current := 0.0
 	for w in weighted:
-		var val := float(w.split(":")[1])
-		current += val
+		current += float(w[1])
 		if r <= current:
-			return w.split(":")[0]
+			return str(w[0])
 	return "slime"
 
+
 func _build_dungeon_layout(dungeon_id: int) -> void:
-	## Generate random room-based dungeon
-	var rooms := []
-	var min_rooms := 5
-	var max_rooms := 10
-	var num_rooms := min_rooms + int(rng.random * (max_rooms - min_rooms + 1))
-	
+	var rooms: Array = []
+	var num_rooms := rng.randi_range(5, 10)
+
 	for i in num_rooms:
-		var room_size := Vector2i(5 + int(rng.random * 10), 5 + int(rng.random * 10))
-		var room_pos := Vector2i(rng.random * (MAP_W - room_size.x), rng.random * (MAP_H - room_size.y))
-		rooms.append({pos: room_pos, size: room_size})
-	
-	## Connect rooms with corridors
-	for i in 1..num_rooms:
-		var prev := rooms[i-1]
-		var curr := rooms[i]
-		## Horizontal then vertical corridor
-		var corridor := []
-		for x in min(prev.pos.x, curr.pos.x)..max(prev.pos.x, curr.pos.x):
-			corridor.append(Vector2i(x, prev.pos.y))
-		for y in min(prev.pos.y, curr.pos.y)..max(prev.pos.y, curr.pos.y):
-			corridor.append(Vector2i(prev.pos.x, y))
-		## Add corridor tiles as floor
-		for c in corridor:
-			set_tile(c, 1)  ## floor tile
-	
-	## Place entrance at first room, exit at last room
-	var entrance_room := rooms[0]
-	var exit_room := rooms[num_rooms - 1]
-	set_tile(entrance_room.pos, 1)
-	set_tile(exit_room.pos + Vector2i(room_size.x - 1, room_size.y - 1), 3)  ## exit tile
-	
-	## Spawn enemies based on dungeon level
+		var room_size := Vector2i(rng.randi_range(5, 14), rng.randi_range(5, 14))
+		var room_pos := Vector2i(
+			rng.randi_range(1, maxi(1, MAP_W - room_size.x - 1)),
+			rng.randi_range(1, maxi(1, MAP_H - room_size.y - 1))
+		)
+		rooms.append({"pos": room_pos, "size": room_size})
+		for y in range(room_pos.y, room_pos.y + room_size.y):
+			for x in range(room_pos.x, room_pos.x + room_size.x):
+				_set_tile(x, y, 2)
+
+	for i in range(1, num_rooms):
+		var prev: Dictionary = rooms[i - 1]
+		var curr: Dictionary = rooms[i]
+		var a: Vector2i = prev["pos"]
+		var b: Vector2i = curr["pos"]
+		for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
+			_set_tile(x, a.y, 2)
+		for y in range(mini(a.y, b.y), maxi(a.y, b.y) + 1):
+			_set_tile(b.x, y, 2)
+
+	var entrance_room: Dictionary = rooms[0]
+	var exit_room: Dictionary = rooms[num_rooms - 1]
+	var exit_pos: Vector2i = exit_room["pos"]
+	var exit_size: Vector2i = exit_room["size"]
+	_set_tile(exit_pos.x + exit_size.x - 1, exit_pos.y + exit_size.y - 1, 3)
+
 	var enemy_count := 10 + dungeon_level * 3
 	_spawn_dungeon_enemies(enemy_count, dungeon_level, dungeon_level + 2)
-	
-	## Place mini-boss in middle room
-	if num_rooms > 2:
-		var middle := rooms[int(num_rooms / 2)]
-		var mini_boss := Enemy.new()
-		mini_boss.set_boss(true)
-		mini_boss.set_name("miniboss_" + dungeon_id)
-		mini_boss.global_position = middle.pos * 64 + Vector2(32, 32)
-		add_child(mini_boss)
-	
-	## Place main boss at exit
-	var main_boss := Enemy.new()
-	main_boss.set_boss(true)
-	main_boss.set_name("boss_" + dungeon_id)
-	main_boss.global_position = exit_room.pos * 64 + Vector2(32, 32) + Vector2(64, 64)
-	add_child(main_boss)
+
+	if entities != null:
+		if num_rooms > 2:
+			var middle: Dictionary = rooms[int(num_rooms / 2)]
+			var mini_boss := spawn_enemy("skeleton", dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32))
+			mini_boss.is_boss = true
+			mini_boss.name = "miniboss_%d" % dungeon_id
+		var main_boss := spawn_enemy("boss", dungeon_level + 3, Vector2(exit_pos) * TILE + Vector2(96, 96))
+		main_boss.name = "boss_%d" % dungeon_id
+		if rooms.size() > 0:
+			current_region = REGION_BASE
+
 
 func enter_dungeon(dungeon_id: int) -> void:
 	if not is_dungeon_unlocked(dungeon_id):
 		return
-	
-	active_dungeon := dungeon_level
-	dungeon_level := 1
-	dungeon_enemies_killed := 0
-	
-	## Save current world state
+	if player == null or tiles == null:
+		return
+	active_dungeon = dungeon_id
+	dungeon_level = 1
+	dungeon_enemies_killed = 0
 	var saved := build_save()
 	SaveManager.save_game(saved)
-	
-	## Free current world tiles/Objects
-	_clear_world()
-	
-	## Build new dungeon layout
 	_build_dungeon_layout(dungeon_id)
-	
-	## Reset player position
-	player.global_position = DUNGEON_ENTRANCE * 64 + Vector2(32, 32)
-	
-	## Update UI
-	_restore({})
+	player.global_position = Vector2(DUNGEON_ENTRANCE) * TILE + Vector2(32, 32)
+
 
 func exit_dungeon() -> void:
-	## Return to world map at portal position
-	var current_region := get_region_from_position(player.global_position)
-	player.global_position = get_portal_position(current_region)
-	
-	## Reload world
-	_load_region_map(current_region)
-	_restore({})
+	if player == null:
+		return
+	var region := get_region_from_position(player.global_position)
+	_load_region_map(region)
+	player.global_position = get_portal_position(region)
+
 
 func _on_miniboss_defeated(dungeon_id: int) -> void:
 	dungeon_enemies_killed += 1
 	if dungeon_enemies_killed >= 10 + dungeon_level * 3:
 		_complete_dungeon(dungeon_id, false)
 
+
 func _on_boss_defeated(dungeon_id: int) -> void:
 	_complete_dungeon(dungeon_id, true)
 
+
 func _complete_dungeon(dungeon_id: int, boss_defeated: bool) -> void:
 	unlock_dungeon(dungeon_id)
-	dungeon_level := 1
-	active_dungeon := -1
-	
-	## Give rewards
-	var rewards := {"gold": 100 + dungeon_level * 50, "exp": 200 + dungeon_level * 20}
+	var lvl := dungeon_level
+	var rewards := {"gold": 100 + lvl * 50, "exp": 200 + lvl * 20}
 	if boss_defeated:
-		rewards["gold"] += 500
-		rewards["exp"] += 500
-		## Drop unique item
-		var item_type := "potion" /* TODO: random equipment */
-		give_item(item_type)
-	
-	## Return to world
+		rewards["gold"] = int(rewards["gold"]) + 500
+		rewards["exp"] = int(rewards["exp"]) + 500
+		give_item("potion")
+	if player != null:
+		player.gold += int(rewards["gold"])
+		player.gain_xp(int(rewards["exp"]))
+	dungeon_level = 1
+	active_dungeon = -1
 	exit_dungeon()
-	## Show toast
-	toast_event.show("Dungeon " + str(dungeon_id + 1) + " completed! + " + str(rewards.gold) + " gold, " + str(rewards.exp) + " exp.")
+	emit_signal("toast_event", "Dungeon " + str(dungeon_id + 1) + " completed! + " + str(rewards["gold"]) + " gold, " + str(rewards["exp"]) + " exp.")
+
 
 ## Endgame Systems
 
 const TOWER_TOTAL := 100
 const ARENA_WAVE_TOTAL := 50
+const SECRET_BOSS_TOTAL := 3
 
 var active_tower := -1
 var current_arena_wave := 0
 var is_post_game := false
+var secret_bosses_defeated := 0
 
-## Tower of Challenges
 
 func unlock_tower_level(level: int) -> void:
 	if level >= 1 and level <= TOWER_TOTAL:
 		var save := build_save()
-		var tower_levels := save.has("tower_levels") ? save.get("tower_levels") : []
+		var tower_levels: Array = save.get("tower_levels", [])
 		while tower_levels.size() < level:
 			tower_levels.append(0)
-		tower_levels[level - 1] := 1
+		tower_levels[level - 1] = 1
 		var current := build_save()
-		current["tower_levels"] := tower_levels
+		current["tower_levels"] = tower_levels
 		SaveManager.save_game(current)
 
+
 func is_tower_level_unlocked(level: int) -> bool:
-	return level >= 1 and level <= TOWER_TOTAL and (not build_save().has("tower_levels") or level <= build_save().get("tower_levels").size())
+	if level < 1 or level > TOWER_TOTAL:
+		return false
+	var tower_levels: Array = build_save().get("tower_levels", [])
+	return tower_levels.is_empty() or level <= tower_levels.size()
+
 
 func _spawn_tower_enemies(wave: int, base_level: int) -> void:
-	var enemy_count := 5 + wave
-	for i in enemy_count:
-		var level := base_level + wave
-		var enemy_name := get_enemy_for_level(level)
-		var e := spawn_enemy(enemy_name, level, Vector2i(rng.random * MAP_W, rng.random * MAP_H) * 64 + Vector2(32, 32))
-		add_child(e)
+	if entities == null:
+		return
+	for i in 5 + wave:
+		var lvl := base_level + wave
+		var enemy_name := get_enemy_for_level(lvl)
+		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+
 
 func enter_tower(level: int) -> void:
 	if not is_tower_level_unlocked(level):
 		return
-	
-	active_tower := level
-	current_arena_wave := 0
-	
-	var save := build_save()
-	SaveManager.save_game(saved)
-	
-	_clear_world()
-	
-## Generate tower floors
-	var floor_height := MAP_H + 10
-	for f in level:
-		var floor_enemies := 8 + f
-		_spawn_tower_enemies(floor_enemies, 1 + f)
-	
-	player.global_position = Vector2(32 * 64, 32 * 64)
-	_restore({})
+	if player == null:
+		return
+	active_tower = level
+	current_arena_wave = 0
+	SaveManager.save_game(build_save())
+	_spawn_tower_enemies(level, level)
+	player.global_position = Vector2(32 * TILE, 32 * TILE)
 
-## Arena/Combat Tower
 
 func unlock_arena_wave(wave: int) -> void:
 	if wave >= 1 and wave <= ARENA_WAVE_TOTAL:
 		var save := build_save()
-		var arena_waves := save.has("arena_waves") ? save.get("arena_waves") : []
+		var arena_waves: Array = save.get("arena_waves", [])
 		while arena_waves.size() < wave:
 			arena_waves.append(0)
-		arena_waves[wave - 1] := 1
+		arena_waves[wave - 1] = 1
 		var current := build_save()
-		current["arena_waves"] := arena_waves
+		current["arena_waves"] = arena_waves
 		SaveManager.save_game(current)
 
+
 func is_arena_wave_unlocked(wave: int) -> bool:
-	return wave >= 1 and wave <= ARENA_WAVE_TOTAL and (not build_save().has("arena_waves") or wave <= build_save().get("arena_waves").size())
+	if wave < 1 or wave > ARENA_WAVE_TOTAL:
+		return false
+	var arena_waves: Array = build_save().get("arena_waves", [])
+	return arena_waves.is_empty() or wave <= arena_waves.size()
+
 
 func enter_arena(wave: int) -> void:
 	if not is_arena_wave_unlocked(wave):
 		return
-	
-	current_arena_wave := wave
-	
-	var save := build_save()
-	SaveManager.save_game(saved)
-	
-	_clear_world()
-	
-## Spawn waves of enemies
-	var wave_enemies := 3 + wave
-	for i in wave_enemies:
-		var level := current_arena_wave
-		var enemy_name := get_enemy_for_level(level)
-		var e := spawn_enemy(enemy_name, level, Vector2i(rng.random * MAP_W, rng.random * MAP_H) * 64 + Vector2(32, 32))
-		add_child(e)
-	
-	player.global_position = Vector2(32 * 64, 32 * 64)
-	_restore({})
+	if player == null or entities == null:
+		return
+	current_arena_wave = wave
+	SaveManager.save_game(build_save())
+	for i in 3 + wave:
+		var lvl := current_arena_wave
+		var enemy_name := get_enemy_for_level(lvl)
+		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+	player.global_position = Vector2(32 * TILE, 32 * TILE)
 
-## Secret Bosses
-
-var secret_bosses_defeated := 0
 
 func try_spawn_secret_boss(position: Vector2) -> bool:
-	if secret_bosses_defeated >= 3:
+	if secret_bosses_defeated >= SECRET_BOSS_TOTAL or entities == null:
 		return false
-	
-	var secret_boss := Enemy.new()
-	secret_boss.set_boss(true)
-	secret_boss.set_name("secret_boss_" + str(secret_bosses_defeated + 1))
-	secret_boss.global_position = position
-	add_child(secret_boss)
+	var secret_boss := spawn_enemy("boss", 20 + secret_bosses_defeated * 5, position)
+	secret_boss.is_boss = true
+	secret_boss.name = "secret_boss_%d" % (secret_bosses_defeated + 1)
 	secret_bosses_defeated += 1
 	return true
 
+
 func on_secret_boss_defeated() -> void:
-	## Drop exclusive secret item
 	var exclusive_items := ["unique_weapon1", "unique_armor1", "secret_talent1"]
-	var dropped_item := exclusive_items.pick_random()
+	var dropped_item: String = exclusive_items.pick_random()
 	give_item(dropped_item)
-	## Show special reward
-	toast_event.show("Secret boss defeated! Obtained " + dropped_item + "!")
+	emit_signal("toast_event", "Secret boss defeated! Obtained " + dropped_item + "!")
 
-## Advanced Dungeons (Post-game)
-
-var is_post_game_active := false
 
 func start_post_game() -> void:
-	is_post_game_active := true
-	is_post_game := true
-	## Unlock all previously locked content
+	is_post_game = true
 	for i in range(TOWER_TOTAL):
 		unlock_tower_level(i + 1)
 	for i in range(ARENA_WAVE_TOTAL):
 		unlock_arena_wave(i + 1)
-	## Reset player to level 1 with all abilities
-	player.level := 1
-	player.sp := player.max_sp
-	for skill in player.habilidades:
-		skill.nivel_desbloqueio := 1
-	_restore({})
-	## Show post-game intro
-	toast_event.show("Post-game content unlocked! New challenges available.")
+	if player != null:
+		player.level = 1
+		player.sp = player.max_sp
+		for skill in player.skills:
+			if skill is Dictionary and skill.has("nivel_desbloqueio"):
+				skill["nivel_desbloqueio"] = 1
+	emit_signal("toast_event", "Post-game content unlocked! New challenges available.")
+
 
 func exit_post_game() -> void:
-	is_post_game_active := false
-	is_post_game := false
-	_load_region_map(get_region_from_position(player.global_position))
-	_restore({})
-	toast_event.show("Returning to world map.")
-
+	is_post_game = false
+	if player != null:
+		_load_region_map(get_region_from_position(player.global_position))
+	emit_signal("toast_event", "Returning to world map.")

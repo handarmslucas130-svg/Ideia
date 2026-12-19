@@ -2,47 +2,54 @@
 # Controls world regions, portals, and transitions between maps
 extends Node
 
-# Region constants
-const REGION_BASE := Vector2i(0, 0)  # mapa base original (castelo, lago, bosque)
-const REGION_FOREST := Vector2i(0, 44)  # floresta (abaixo do mapa)
-const REGION_PLAINS := Vector2i(64, 44)  # planícies (direita abaixo)
-const REGION_MOUNTAINS := Vector2i(128, 44)  # montanhas
-const REGION_DESERT := Vector2i(192, 44)  # deserto
-const REGION_ICE := Vector2i(256, 44)  # região congelada
-const REGION_SWAMP := Vector2i(320, 44)  # pântano
+signal spawn_enemy_requested(enemy_name: String, level: int, position: Vector2)
+signal toast_requested(text: String)
+
+const MAP_W := 64
+const MAP_H := 44
+
+# Region ids
+const REGION_BASE := 0  # mapa base original (castelo, lago, bosque)
+const REGION_FOREST := 1  # floresta
+const REGION_PLAINS := 2  # planícies
+const REGION_MOUNTAINS := 3  # montanhas
+const REGION_DESERT := 4  # deserto
+const REGION_ICE := 5  # região congelada
+const REGION_SWAMP := 6  # pântano
 
 # Track current region and unlocked regions
-var current_region := REGION_BASE
-var region_unlocked := Array(true, false, false, false, false, false, false)
+var current_region: int = REGION_BASE
+var region_unlocked: Array[bool] = [true, false, false, false, false, false, false]
 
-# Portal positions (tiles) for each region
-const PORTAL_POSITIONS := Dictionary.new()
-PORTAL_POSITIONS[REGION_BASE] = Vector2(32 * 64 + 32, 30 * 64 + 32)  # center of spawn tile
-PORTAL_POSITIONS[REGION_FOREST] = Vector2(32 * 64 + 32, (44 - 4) * 64 + 32)
-PORTAL_POSITIONS[REGION_PLAINS] = Vector2((64 - 4) * 64 + 32, 30 * 64 + 32)
-PORTAL_POSITIONS[REGION_MOUNTAINS] = Vector2(32 * 64 + 32, 30 * 64 + 32)
-PORTAL_POSITIONS[REGION_DESERT] = Vector2((64 + 4) * 64 + 32, 30 * 64 + 32)
-PORTAL_POSITIONS[REGION_ICE] = Vector2((128 + 4) * 64 + 32, 30 * 64 + 32)
-PORTAL_POSITIONS[REGION_SWAMP] = Vector2((192 + 4) * 64 + 32, 30 * 64 + 32)
+const PORTAL_POSITIONS := {
+	REGION_BASE: Vector2(32 * 64 + 32, 30 * 64 + 32),
+	REGION_FOREST: Vector2(32 * 64 + 32, (44 - 4) * 64 + 32),
+	REGION_PLAINS: Vector2((64 - 4) * 64 + 32, 30 * 64 + 32),
+	REGION_MOUNTAINS: Vector2(32 * 64 + 32, 30 * 64 + 32),
+	REGION_DESERT: Vector2((64 + 4) * 64 + 32, 30 * 64 + 32),
+	REGION_ICE: Vector2((128 + 4) * 64 + 32, 30 * 64 + 32),
+	REGION_SWAMP: Vector2((192 + 4) * 64 + 32, 30 * 64 + 32),
+}
 
-# Region names and music
-const REGION_NAMES := Dictionary.new()
-REGION_NAMES[REGION_BASE] = "Pátio do Castelo"
-REGION_NAMES[REGION_FOREST] = "Floresta Sombria"
-REGION_NAMES[REGION_PLAINS] = "Planícies de Aethelgard"
-REGION_NAMES[REGION_MOUNTAINS] = "Montanhas de Ferro"
-REGION_NAMES[REGION_DESERT] = "Deserto de Areia"
-REGION_NAMES[REGION_ICE] = "Terras Geladas"
-REGION_NAMES[REGION_SWAMP] = "Pântano da Veneno"
+const REGION_NAMES := {
+	REGION_BASE: "Pátio do Castelo",
+	REGION_FOREST: "Floresta Sombria",
+	REGION_PLAINS: "Planícies de Aethelgard",
+	REGION_MOUNTAINS: "Montanhas de Ferro",
+	REGION_DESERT: "Deserto de Areia",
+	REGION_ICE: "Terras Geladas",
+	REGION_SWAMP: "Pântano da Veneno",
+}
 
-const REGION_MUSIC := Dictionary.new()
-REGION_MUSIC[REGION_BASE] = "field"
-REGION_MUSIC[REGION_FOREST] = "forest"
-REGION_MUSIC[REGION_PLAINS] = "plains"
-REGION_MUSIC[REGION_MOUNTAINS] = "mountains"
-REGION_MUSIC[REGION_DESERT] = "desert"
-REGION_MUSIC[REGION_ICE] = "ice"
-REGION_MUSIC[REGION_SWAMP] = "swamp"
+const REGION_MUSIC := {
+	REGION_BASE: "field",
+	REGION_FOREST: "forest",
+	REGION_PLAINS: "plains",
+	REGION_MOUNTAINS: "mountains",
+	REGION_DESERT: "desert",
+	REGION_ICE: "ice",
+	REGION_SWAMP: "swamp",
+}
 
 # Enemy chances per region
 const ENEMY_CHANCE_FOREST := 0.3
@@ -51,6 +58,17 @@ const ENEMY_CHANCE_MOUNTAINS := 0.2
 const ENEMY_CHANCE_DESERT := 0.15
 const ENEMY_CHANCE_ICE := 0.1
 const ENEMY_CHANCE_SWAMP := 0.2
+
+var rng := RandomNumberGenerator.new()
+var event_timer := 0.0
+const EVENT_INTERVAL_MIN := 30.0
+const EVENT_INTERVAL_MAX := 60.0
+var last_biome_spawns: Array = []
+
+
+func _ready() -> void:
+	rng.randomize()
+
 
 # ============================================================
 # Region queries
@@ -64,18 +82,18 @@ func is_region_unlocked(region_id: int) -> bool:
 	return region_id >= 0 and region_id < region_unlocked.size() and region_unlocked[region_id]
 
 func get_region_name(region_id: int) -> String:
-	return REGION_NAMES.has(region_id) ? REGION_NAMES[region_id] : REGION_NAMES[REGION_BASE]
+	return REGION_NAMES.get(region_id, REGION_NAMES[REGION_BASE])
 
 func get_region_music(region_id: int) -> String:
-	return REGION_MUSIC.has(region_id) ? REGION_MUSIC[region_id] : "field"
+	return REGION_MUSIC.get(region_id, "field")
 
 func get_portal_position(region_id: int) -> Vector2:
-	return PORTAL_POSITIONS.has(region_id) ? PORTAL_POSITIONS[region_id] : PORTAL_POSITIONS[REGION_BASE]
+	return PORTAL_POSITIONS.get(region_id, PORTAL_POSITIONS[REGION_BASE])
 
 # Helper to get region from world position
 func get_region_from_position(pos: Vector2) -> int:
-	var tile_x := int(pos.x / 64)
-	var tile_y := int(pos.y / 64)
+	var tile_x := int(pos.x / 64.0)
+	var tile_y := int(pos.y / 64.0)
 
 	if tile_x < 0 or tile_y < 0:
 		return REGION_BASE
@@ -84,251 +102,231 @@ func get_region_from_position(pos: Vector2) -> int:
 		return REGION_BASE
 	if tile_x == 0 and tile_y > 0:
 		return REGION_FOREST
-	if tile_x > 0 and tile_y >= 44:
-		return REGION_PLAINS
-	if tile_x > 2 and tile_y >= 44 and tile_x < 4:
-		return REGION_MOUNTAINS
-	if tile_x > 3 and tile_y >= 44:
-		return REGION_DESERT
-	if tile_x > 4 and tile_y >= 44:
-		return REGION_ICE
-	if tile_x > 5 and tile_y >= 44:
-		return REGION_SWAMP
 
-	return REGION_BASE
-# END of get_region_from_position
+	if tile_y < MAP_H:
+		return REGION_BASE
+
+	if tile_x < MAP_W:
+		return REGION_PLAINS
+	if tile_x < MAP_W * 2:
+		return REGION_MOUNTAINS
+	if tile_x < MAP_W * 3:
+		return REGION_DESERT
+	if tile_x < MAP_W * 4:
+		return REGION_ICE
+	return REGION_SWAMP
+
 
 # ============================================================
 # Biome spawn functions
 # ============================================================
 
-func _spawn_biome_trees(region_id: int) -> void:
-	var tree_types := []
+func _spawn_biome_trees(region_id: int) -> Array:
+	var tree_types: Array = ["oak", "pine", "birch"]
 	if region_id == REGION_FOREST:
-		tree_types := ["oak", "pine", "birch"]
+		tree_types = ["oak", "pine", "birch"]
 	elif region_id == REGION_PLAINS:
-		tree_types := ["oak", "maple"]
+		tree_types = ["oak", "maple"]
 	elif region_id == REGION_MOUNTAINS:
-		tree_types := ["pine", "birch"]
+		tree_types = ["pine", "birch"]
 	elif region_id == REGION_DESERT:
-		tree_types := ["cactus"]
+		tree_types = ["cactus"]
 	elif region_id == REGION_ICE:
-		tree_types := ["pine"]
+		tree_types = ["pine"]
 	elif region_id == REGION_SWAMP:
-		tree_types := ["mangrove"]
+		tree_types = ["mangrove"]
 
-	# Spawn trees at random valid positions
-	for i in max(1, int(rng.random * 5)):
-		var pos := Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44)
-		var tree := Tree.new()
-		tree.set_type(tree_types.pick_random())
-		add_child(tree)
-		tree.global_position = pos * 64 + Vector2(32, 32)
+	var spawns: Array = []
+	for i in maxi(1, int(rng.randf() * 5.0)):
+		spawns.append({
+			"kind": "tree",
+			"type": tree_types[rng.randi_range(0, tree_types.size() - 1)],
+			"position": _random_biome_position(region_id),
+		})
+	return spawns
 
-func _spawn_biome_rocks(region_id: int) -> void:
-	var rock_types := ["rock", "ore1", "ore2"]
+func _spawn_biome_rocks(region_id: int) -> Array:
+	var rock_types: Array = ["rock", "ore1", "ore2"]
 	if region_id == REGION_DESERT:
-		rock_types := ["sand_rock", "copper_ore"]
+		rock_types = ["sand_rock", "copper_ore"]
 	elif region_id == REGION_ICE:
-		rock_types := ["ice_rock", "iron_ore"]
+		rock_types = ["ice_rock", "iron_ore"]
 	elif region_id == REGION_SWAMP:
-		rock_types := ["mud_rock", "herb1"]
+		rock_types = ["mud_rock", "herb1"]
 
-	# Spawn rocks at random valid positions
-	for i in max(1, int(rng.random * 3)):
-		var pos := Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44)
-		var rock := RigidBody2D.new()
-		rock.set_type(rock_types.pick_random())
-		add_child(rock)
-		rock.global_position = pos * 64 + Vector2(32, 32)
+	var spawns: Array = []
+	for i in maxi(1, int(rng.randf() * 3.0)):
+		spawns.append({
+			"kind": "rock",
+			"type": rock_types[rng.randi_range(0, rock_types.size() - 1)],
+			"position": _random_biome_position(region_id),
+		})
+	return spawns
 
-func _spawn_biome_npcs(region_id: int) -> void:
-	var npcs := []
+func _spawn_biome_npcs(region_id: int) -> Array:
+	var npcs: Array = []
 	if region_id == REGION_FOREST:
-		npcs := ["ranger", "hermit"]
+		npcs = ["ranger", "hermit"]
 	elif region_id == REGION_PLAINS:
-		npcs := ["merchant", "farmer"]
+		npcs = ["merchant", "farmer"]
 	elif region_id == REGION_MOUNTAINS:
-		npcs := ["blacksmith", "guide"]
+		npcs = ["blacksmith", "guide"]
 	elif region_id == REGION_DESERT:
-		npcs := ["caravan_master", "bandit"]
+		npcs = ["caravan_master", "bandit"]
 	elif region_id == REGION_ICE:
-		npcs := ["trapper", "ice_gnome"]
+		npcs = ["trapper", "ice_gnome"]
 	elif region_id == REGION_SWAMP:
-		npcs := ["swamp_guide", "poacher"]
+		npcs = ["swamp_guide", "poacher"]
 
+	var spawns: Array = []
 	for npc_name in npcs:
-		var npc := NPC.new()
-		npc.set_name(npc_name)
-		add_child(npc)
-		npc.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		spawns.append({
+			"kind": "npc",
+			"type": npc_name,
+			"position": _random_biome_position(region_id),
+		})
+	return spawns
 
-func _spawn_biome_resources(region_id: int) -> void:
-	var resources := []
+func _spawn_biome_resources(region_id: int) -> Array:
+	var resources: Array = []
 	if region_id == REGION_FOREST:
-		resources := ["wood", "herb1", "herb2"]
+		resources = ["wood", "herb1", "herb2"]
 	elif region_id == REGION_PLAINS:
-		resources := ["grass", "herb1", "seed"]
+		resources = ["grass", "herb1", "seed"]
 	elif region_id == REGION_MOUNTAINS:
-		resources := ["iron_ore", "stone", "herb1"]
+		resources = ["iron_ore", "stone", "herb1"]
 	elif region_id == REGION_DESERT:
-		resources := ["sand", "copper_ore", "herb3"]
+		resources = ["sand", "copper_ore", "herb3"]
 	elif region_id == REGION_ICE:
-		resources := ["ice_shard", "herb1", "herb4"]
+		resources = ["ice_shard", "herb1", "herb4"]
 	elif region_id == REGION_SWAMP:
-		resources := ["mud", "herb2", "herb5"]
+		resources = ["mud", "herb2", "herb5"]
 
+	var spawns: Array = []
 	for res in resources:
-		var res_node := Area2D.new()
-		res_node.set_name("resource_" + res)
-		add_child(res_node)
-		res_node.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		spawns.append({
+			"kind": "resource",
+			"type": res,
+			"position": _random_biome_position(region_id),
+		})
+	return spawns
 
 # Call biome spawns after loading region
 func _load_region_map(region_id: int) -> void:
-	_spawn_biome_trees(region_id)
-	_spawn_biome_rocks(region_id)
-	_spawn_biome_npcs(region_id)
-	_spawn_biome_resources(region_id)
+	last_biome_spawns = []
+	last_biome_spawns.append_array(_spawn_biome_trees(region_id))
+	last_biome_spawns.append_array(_spawn_biome_rocks(region_id))
+	last_biome_spawns.append_array(_spawn_biome_npcs(region_id))
+	last_biome_spawns.append_array(_spawn_biome_resources(region_id))
 	# Start event timer
-	event_timer = randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
+	event_timer = rng.randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
+
+func _random_biome_position(region_id: int) -> Vector2:
+	var origin_x := 0
+	if region_id >= REGION_PLAINS:
+		origin_x = (region_id - REGION_PLAINS + 1) * MAP_W
+	return Vector2(
+		float(origin_x + rng.randi_range(0, MAP_W - 1)) * 64.0 + 32.0,
+		float(MAP_H + rng.randi_range(0, MAP_H - 1)) * 64.0 + 32.0
+	)
+
+func _spawn_resource(res_type: String, count: int) -> void:
+	for i in count:
+		var res := Area2D.new()
+		res.name = "resource_%s_%d" % [res_type, i]
+		res.position = _random_biome_position(current_region)
+		res.set_meta("resource", res_type)
+		add_child(res)
+
+func _spawn_enemy(enemy_name: String, level: int) -> void:
+	spawn_enemy_requested.emit(enemy_name, level, _random_biome_position(current_region))
+
 
 # ============================================================
 # Random events per biome
 # ============================================================
-
-var event_timer := 0.0
-const EVENT_INTERVAL_MIN := 30.0
-const EVENT_INTERVAL_MAX := 60.0
 
 func _check_random_events(delta: float) -> void:
 	event_timer -= delta
 	if event_timer > 0.0:
 		return
 
-	var region_id := current_region
-	var event_chance := rng.random
+	var event_chance := rng.randf()
+	if event_chance < 0.1:
+		match current_region:
+			REGION_FOREST:
+				_spawn_forest_event(current_region)
+			REGION_PLAINS:
+				_spawn_plains_event(current_region)
+			REGION_MOUNTAINS:
+				_spawn_mountains_event(current_region)
+			REGION_DESERT:
+				_spawn_desert_event(current_region)
+			REGION_ICE:
+				_spawn_ice_event(current_region)
+			REGION_SWAMP:
+				_spawn_swamp_event(current_region)
 
-	if region_id == REGION_FOREST and event_chance < 0.1:
-		_spawn_forest_event(region_id)
-	elif region_id == REGION_PLAINS and event_chance < 0.1:
-		_spawn_plains_event(region_id)
-	elif region_id == REGION_MOUNTAINS and event_chance < 0.1:
-		_spawn_mountains_event(region_id)
-	elif region_id == REGION_DESERT and event_chance < 0.1:
-		_spawn_desert_event(region_id)
-	elif region_id == REGION_ICE and event_chance < 0.1:
-		_spawn_ice_event(region_id)
-	elif region_id == REGION_SWAMP and event_chance < 0.1:
-		_spawn_swamp_event(region_id)
+	event_timer = rng.randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
 
-	event_timer = randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
-
-func _spawn_forest_event(region_id: int) -> void:
+func _spawn_forest_event(_region_id: int) -> void:
 	var events := ["herb_boom", "wolf_pack", "deer_spawn"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "herb_boom":
-		for i in 3:
-			var res := Area2D.new()
-			res.set_name("resource_herb1")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("herb1", 3)
 	elif event == "wolf_pack":
-		var count := 2 + int(rng.random * 2)
-		for i in count:
-			var e := spawn_enemy("wolf", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
-			add_child(e)
+		for i in 2 + int(rng.randf() * 2.0):
+			_spawn_enemy("wolf", 1)
 	elif event == "deer_spawn":
-		var e := spawn_enemy("deer", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
-		add_child(e)
+		_spawn_enemy("deer", 1)
 
-func _spawn_plains_event(region_id: int) -> void:
+func _spawn_plains_event(_region_id: int) -> void:
 	var events := ["herb_spawn", "merchant_caravan", "treasure_chest"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "herb_spawn":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_herb1")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("herb1", 2)
 	elif event == "merchant_caravan":
-		var npc := NPC.new()
-		npc.set_name("merchant")
-		add_child(npc)
-		npc.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		toast_requested.emit("Merchant caravan arrived!")
 	elif event == "treasure_chest":
-		var chest := Area2D.new()
-		chest.set_name("resource_gold")
-		add_child(chest)
-		chest.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("gold", 1)
 
-func _spawn_mountains_event(region_id: int) -> void:
+func _spawn_mountains_event(_region_id: int) -> void:
 	var events := ["ore_vein", "goat_spawn", "rockslide"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "ore_vein":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_iron_ore")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("iron_ore", 2)
 	elif event == "goat_spawn":
-		var e := spawn_enemy("goat", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
-		add_child(e)
+		_spawn_enemy("goat", 1)
 	elif event == "rockslide":
-		var count := 3 + int(rng.random * 3)
-		for i in count:
-			var rock := RigidBody2D.new()
-			rock.set_type("rock")
-			add_child(rock)
-			rock.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("rock", 3 + int(rng.randf() * 3.0))
 
-func _spawn_desert_event(region_id: int) -> void:
+func _spawn_desert_event(_region_id: int) -> void:
 	var events := ["herb3_spawn", "bandit_ambush", "mirage"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "herb3_spawn":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_herb3")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
-	elseif event == "bandit_ambush":
-		var count := 2 + int(rng.random * 2)
-		for i in count:
-			var e := spawn_enemy("bandit", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
-			add_child(e)
+		_spawn_resource("herb3", 2)
+	elif event == "bandit_ambush":
+		for i in 2 + int(rng.randf() * 2.0):
+			_spawn_enemy("bandit", 1)
 	elif event == "mirage":
-		# Visual effect only - toast message
-		toast_event.show("Mirage observed! No combat.")
+		toast_requested.emit("Mirage observed! No combat.")
 
-func _spawn_ice_event(region_id: int) -> void:
+func _spawn_ice_event(_region_id: int) -> void:
 	var events := ["ice_shard_spawn", "trapped_fox", "blizzard"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "ice_shard_spawn":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_ice_shard")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
-	elseif event == "trapped_fox":
-		var e := spawn_enemy("fox", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
-		add_child(e)
+		_spawn_resource("ice_shard", 2)
+	elif event == "trapped_fox":
+		_spawn_enemy("fox", 1)
 	elif event == "blizzard":
-		toast_event.show("Blizzard approaching! Movement speed reduced.")
+		toast_requested.emit("Blizzard approaching! Movement speed reduced.")
 
-func _spawn_swamp_event(region_id: int) -> void:
+func _spawn_swamp_event(_region_id: int) -> void:
 	var events := ["mud_spawn", "poison_gas", "herb5_spawn"]
-	var event := events.pick_random()
+	var event: String = events[rng.randi_range(0, events.size() - 1)]
 	if event == "mud_spawn":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_mud")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
-	elseif event == "poison_gas":
-		toast_event.show("Poison gas area! Damage over time.")
-	elseif event == "herb5_spawn":
-		for i in 2:
-			var res := Area2D.new()
-			res.set_name("resource_herb5")
-			add_child(res)
-			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
+		_spawn_resource("mud", 2)
+	elif event == "poison_gas":
+		toast_requested.emit("Poison gas area! Damage over time.")
+	elif event == "herb5_spawn":
+		_spawn_resource("herb5", 2)
