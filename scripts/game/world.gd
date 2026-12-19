@@ -947,6 +947,10 @@ func build_save() -> Dictionary:
 		"boss_defeated": boss_defeated,
 		"time": clock,
 		"map_seed": map_seed,
+		"dungeons": dungeon_unlocked.duplicate(),
+		"tower_levels": tower_levels_unlocked.duplicate(),
+		"arena_waves": arena_waves_unlocked.duplicate(),
+		"secret_bosses": secret_bosses_defeated,
 	}
 
 
@@ -979,6 +983,19 @@ func _restore(saved: Dictionary) -> void:
 		boss.queue_free()
 		boss = null
 	clock = float(saved.get("time", 0.0))
+	var saved_dungeons: Array = saved.get("dungeons", dungeon_unlocked)
+	dungeon_unlocked = []
+	for v in saved_dungeons:
+		dungeon_unlocked.append(bool(v))
+	var saved_tower: Array = saved.get("tower_levels", tower_levels_unlocked)
+	tower_levels_unlocked = []
+	for v in saved_tower:
+		tower_levels_unlocked.append(int(v))
+	var saved_arena: Array = saved.get("arena_waves", arena_waves_unlocked)
+	arena_waves_unlocked = []
+	for v in saved_arena:
+		arena_waves_unlocked.append(int(v))
+	secret_bosses_defeated = int(saved.get("secret_bosses", secret_bosses_defeated))
 ## Dungeon Generation System
 
 const DUNGEON_TOTAL := 20
@@ -1002,6 +1019,14 @@ func get_region_from_position(pos: Vector2) -> Vector2i:
 
 func _load_region_map(region: Vector2i) -> void:
 	current_region = region
+
+
+func _clear_enemies() -> void:
+	for e in enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	enemies.clear()
+	boss = null
 
 
 func get_portal_position(region: Vector2i) -> Vector2:
@@ -1043,9 +1068,8 @@ func unlock_dungeon(dungeon_id: int) -> void:
 	while dungeon_unlocked.size() <= dungeon_id:
 		dungeon_unlocked.append(false)
 	dungeon_unlocked[dungeon_id] = true
-	var save := build_save()
-	save["dungeons"] = dungeon_unlocked.duplicate()
-	SaveManager.save_game(save)
+	if player != null:
+		SaveManager.save_game(build_save())
 
 
 func is_dungeon_unlocked(dungeon_id: int) -> bool:
@@ -1062,7 +1086,7 @@ func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
 
 
 func get_enemy_for_level(level: int) -> String:
-	var weighted := [["slime", 0.5], ["goblin", 0.3], ["skeleton", 0.15], ["wolf", 0.03], ["bat", 0.02]]
+	var weighted := [["slime", 0.5], ["wolf", 0.25], ["skeleton", 0.25]]
 	var total := 0.0
 	for w in weighted:
 		total += float(w[1])
@@ -1126,6 +1150,7 @@ func enter_dungeon(dungeon_id: int) -> void:
 		return
 	if player == null or tiles == null:
 		return
+	_clear_enemies()
 	active_dungeon = dungeon_id
 	dungeon_level = 1
 	dungeon_enemies_killed = 0
@@ -1141,6 +1166,9 @@ func exit_dungeon() -> void:
 	var region := get_region_from_position(player.global_position)
 	_load_region_map(region)
 	player.global_position = get_portal_position(region)
+	_clear_enemies()
+	if entities != null:
+		_spawn_enemies()
 
 
 func _on_miniboss_defeated(dungeon_id: int) -> void:
@@ -1180,25 +1208,25 @@ var active_tower := -1
 var current_arena_wave := 0
 var is_post_game := false
 var secret_bosses_defeated := 0
+var tower_levels_unlocked: Array = []
+var arena_waves_unlocked: Array = []
 
 
 func unlock_tower_level(level: int) -> void:
 	if level >= 1 and level <= TOWER_TOTAL:
-		var save := build_save()
-		var tower_levels: Array = save.get("tower_levels", [])
-		while tower_levels.size() < level:
-			tower_levels.append(0)
-		tower_levels[level - 1] = 1
-		var current := build_save()
-		current["tower_levels"] = tower_levels
-		SaveManager.save_game(current)
+		while tower_levels_unlocked.size() < level:
+			tower_levels_unlocked.append(0)
+		tower_levels_unlocked[level - 1] = 1
+		if player != null:
+			SaveManager.save_game(build_save())
 
 
 func is_tower_level_unlocked(level: int) -> bool:
 	if level < 1 or level > TOWER_TOTAL:
 		return false
-	var tower_levels: Array = build_save().get("tower_levels", [])
-	return tower_levels.is_empty() or level <= tower_levels.size()
+	if level == 1:
+		return true
+	return level <= tower_levels_unlocked.size() and int(tower_levels_unlocked[level - 1]) == 1
 
 
 func _spawn_tower_enemies(wave: int, base_level: int) -> void:
@@ -1217,6 +1245,7 @@ func enter_tower(level: int) -> void:
 		return
 	active_tower = level
 	current_arena_wave = 0
+	_clear_enemies()
 	SaveManager.save_game(build_save())
 	_spawn_tower_enemies(level, level)
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
@@ -1224,21 +1253,19 @@ func enter_tower(level: int) -> void:
 
 func unlock_arena_wave(wave: int) -> void:
 	if wave >= 1 and wave <= ARENA_WAVE_TOTAL:
-		var save := build_save()
-		var arena_waves: Array = save.get("arena_waves", [])
-		while arena_waves.size() < wave:
-			arena_waves.append(0)
-		arena_waves[wave - 1] = 1
-		var current := build_save()
-		current["arena_waves"] = arena_waves
-		SaveManager.save_game(current)
+		while arena_waves_unlocked.size() < wave:
+			arena_waves_unlocked.append(0)
+		arena_waves_unlocked[wave - 1] = 1
+		if player != null:
+			SaveManager.save_game(build_save())
 
 
 func is_arena_wave_unlocked(wave: int) -> bool:
 	if wave < 1 or wave > ARENA_WAVE_TOTAL:
 		return false
-	var arena_waves: Array = build_save().get("arena_waves", [])
-	return arena_waves.is_empty() or wave <= arena_waves.size()
+	if wave == 1:
+		return true
+	return wave <= arena_waves_unlocked.size() and int(arena_waves_unlocked[wave - 1]) == 1
 
 
 func enter_arena(wave: int) -> void:
@@ -1247,6 +1274,7 @@ func enter_arena(wave: int) -> void:
 	if player == null or entities == null:
 		return
 	current_arena_wave = wave
+	_clear_enemies()
 	SaveManager.save_game(build_save())
 	for i in 3 + wave:
 		var lvl := current_arena_wave
@@ -1274,11 +1302,14 @@ func on_secret_boss_defeated() -> void:
 
 func start_post_game() -> void:
 	is_post_game = true
+	tower_levels_unlocked = []
 	for i in range(TOWER_TOTAL):
-		unlock_tower_level(i + 1)
+		tower_levels_unlocked.append(1)
+	arena_waves_unlocked = []
 	for i in range(ARENA_WAVE_TOTAL):
-		unlock_arena_wave(i + 1)
+		arena_waves_unlocked.append(1)
 	if player != null:
+		SaveManager.save_game(build_save())
 		player.level = 1
 		player.sp = player.max_sp
 		for skill in player.skills:
