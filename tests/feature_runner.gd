@@ -236,7 +236,8 @@ func _test_animations() -> void:
 		e.take_damage(999999)
 		await _wait(0.05)
 		check(not e.alive, "inimigo %s deveria estar morto" % kind)
-		check(es.animation == "death", "inimigo %s deveria tocar death (atual=%s)" % [kind, es.animation])
+		var want_death := "special_death" if kind == "boss" else "death"
+		check(es.animation == want_death, "inimigo %s deveria tocar %s (atual=%s)" % [kind, want_death, es.animation])
 		check(is_instance_valid(e), "inimigo %s sumiu antes da animacao de morte" % kind)
 		await _wait(0.8)
 		check(not is_instance_valid(e), "inimigo %s nao foi removido depois da animacao de morte" % kind)

@@ -68,7 +68,7 @@ func stop_music() -> void:
 		music_player.stop()
 
 
-func play_sfx(name: String) -> void:
+func play_sfx(name: String, pitch: float = 1.0) -> void:
 	var path := SFX_DIR + name + ".wav"
 	if not ResourceLoader.exists(path):
 		return
@@ -77,12 +77,15 @@ func play_sfx(name: String) -> void:
 	var stream: AudioStream = _sfx_cache[name]
 	if stream == null:
 		return
+	var tone := clampf(pitch, 0.5, 2.0)
 	for p in sfx_players:
 		if not p.playing:
 			p.stream = stream
+			p.pitch_scale = tone
 			p.play()
 			return
 	# nenhum livre: reaproveita o primeiro
 	var player: AudioStreamPlayer = sfx_players[0]
 	player.stream = stream
+	player.pitch_scale = tone
 	player.play()

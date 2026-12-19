@@ -24,6 +24,13 @@ var _toast_text := ""
 var _toast_queue: Array = []
 var _pause_panel: Control = null
 var _challenges_panel: Control = null
+var _challenges_back := "pause"
+var _hall_panel: Control = null
+var _hall_mode := "heroes"
+var _hall_team_label: Label = null
+var _hall_primary_btn: Button = null
+var _hall_team_btn: Button = null
+var _info_panel: Control = null
 var _settings_panel: Control = null
 var _dialogue_panel: Control = null
 var _tutorial_panel: Control = null
@@ -289,9 +296,12 @@ func show_char_select() -> void:
 		var classe := str(c.get("classe", ""))
 		b.text = "%s\n  %s" % [nome, classe]
 		var cid := int(c.get("id", 1))
-		var portrait_path := "res://assets/ui/portraits/%02d.png" % cid
-		if ResourceLoader.exists(portrait_path):
-			b.icon = load(portrait_path)
+		var mini := _mini_tex(cid, 96)
+		if mini != null:
+			b.icon = mini
+			# 56 px: em retrato a barra de scroll estreita a grelha e o nome longo da
+			# classe ("Manipulador de Sombras") deixava de caber ao lado do icone.
+			b.add_theme_constant_override("icon_max_width", 56)
 		b.custom_minimum_size = Vector2(262, 82)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_ALL
@@ -345,6 +355,24 @@ func _on_char_selected(id: int) -> void:
 	_refresh_details()
 
 
+## Miniatura 2D do personagem no tamanho certo para cada interface (sem redimensionar em tempo real).
+func _mini_path(cid: int, size: int = 96) -> String:
+	if cid <= 0:
+		return ""
+	var p := "res://assets/characters/miniatures/ui/char_%02d_%d.png" % [cid, size]
+	if ResourceLoader.exists(p):
+		return p
+	var legacy := "res://assets/ui/portraits/%02d.png" % cid
+	if ResourceLoader.exists(legacy):
+		return legacy
+	return ""
+
+
+func _mini_tex(cid: int, size: int = 96) -> Texture2D:
+	var p := _mini_path(cid, size)
+	return load(p) if p != "" else null
+
+
 func _refresh_details() -> void:
 	if _details_box == null or not is_instance_valid(_details_box):
 		return
@@ -358,7 +386,9 @@ func _refresh_details() -> void:
 	var cat := str(c.get("categoria", ""))
 
 	var prof := TextureRect.new()
-	var prof_path := str(c.get("perfil", ""))
+	var prof_path := _mini_path(int(c.get("id", 0)), 256)
+	if prof_path == "":
+		prof_path = str(c.get("perfil", ""))
 	if prof_path != "" and ResourceLoader.exists(prof_path):
 		prof.texture = load(prof_path)
 	prof.custom_minimum_size = Vector2(0, 92)
@@ -423,6 +453,13 @@ func _clear_world() -> void:
 	_toast_text = ""
 	_toast_queue.clear()
 	_pause_panel = null
+	_challenges_panel = null
+	_challenges_back = "pause"
+	_hall_panel = null
+	_hall_team_label = null
+	_hall_primary_btn = null
+	_hall_team_btn = null
+	_info_panel = null
 	_settings_panel = null
 	_dialogue_panel = null
 	_tutorial_panel = null
@@ -475,7 +512,9 @@ func _build_hud() -> void:
 	var avatar := TextureRect.new()
 	avatar.name = "PlayerAvatar"
 	avatar.custom_minimum_size = Vector2(76, 76)
-	var pavatar := str(c.get("perfil", ""))
+	var pavatar := _mini_path(int(c.get("id", 0)), 96)
+	if pavatar == "":
+		pavatar = str(c.get("perfil", ""))
 	if pavatar != "" and ResourceLoader.exists(pavatar):
 		avatar.texture = load(pavatar)
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -754,23 +793,61 @@ func _do_interact() -> void:
 	if world == null or not is_instance_valid(world) or world.player == null or world.player.dead:
 		return
 	var target := world.interact()
-	if str(target.get("type", "")) == "npc":
+	var target_type := str(target.get("type", ""))
+	if target_type == "npc":
 		_open_npc_dialogue(str(target.get("kind", "")))
+	elif target_type == "structure":
+		_open_hub_screen(str(target.get("id", "")))
+
+
+func _open_hub_screen(structure_id: String) -> void:
+	## Abre a tela correspondente a uma estrutura da praça central.
+	if world == null or not is_instance_valid(world):
+		return
+	match structure_id:
+		"tower":
+			_show_challenges("tower", "map")
+		"arena":
+			_show_challenges("arena", "map")
+		"portal":
+			_show_challenges("dungeons", "map")
+		"postgame":
+			_show_challenges("postgame", "map")
+		"heroes":
+			_show_hall("heroes")
+		"team":
+			_show_hall("team")
+		"market":
+			_open_npc_dialogue("merchant")
+		"achievements":
+			_show_hub_info("achievements")
+		"ranking":
+			_show_hub_info("ranking")
+		"credits":
+			_show_hub_info("credits")
+		"options":
+			get_tree().paused = true
+			_show_settings("map")
 
 
 func _process(delta: float) -> void:
 	# toast
 	if _toast_label != null and is_instance_valid(_toast_label):
-		if _toast_t > 0.0:
-			_toast_t -= delta
-			_toast_label.modulate.a = clampf(_toast_t / 0.4, 0.0, 1.0)
-			if _toast_t <= 0.0:
-				_toast_label.modulate.a = 0.0
-		if _toast_t <= 0.0 and not _toast_queue.is_empty():
-			var txt: String = str(_toast_queue.pop_front())
-			_toast_label.text = txt
-			_toast_t = 2.4
-			_toast_label.modulate.a = 1.0
+		# Avisos ficam escondidos enquanto um painel modal (pausa, opcoes, saloes etc.) esta aberto.
+		if get_tree().paused:
+			_toast_label.visible = false
+		else:
+			_toast_label.visible = true
+			if _toast_t > 0.0:
+				_toast_t -= delta
+				_toast_label.modulate.a = clampf(_toast_t / 0.4, 0.0, 1.0)
+				if _toast_t <= 0.0:
+					_toast_label.modulate.a = 0.0
+			if _toast_t <= 0.0 and not _toast_queue.is_empty():
+				var txt: String = str(_toast_queue.pop_front())
+				_toast_label.text = txt
+				_toast_t = 2.4
+				_toast_label.modulate.a = 1.0
 	if state == "game" and world != null and is_instance_valid(world) and world.player != null:
 		_update_hud()
 
@@ -822,10 +899,10 @@ func _update_hud() -> void:
 		var target := world.nearest_interaction()
 		if target.is_empty():
 			hud["use_btn"].text = "[E]"
-		elif str(target.get("type", "")) == "npc":
-			hud["use_btn"].text = "[E] %s" % (Loc.t("elder_name") if str(target.get("kind", "")) == "elder" else Loc.t("merchant_name"))
+		elif target.has("label"):
+			hud["use_btn"].text = "[E] %s" % str(target["label"])
 		else:
-			hud["use_btn"].text = "[E] %s" % Loc.t("hint_chest")
+			hud["use_btn"].text = "[E]"
 
 
 # =================================================================== entrada
@@ -949,10 +1026,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_dialogue()
 		elif _tutorial_panel != null and is_instance_valid(_tutorial_panel):
 			_close_tutorial()
+		elif _hall_panel != null and is_instance_valid(_hall_panel):
+			_close_hall()
+		elif _info_panel != null and is_instance_valid(_info_panel):
+			_close_info_panel()
 		elif _settings_panel != null and is_instance_valid(_settings_panel):
 			_close_settings()
 		elif _challenges_panel != null and is_instance_valid(_challenges_panel):
-			_back_to_pause()
+			_back_from_challenges()
 		elif get_tree().paused:
 			_resume_game()
 		else:
@@ -967,11 +1048,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
 			_close_tutorial()
 			return
+		if _hall_panel != null and is_instance_valid(_hall_panel):
+			_close_hall()
+			return
+		if _info_panel != null and is_instance_valid(_info_panel):
+			_close_info_panel()
+			return
 		if _settings_panel != null and is_instance_valid(_settings_panel):
 			_close_settings()
 			return
 		if _challenges_panel != null and is_instance_valid(_challenges_panel):
-			_back_to_pause()
+			_back_from_challenges()
 			return
 		if _pause_panel != null and is_instance_valid(_pause_panel):
 			_resume_game()
@@ -1126,9 +1213,13 @@ func _open_pause_panel() -> void:
 	v.add_child(_button(Loc.t("main_menu"), _on_quit_to_menu, Vector2(340, 44)))
 
 
-func _show_challenges() -> void:
+func _show_challenges(section: String = "all", back: String = "pause") -> void:
+	## section: "all" (menu de pausa), "dungeons", "tower", "arena" ou "postgame".
+	## back: "pause" (volta ao menu de pausa) ou "map" (estrutura da praça).
 	if world == null or not is_instance_valid(world):
 		return
+	_challenges_back = back
+	get_tree().paused = true
 	if _pause_panel != null and is_instance_valid(_pause_panel):
 		_pause_panel.queue_free()
 		_pause_panel = null
@@ -1139,59 +1230,166 @@ func _show_challenges() -> void:
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]
 	_challenges_panel = overlay
-	var title := _label(Loc.t("challenges_title"), 30, Color(0.97, 0.83, 0.45), true)
+	var focused := section != "all"
+	if focused:
+		v.custom_minimum_size = Vector2(432, 0)
+	var title_key := "challenges_title"
+	match section:
+		"tower": title_key = "hub_tower_name"
+		"arena": title_key = "hub_arena_name"
+		"dungeons": title_key = "hub_portal_name"
+		"postgame": title_key = "hub_postgame_name"
+	var title := _label(Loc.t(title_key), 30, Color(0.97, 0.83, 0.45), true)
+	title.name = "ChallengesTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
-	v.add_child(_label(Loc.t("dungeons"), 18, Color(0.95, 0.8, 0.45)))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(360, 232)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	v.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(grid)
-	for i in range(World.DUNGEON_TOTAL):
-		var unlocked := world.is_dungeon_unlocked(i)
-		var b := _button(Loc.t("dungeon_n", [i + 1]), _enter_dungeon_from_menu.bind(i), Vector2(172, 36), 15)
-		b.disabled = not unlocked
-		if not unlocked:
-			b.modulate = Color(0.55, 0.55, 0.6, 0.8)
-			b.tooltip_text = Loc.t("dungeon_locked")
-		grid.add_child(b)
+	# ---------------------------------------------------------- dungeons
+	if section == "all" or section == "dungeons":
+		if section == "all":
+			v.add_child(_label(Loc.t("dungeons"), 18, Color(0.95, 0.8, 0.45)))
+		else:
+			var d_intro := _label(Loc.t("dungeon_screen_intro"), 14, Color(0.9, 0.87, 0.8))
+			d_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			d_intro.custom_minimum_size = Vector2(420, 0)
+			v.add_child(d_intro)
+		var scroll := ScrollContainer.new()
+		scroll.custom_minimum_size = Vector2(420, 292) if focused else Vector2(360, 232)
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		v.add_child(scroll)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 6)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(grid)
+		var d_w := 208.0 if focused else 172.0
+		for i in range(World.DUNGEON_TOTAL):
+			var unlocked := world.is_dungeon_unlocked(i)
+			var b := _button(Loc.t("dungeon_n", [i + 1]), _enter_dungeon_from_menu.bind(i), Vector2(d_w, 36 if not focused else 38), 15)
+			b.name = "Dungeon_%d" % (i + 1)
+			b.disabled = not unlocked
+			if not unlocked:
+				b.modulate = Color(0.55, 0.55, 0.6, 0.8)
+				b.tooltip_text = Loc.t("dungeon_locked")
+			grid.add_child(b)
 
-	var tower_lvl := _tower_progress()
-	var tower_row := HBoxContainer.new()
-	tower_row.add_theme_constant_override("separation", 8)
-	var tower_lbl := _label("%s — %s" % [Loc.t("tower"), Loc.t("tower_floor", [tower_lvl, World.TOWER_TOTAL])], 17, Color(0.93, 0.9, 0.83))
-	tower_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tower_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tower_row.add_child(tower_lbl)
-	tower_row.add_child(_button(Loc.t("enter"), _enter_tower_from_menu, Vector2(110, 38), 16))
-	v.add_child(tower_row)
+	# ---------------------------------------------------------- torre
+	if section == "all" or section == "tower":
+		if section == "tower":
+			var t_intro := _label(Loc.t("tower_screen_intro"), 14, Color(0.9, 0.87, 0.8))
+			t_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			t_intro.custom_minimum_size = Vector2(420, 0)
+			v.add_child(t_intro)
+		var tower_lvl := _tower_progress()
+		var tower_row := HBoxContainer.new()
+		tower_row.add_theme_constant_override("separation", 8)
+		var tower_text := Loc.t("tower_current", [tower_lvl, World.TOWER_TOTAL]) if section == "tower" else "%s — %s" % [Loc.t("tower"), Loc.t("tower_floor", [tower_lvl, World.TOWER_TOTAL])]
+		var tower_lbl := _label(tower_text, 17, Color(0.93, 0.9, 0.83))
+		tower_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tower_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tower_row.add_child(tower_lbl)
+		var tower_enter := _button(Loc.t("enter"), _enter_tower_from_menu, Vector2(110, 38), 16)
+		tower_enter.name = "TowerEnterButton"
+		tower_row.add_child(tower_enter)
+		v.add_child(tower_row)
+		if section == "tower":
+			var tscroll := ScrollContainer.new()
+			tscroll.custom_minimum_size = Vector2(420, 292)
+			tscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			v.add_child(tscroll)
+			var tgrid := GridContainer.new()
+			tgrid.columns = 3
+			tgrid.add_theme_constant_override("h_separation", 6)
+			tgrid.add_theme_constant_override("v_separation", 5)
+			tgrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tscroll.add_child(tgrid)
+			for i in range(1, World.TOWER_TOTAL + 1):
+				var unlocked_t := world.is_tower_level_unlocked(i)
+				var tb := _button(Loc.t("tower_floor", [i, World.TOWER_TOTAL]), _enter_tower_floor_from_menu.bind(i), Vector2(132, 32), 12)
+				tb.name = "TowerFloor_%d" % i
+				tb.disabled = not unlocked_t
+				if not unlocked_t:
+					tb.modulate = Color(0.55, 0.55, 0.6, 0.8)
+					tb.tooltip_text = Loc.t("floor_locked")
+				elif i == tower_lvl:
+					tb.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+				tgrid.add_child(tb)
 
-	var arena_wave := _arena_progress()
-	var arena_row := HBoxContainer.new()
-	arena_row.add_theme_constant_override("separation", 8)
-	var arena_lbl := _label("%s — %s" % [Loc.t("arena"), Loc.t("arena_wave", [arena_wave, World.ARENA_WAVE_TOTAL])], 17, Color(0.93, 0.9, 0.83))
-	arena_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arena_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	arena_row.add_child(arena_lbl)
-	arena_row.add_child(_button(Loc.t("enter"), _enter_arena_from_menu, Vector2(110, 38), 16))
-	v.add_child(arena_row)
+	# ---------------------------------------------------------- arena
+	if section == "all" or section == "arena":
+		if section == "arena":
+			var a_intro := _label(Loc.t("arena_screen_intro"), 14, Color(0.9, 0.87, 0.8))
+			a_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			a_intro.custom_minimum_size = Vector2(420, 0)
+			v.add_child(a_intro)
+		var arena_wave := _arena_progress()
+		var arena_row := HBoxContainer.new()
+		arena_row.add_theme_constant_override("separation", 8)
+		var arena_text := Loc.t("arena_current", [arena_wave, World.ARENA_WAVE_TOTAL]) if section == "arena" else "%s — %s" % [Loc.t("arena"), Loc.t("arena_wave", [arena_wave, World.ARENA_WAVE_TOTAL])]
+		var arena_lbl := _label(arena_text, 17, Color(0.93, 0.9, 0.83))
+		arena_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		arena_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		arena_row.add_child(arena_lbl)
+		var arena_enter := _button(Loc.t("enter"), _enter_arena_from_menu, Vector2(110, 38), 16)
+		arena_enter.name = "ArenaEnterButton"
+		arena_row.add_child(arena_enter)
+		v.add_child(arena_row)
+		if section == "arena":
+			var ascroll := ScrollContainer.new()
+			ascroll.custom_minimum_size = Vector2(420, 292)
+			ascroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			v.add_child(ascroll)
+			var agrid := GridContainer.new()
+			agrid.columns = 2
+			agrid.add_theme_constant_override("h_separation", 8)
+			agrid.add_theme_constant_override("v_separation", 5)
+			agrid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ascroll.add_child(agrid)
+			for i in range(1, World.ARENA_WAVE_TOTAL + 1):
+				var unlocked_a := world.is_arena_wave_unlocked(i)
+				var ab := _button(Loc.t("arena_wave", [i, World.ARENA_WAVE_TOTAL]), _enter_arena_wave_from_menu.bind(i), Vector2(208, 34), 13)
+				ab.name = "ArenaWave_%d" % i
+				ab.disabled = not unlocked_a
+				if not unlocked_a:
+					ab.modulate = Color(0.55, 0.55, 0.6, 0.8)
+					ab.tooltip_text = Loc.t("wave_locked")
+				elif i == arena_wave:
+					ab.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+				agrid.add_child(ab)
 
-	if world.is_post_game or world.boss_defeated:
-		v.add_child(_button(Loc.t("post_game_exit") if world.is_post_game else Loc.t("post_game_start"), _toggle_post_game_from_menu, Vector2(360, 40), 18))
+	# ---------------------------------------------------------- pós-jogo
+	if section == "all" or section == "postgame":
+		if section == "postgame":
+			var p_intro := _label(Loc.t("postgame_screen_intro"), 14, Color(0.9, 0.87, 0.8))
+			p_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			p_intro.custom_minimum_size = Vector2(420, 0)
+			v.add_child(p_intro)
+		if world.is_post_game or world.boss_defeated:
+			var pg_btn := _button(Loc.t("post_game_exit") if world.is_post_game else Loc.t("post_game_start"), _toggle_post_game_from_menu, Vector2(420 if focused else 360, 40), 18)
+			pg_btn.name = "PostGameButton"
+			v.add_child(pg_btn)
+		else:
+			var lock_lbl := _label(Loc.t("locked_boss"), 15, Color(0.72, 0.68, 0.58))
+			lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lock_lbl.custom_minimum_size = Vector2(420 if focused else 360, 0)
+			v.add_child(lock_lbl)
+
+	var back_text := Loc.t("hub_back_map") if back == "map" else Loc.t("back")
+	var back_btn := _button(back_text, _back_from_challenges, Vector2(200, 40), 18)
+	back_btn.name = "ChallengesBackButton"
+	v.add_child(back_btn)
+
+
+func _back_from_challenges() -> void:
+	if _challenges_back == "map":
+		if _challenges_panel != null and is_instance_valid(_challenges_panel):
+			_challenges_panel.queue_free()
+		_challenges_panel = null
+		_challenges_back = "pause"
+		get_tree().paused = false
 	else:
-		var lock_lbl := _label(Loc.t("locked_boss"), 15, Color(0.72, 0.68, 0.58))
-		lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lock_lbl.custom_minimum_size = Vector2(360, 0)
-		v.add_child(lock_lbl)
-
-	v.add_child(_button(Loc.t("back"), _back_to_pause, Vector2(200, 40), 18))
+		_back_to_pause()
 
 
 func _back_to_pause() -> void:
@@ -1199,6 +1397,221 @@ func _back_to_pause() -> void:
 		_challenges_panel.queue_free()
 		_challenges_panel = null
 	_open_pause_panel()
+
+
+
+func _enter_tower_floor_from_menu(floor: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if not world.is_tower_level_unlocked(floor):
+		return
+	_resume_game()
+	world.enter_tower(floor)
+	_on_toast(Loc.t("tower_enter", [floor]))
+
+
+func _enter_arena_wave_from_menu(wave: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if not world.is_arena_wave_unlocked(wave):
+		return
+	_resume_game()
+	world.enter_arena(wave)
+	_on_toast(Loc.t("arena_enter", [wave]))
+
+
+func _refresh_hall_team_label() -> void:
+	if _hall_team_label == null or not is_instance_valid(_hall_team_label):
+		return
+	if world == null or not is_instance_valid(world):
+		return
+	var names: Array = []
+	for cid in world.team_ids:
+		var c: Dictionary = GameData.get_character(int(cid))
+		if not c.is_empty():
+			names.append(str(c.get("nome", "")))
+	_hall_team_label.text = Loc.t("team_current", [", ".join(names)])
+
+
+func _on_hall_choose_hero(char_id: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if world.swap_character(char_id):
+		# o herói ativo passa a ser o personagem da partida (retry e seleção)
+		selected_char_id = char_id
+		last_char_id = char_id
+		var nm := str(GameData.get_character(char_id).get("nome", ""))
+		_on_toast(Loc.t("hero_swapped", [nm]))
+		_rebuild_hud()
+		_close_hall()
+
+
+func _on_hall_toggle_team(char_id: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	var is_leader: bool = world.team_ids.size() > 0 and world.team_ids[0] == char_id
+	if is_leader:
+		_on_toast(Loc.t("team_leader_only"))
+		return
+	var ok := world.toggle_team_member(char_id)
+	if not ok:
+		if world.team_ids.size() >= 3 and not world.team_ids.has(char_id):
+			_on_toast(Loc.t("team_full"))
+		return
+	_refresh_hall_team_label()
+	var nm := str(GameData.get_character(char_id).get("nome", ""))
+	if world.team_ids.has(char_id):
+		_on_toast(Loc.t("team_added", [nm]))
+	else:
+		_on_toast(Loc.t("team_removed", [nm]))
+
+
+func _show_hall(mode: String) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	_hall_mode = mode
+	get_tree().paused = true
+	if _hall_panel != null and is_instance_valid(_hall_panel):
+		_hall_panel.queue_free()
+		_hall_panel = null
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_hall_panel = overlay
+	var title_key := "characters_hall_title" if mode == "heroes" else "team_hall_title"
+	var title := _label(Loc.t(title_key), 30, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	if mode == "team":
+		var team_label := _label("", 16, Color(0.9, 0.88, 0.82))
+		_hall_team_label = team_label
+		_refresh_hall_team_label()
+		v.add_child(team_label)
+		var note := _label(Loc.t("team_leader_note"), 13, Color(0.72, 0.68, 0.58))
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(420, 0)
+		v.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(440, 360)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	for c in GameData.all_characters():
+		var cid := int(c.get("id", 0))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var mini_tex := _mini_tex(cid, 96)
+		if mini_tex != null:
+			var face := TextureRect.new()
+			face.texture = mini_tex
+			face.custom_minimum_size = Vector2(40, 40)
+			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(face)
+		var name_lbl := _label(str(c.get("nome", "")), 15, Color(0.93, 0.9, 0.83))
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_lbl)
+		if mode == "heroes":
+			var active_id := int(world.player.data.get("id", 0))
+			var btn_text := Loc.t("same_hero") if cid == active_id else Loc.t("choose_active_hero")
+			var btn := _button(btn_text, _on_hall_choose_hero.bind(cid), Vector2(180, 32), 13)
+			btn.disabled = cid == active_id
+			row.add_child(btn)
+		else:
+			var in_team := world.team_ids.has(cid)
+			var is_leader: bool = world.team_ids.size() > 0 and world.team_ids[0] == cid
+			var btn_text2 := Loc.t("remove_from_team") if in_team else Loc.t("add_to_team")
+			var btn := _button(btn_text2, _on_hall_toggle_team.bind(cid), Vector2(180, 32), 13)
+			if is_leader:
+				btn.disabled = true
+				btn.text = Loc.t("set_as_leader")
+			row.add_child(btn)
+		list.add_child(row)
+	var back_btn := _button(Loc.t("hub_back_map"), _close_hall, Vector2(200, 40), 18)
+	back_btn.name = "HallBackButton"
+	v.add_child(back_btn)
+
+
+func _close_hall() -> void:
+	if _hall_panel != null and is_instance_valid(_hall_panel):
+		_hall_panel.queue_free()
+		_hall_panel = null
+	_hall_team_label = null
+	get_tree().paused = false
+
+
+func _show_hub_info(kind: String) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	get_tree().paused = true
+	if _info_panel != null and is_instance_valid(_info_panel):
+		_info_panel.queue_free()
+		_info_panel = null
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_info_panel = overlay
+	var title_key := "achievements_title"
+	match kind:
+		"achievements":
+			title_key = "achievements_title"
+		"ranking":
+			title_key = "ranking_title"
+		"credits":
+			title_key = "credits_title"
+	var title := _label(Loc.t(title_key), 30, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	if kind == "achievements":
+		for aid in Loc.ACHIEVEMENTS:
+			var unlocked := SaveManager.is_unlocked(str(aid))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			var mark := _label("[X]" if unlocked else "[  ]", 18, Color(0.45, 0.9, 0.55) if unlocked else Color(0.6, 0.58, 0.5))
+			row.add_child(mark)
+			var lbl := _label("%s - %s" % [Loc.t(str(aid)), Loc.t(str(aid) + "_d")], 17, Color(0.95, 0.92, 0.85) if unlocked else Color(0.6, 0.58, 0.52))
+			lbl.custom_minimum_size = Vector2(420, 0)
+			row.add_child(lbl)
+			v.add_child(row)
+	elif kind == "ranking":
+		var rec: Dictionary = SaveManager.records
+		var best_t := float(rec.get("best_time", 0.0))
+		var lines := [
+			Loc.t("victories") + ": " + str(int(rec.get("victories", 0))),
+			Loc.t("best_time") + ": " + (_fmt_time(best_t) if best_t > 0.0 else "-"),
+			Loc.t("best_level") + ": " + str(int(rec.get("best_level", 1))),
+		]
+		for ln in lines:
+			var l := _label(str(ln), 20, Color(0.93, 0.9, 0.83))
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(l)
+	elif kind == "credits":
+		var body := _label(Loc.t("credits_body"), 18, Color(0.93, 0.9, 0.83))
+		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.custom_minimum_size = Vector2(420, 0)
+		v.add_child(body)
+	var back_btn := _button(Loc.t("hub_back_map"), _close_info_panel, Vector2(200, 40), 18)
+	back_btn.name = "InfoBackButton"
+	v.add_child(back_btn)
+
+
+func _close_info_panel() -> void:
+	if _info_panel != null and is_instance_valid(_info_panel):
+		_info_panel.queue_free()
+		_info_panel = null
+	get_tree().paused = false
+
+
+func _rebuild_hud() -> void:
+	if hud_layer != null and is_instance_valid(hud_layer):
+		hud_layer.queue_free()
+		hud_layer = null
+	hud = {}
+	_build_hud()
+
 
 
 func _tower_progress() -> int:
@@ -1432,6 +1845,8 @@ func _close_settings() -> void:
 			_pause_panel = null
 		get_tree().paused = false
 		_pause_game()
+	elif settings_back == "map":
+		get_tree().paused = false
 
 
 # =================================================================== conquistas / ranking / créditos
@@ -1556,7 +1971,7 @@ func _show_credits() -> void:
 
 # =================================================================== game over / vitória
 func _clear_overlays() -> void:
-	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel, _challenges_panel]:
+	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel, _challenges_panel, _hall_panel, _info_panel]:
 		if ref != null and is_instance_valid(ref):
 			ref.queue_free()
 	_tutorial_panel = null
@@ -1564,6 +1979,9 @@ func _clear_overlays() -> void:
 	_pause_panel = null
 	_settings_panel = null
 	_challenges_panel = null
+	_hall_panel = null
+	_hall_team_label = null
+	_info_panel = null
 
 
 func _on_player_died() -> void:

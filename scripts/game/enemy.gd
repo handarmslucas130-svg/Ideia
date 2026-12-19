@@ -1,11 +1,27 @@
 class_name Enemy
 extends Node2D
-## Inimigo com IA simples (vagar, perseguir, atacar por contato).
+## Inimigo com IA simples (vagar, perseguir, atacar por contato) e animações
+## (idle, walk, run, attack, special_attack, hit, stun, death, spawn, skill;
+## chefes/dragão têm 16 linhas com intro, windup, special_a, phase, fury, special_death).
 
-## Célula da folha de animação (6x4: idle, walk, attack, death) por tipo.
-const ANIM_CELL := {"slime": 96, "wolf": 96, "skeleton": 96, "boss": 160}
+## Célula da folha de animação (6 colunas) por tipo.
+const ANIM_CELL := {
+	"slime": 96, "wolf": 96, "skeleton": 96, "goblin": 96, "orc": 96, "zombie": 96,
+	"spider": 96, "wraith": 96, "corrupted_knight": 96,
+	"troll": 160, "golem": 160, "demon": 160, "dragon": 160,
+	"ice_elemental": 160, "fire_elemental": 160, "boss": 160,
+}
 const ANIM_FPS := {"idle": 5.0, "walk": 10.0, "attack": 14.0, "death": 9.0}
 const DEATH_TIME := 0.62
+## Tipos que usam a folha de chefe (16 linhas).
+const BOSS_SHEET_KINDS := ["boss", "dragon"]
+## Tipos com ataque especial: multiplicador de dano do golpe especial.
+const SPECIAL_MULT := {
+	"boss": 1.7, "dragon": 1.8, "troll": 1.6, "golem": 1.6, "demon": 1.6,
+	"spider": 1.4, "orc": 1.5, "corrupted_knight": 1.5, "ice_elemental": 1.5, "fire_elemental": 1.5,
+}
+## Tipos que usam a linha "run" ao perseguir (mais rápidos).
+const RUN_KINDS := ["wolf", "spider", "demon", "wraith", "fire_elemental"]
 
 var world = null
 var kind := "slime"
@@ -25,7 +41,12 @@ var alive := true
 var is_boss := false
 var enemy_level := 1
 var sprite: AnimatedSprite2D
+var _boss_sheet := false
+var _special_cd := 0.0
+var _special_lock_t := 0.0
+var _phase_done := false
 var _attack_anim_t := 0.0
+var _spawn_anim_t := 0.0
 var _flash := 0.0
 var _wander_dir := Vector2.ZERO
 var _wander_t := 0.0
@@ -38,6 +59,7 @@ func setup(kind_name: String, lvl: int) -> void:
 	kind = kind_name
 	enemy_level = maxi(1, lvl)
 	is_boss = kind == "boss"
+	_boss_sheet = BOSS_SHEET_KINDS.has(kind)
 	_rng.seed = hash(kind) + lvl * 7919
 	match kind:
 		"slime":
@@ -64,6 +86,121 @@ func setup(kind_name: String, lvl: int) -> void:
 			xp_reward = 34 + 4 * enemy_level
 			gold_reward = 10 + enemy_level
 			attack_interval = 1.15
+		"goblin":
+			display_name = "Goblin"
+			max_hp = 28.0 + 7.0 * enemy_level
+			atk = 6.0 + 1.4 * enemy_level
+			move_speed = 78.0 + enemy_level * 2.0
+			xp_reward = 12 + 2 * enemy_level
+			gold_reward = 3 + enemy_level
+			attack_interval = 0.95
+		"orc":
+			display_name = "Orc"
+			max_hp = 68.0 + 13.0 * enemy_level
+			atk = 13.0 + 2.2 * enemy_level
+			move_speed = 74.0 + enemy_level * 2.0
+			xp_reward = 30 + 4 * enemy_level
+			gold_reward = 9 + enemy_level
+			attack_interval = 1.25
+			aggro = 380.0
+		"zombie":
+			display_name = "Zumbi"
+			max_hp = 78.0 + 12.0 * enemy_level
+			atk = 11.0 + 1.8 * enemy_level
+			move_speed = 46.0 + enemy_level * 1.5
+			xp_reward = 26 + 3 * enemy_level
+			gold_reward = 6 + enemy_level
+			attack_interval = 1.35
+			aggro = 300.0
+		"spider":
+			display_name = "Aranha Gigante"
+			max_hp = 40.0 + 8.0 * enemy_level
+			atk = 9.0 + 1.7 * enemy_level
+			move_speed = 124.0 + enemy_level * 2.5
+			xp_reward = 24 + 3 * enemy_level
+			gold_reward = 6 + enemy_level
+			attack_interval = 0.9
+			aggro = 380.0
+		"troll":
+			display_name = "Troll"
+			max_hp = 140.0 + 22.0 * enemy_level
+			atk = 20.0 + 3.0 * enemy_level
+			move_speed = 66.0 + enemy_level * 1.5
+			xp_reward = 60 + 6 * enemy_level
+			gold_reward = 18 + enemy_level * 2
+			attack_interval = 1.5
+			aggro = 360.0
+			attack_range = 58.0
+		"golem":
+			display_name = "Golem de Pedra"
+			max_hp = 160.0 + 26.0 * enemy_level
+			atk = 18.0 + 2.8 * enemy_level
+			move_speed = 50.0 + enemy_level * 1.2
+			xp_reward = 70 + 7 * enemy_level
+			gold_reward = 22 + enemy_level * 2
+			attack_interval = 1.6
+			aggro = 320.0
+			attack_range = 56.0
+		"demon":
+			display_name = "Demônio"
+			max_hp = 110.0 + 18.0 * enemy_level
+			atk = 19.0 + 2.8 * enemy_level
+			move_speed = 92.0 + enemy_level * 2.0
+			xp_reward = 58 + 6 * enemy_level
+			gold_reward = 18 + enemy_level * 2
+			attack_interval = 1.15
+			aggro = 420.0
+			attack_range = 52.0
+		"dragon":
+			display_name = "Dragão Jovem"
+			max_hp = 420.0 + 40.0 * enemy_level
+			atk = 30.0 + 3.2 * enemy_level
+			move_speed = 88.0
+			xp_reward = 180 + 15 * enemy_level
+			gold_reward = 90 + enemy_level * 6
+			attack_interval = 1.3
+			aggro = 520.0
+			attack_range = 78.0
+			_bar_w = 104.0
+			_bar_y = -92.0
+		"ice_elemental":
+			display_name = "Elemental do Gelo"
+			max_hp = 70.0 + 12.0 * enemy_level
+			atk = 13.0 + 2.2 * enemy_level
+			move_speed = 64.0 + enemy_level * 1.6
+			xp_reward = 34 + 4 * enemy_level
+			gold_reward = 9 + enemy_level
+			attack_interval = 1.3
+			aggro = 360.0
+			attack_range = 52.0
+		"fire_elemental":
+			display_name = "Elemental do Fogo"
+			max_hp = 62.0 + 11.0 * enemy_level
+			atk = 15.0 + 2.4 * enemy_level
+			move_speed = 86.0 + enemy_level * 2.0
+			xp_reward = 34 + 4 * enemy_level
+			gold_reward = 9 + enemy_level
+			attack_interval = 1.1
+			aggro = 380.0
+			attack_range = 50.0
+		"wraith":
+			display_name = "Espectro"
+			max_hp = 56.0 + 9.0 * enemy_level
+			atk = 14.0 + 2.3 * enemy_level
+			move_speed = 104.0 + enemy_level * 2.0
+			xp_reward = 32 + 4 * enemy_level
+			gold_reward = 8 + enemy_level
+			attack_interval = 1.05
+			aggro = 400.0
+		"corrupted_knight":
+			display_name = "Cavaleiro Corrompido"
+			max_hp = 96.0 + 16.0 * enemy_level
+			atk = 17.0 + 2.6 * enemy_level
+			move_speed = 82.0 + enemy_level * 1.8
+			xp_reward = 48 + 5 * enemy_level
+			gold_reward = 14 + enemy_level * 2
+			attack_interval = 1.2
+			aggro = 380.0
 		"boss":
 			display_name = "Cavaleiro das Sombras"
 			max_hp = 900.0
@@ -79,21 +216,33 @@ func setup(kind_name: String, lvl: int) -> void:
 		_:
 			display_name = "Inimigo"
 	hp = max_hp
+	_special_cd = attack_interval * 2.5 if SPECIAL_MULT.has(kind) else 0.0
 
 	if sprite == null:
 		var sheet_path := "res://assets/animations/enemies/%s.png" % kind
 		var frames: SpriteFrames
 		if ResourceLoader.exists(sheet_path):
 			var cell := int(ANIM_CELL.get(kind, 96))
-			frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(cell, cell), ANIM_FPS)
+			var rows: Array = SpriteAnim.BOSS_ROWS if _boss_sheet else SpriteAnim.MONSTER_ROWS
+			frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(cell, cell), ANIM_FPS, rows)
 		else:
 			var tex_path := "res://assets/sprites/enemies/%s.png" % kind
 			frames = SpriteAnim.build_static_frames(load(tex_path) if ResourceLoader.exists(tex_path) else null)
 		sprite = AnimatedSprite2D.new()
 		sprite.name = "Anim"
 		sprite.sprite_frames = frames
-		sprite.animation = "idle"
-		sprite.play("idle")
+		if _boss_sheet and frames.has_animation("intro"):
+			sprite.animation = "intro"
+			sprite.play("intro")
+			_spawn_anim_t = 0.7
+			_special_lock_t = 0.65
+		elif frames.has_animation("spawn"):
+			sprite.animation = "spawn"
+			sprite.play("spawn")
+			_spawn_anim_t = 0.4
+		else:
+			sprite.animation = "idle"
+			sprite.play("idle")
 		if is_boss and not ResourceLoader.exists(sheet_path):
 			sprite.scale = Vector2(1.6, 1.6)
 		add_child(sprite)
@@ -123,15 +272,20 @@ func _process(delta: float) -> void:
 		if sprite != null:
 			sprite.modulate = Color(2.2, 1.4, 1.4) if _flash > 0.0 else Color.WHITE
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
+	_spawn_anim_t = maxf(0.0, _spawn_anim_t - delta)
+	_special_cd = maxf(0.0, _special_cd - delta)
+	if _special_lock_t > 0.0:
+		_special_lock_t -= delta
+		return
 	if stun_t > 0.0:
 		stun_t -= delta
 		if _attack_anim_t <= 0.0:
-			_play_anim("idle")
+			_play_anim("stun")
 		return
 	var p: Player = world.player
 	if p == null or p.dead:
 		if _attack_anim_t <= 0.0:
-			_play_anim("idle")
+			_play_anim("spawn" if _spawn_anim_t > 0.0 else "idle")
 		return
 	attack_t = maxf(0.0, attack_t - delta)
 	var to_player: Vector2 = p.global_position - global_position
@@ -145,14 +299,33 @@ func _process(delta: float) -> void:
 			if world != null:
 				world.clamp_enemy(self)
 			if _attack_anim_t <= 0.0:
-				_play_anim("walk")
+				if _spawn_anim_t > 0.0:
+					_play_anim("spawn")
+				elif RUN_KINDS.has(kind):
+					_play_anim("run")
+				else:
+					_play_anim("walk")
+		elif _special_cd <= 0.0 and SPECIAL_MULT.has(kind):
+			# golpe especial: mais lento, alcance maior e dano ampliado
+			_special_cd = attack_interval * 4.0
+			attack_t = maxf(attack_t, attack_interval * 1.15)
+			_attack_anim_t = 0.55
+			_special_lock_t = 0.42
+			_play_anim("special_a" if _boss_sheet else "special_attack", true)
+			if world != null:
+				world.start_shake(3.0, 0.14)
+			p.take_damage(atk * float(SPECIAL_MULT.get(kind, 1.5)))
+			if _spawn_anim_t > 0.0:
+				_spawn_anim_t = 0.0
 		elif attack_t <= 0.0:
 			attack_t = attack_interval
 			_attack_anim_t = 0.35
 			_play_anim("attack", true)
 			p.take_damage(atk)
+			if _spawn_anim_t > 0.0:
+				_spawn_anim_t = 0.0
 		elif _attack_anim_t <= 0.0:
-			_play_anim("idle")
+			_play_anim("spawn" if _spawn_anim_t > 0.0 else "idle")
 	else:
 		_wander_t -= delta
 		if _wander_t <= 0.0:
@@ -163,7 +336,7 @@ func _process(delta: float) -> void:
 		if sprite != null and absf(_wander_dir.x) > 0.05:
 			sprite.flip_h = _wander_dir.x < 0.0
 		if _attack_anim_t <= 0.0:
-			_play_anim("walk")
+			_play_anim("spawn" if _spawn_anim_t > 0.0 else "walk")
 
 
 func take_damage(amount: int, is_crit: bool = false) -> int:
@@ -177,12 +350,33 @@ func take_damage(amount: int, is_crit: bool = false) -> int:
 	if hp <= 0.0:
 		die()
 	else:
+		# animação de receber dano (não interrompe stun nem ataque especial em curso)
+		if stun_t <= 0.0 and _special_lock_t <= 0.0:
+			_attack_anim_t = maxf(_attack_anim_t, 0.16)
+			_play_anim("hit", true)
+		# chefe: ao chegar a 50% da vida, entra em fúria (mudança de fase)
+		if is_boss and not _phase_done and hp <= max_hp * 0.5:
+			_phase_done = true
+			atk *= 1.25
+			move_speed *= 1.2
+			aggro *= 1.4
+			_special_cd = 0.0
+			_special_lock_t = 0.7
+			_attack_anim_t = 0.7
+			_play_anim("fury", true)
+			if world != null:
+				world.start_shake(6.0, 0.3)
+				world._spawn_fx_ring(global_position, 160.0, Color(0.72, 0.32, 0.95, 0.9), 0.45)
+				world.spawn_particles(global_position, 22, Color(0.72, 0.32, 0.95), 190.0, 0.5)
 		queue_redraw()
 	return dmg
 
 
 func stun(seconds: float) -> void:
 	stun_t = maxf(stun_t, seconds)
+	if alive and sprite != null:
+		_attack_anim_t = 0.0
+		_play_anim("stun", true)
 
 
 func die() -> void:
@@ -191,8 +385,12 @@ func die() -> void:
 	alive = false
 	stun_t = 0.0
 	_attack_anim_t = 0.0
+	_special_lock_t = 0.0
 	# toca a animação de morte (tomba/achata e some) antes de sair da cena
-	_play_anim("death", true)
+	if _boss_sheet and sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("special_death"):
+		_play_anim("special_death", true)
+	else:
+		_play_anim("death", true)
 	queue_redraw()
 	if world != null:
 		world.on_enemy_killed(self)

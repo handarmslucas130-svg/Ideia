@@ -16,6 +16,27 @@ const SHRINE_TOTAL := 3
 const SPAWN_TILE := Vector2i(32, 30)
 const ELDER_TILE := Vector2i(29, 26)
 const MERCHANT_TILE := Vector2i(35, 26)
+## Praça central de serviços ao redor do Ancião (tiles 21..41 x 19..32).
+const PLAZA_TILES := Rect2i(21, 19, 21, 14)
+## Área mantida livre de árvores, rochas e inimigos para comportar a praça.
+const PLAZA_CLEAR_RECT := Rect2(1312.0, 1104.0, 1408.0, 1120.0)
+const FOUNTAIN_TILE := Vector2(32.5, 27.2)
+const LAMP_TILES := [Vector2(21.7, 21.0), Vector2(28.0, 22.4), Vector2(34.0, 22.4), Vector2(40.3, 21.2), Vector2(21.7, 27.6), Vector2(40.3, 26.9)]
+const BENCH_TILES := [Vector2(30.5, 28.0), Vector2(34.6, 28.0)]
+## Estruturas da praça: todas ficam ao redor do Ancião e abrem telas existentes.
+const STRUCTURE_DEFS := [
+	{"id": "tower", "title_key": "hub_tower_name", "desc_key": "hub_tower_desc", "texture": "res://assets/sprites/structures/tower.png", "tile": Vector2(23.5, 20.0), "hit_offset": Vector2(0, 84), "hit_radius": 46.0, "interact_offset": Vector2(0, 104), "interact_radius": 118.0, "sign_offset": Vector2(-92, 108), "prompt_offset": Vector2(0, 28)},
+	{"id": "team", "title_key": "hub_team_name", "desc_key": "hub_team_desc", "texture": "res://assets/sprites/structures/team_hall.png", "tile": Vector2(27.0, 20.0), "hit_offset": Vector2(0, 54), "hit_radius": 50.0, "interact_offset": Vector2(0, 82), "interact_radius": 110.0, "sign_offset": Vector2(92, 100), "prompt_offset": Vector2(0, 16)},
+	{"id": "portal", "title_key": "hub_portal_name", "desc_key": "hub_portal_desc", "texture": "res://assets/sprites/structures/dungeon_portal.png", "tile": Vector2(31.0, 20.0), "hit_offset": Vector2(0, 68), "hit_radius": 44.0, "interact_offset": Vector2(0, 104), "interact_radius": 120.0, "sign_offset": Vector2(106, 110), "prompt_offset": Vector2(0, -92), "portal": true, "sign": "portal"},
+	{"id": "arena", "title_key": "hub_arena_name", "desc_key": "hub_arena_desc", "texture": "res://assets/sprites/structures/arena.png", "tile": Vector2(36.0, 19.5), "hit_offset": Vector2(0, 56), "hit_radius": 76.0, "interact_offset": Vector2(0, 112), "interact_radius": 122.0, "sign_offset": Vector2(-152, 104), "prompt_offset": Vector2(0, 8)},
+	{"id": "heroes", "title_key": "hub_heroes_name", "desc_key": "hub_heroes_desc", "texture": "res://assets/sprites/structures/hero_hall.png", "tile": Vector2(22.0, 25.0), "hit_offset": Vector2(0, 52), "hit_radius": 50.0, "interact_offset": Vector2(0, 82), "interact_radius": 112.0, "sign_offset": Vector2(-84, 108), "prompt_offset": Vector2(0, 18), "sign": "hall"},
+	{"id": "market", "title_key": "hub_market_name", "desc_key": "hub_market_desc", "texture": "res://assets/sprites/structures/market.png", "tile": Vector2(39.5, 24.5), "hit_offset": Vector2(0, 44), "hit_radius": 52.0, "interact_offset": Vector2(0, 70), "interact_radius": 110.0, "sign_offset": Vector2(-112, 86), "prompt_offset": Vector2(0, 4)},
+	{"id": "achievements", "title_key": "hub_achievements_name", "desc_key": "hub_achievements_desc", "texture": "res://assets/sprites/structures/achievements_shrine.png", "tile": Vector2(23.0, 29.0), "hit_offset": Vector2(0, 56), "hit_radius": 40.0, "interact_offset": Vector2(0, 76), "interact_radius": 98.0, "sign_offset": Vector2(64, 88), "prompt_offset": Vector2(0, 10)},
+	{"id": "ranking", "title_key": "hub_ranking_name", "desc_key": "hub_ranking_desc", "texture": "res://assets/sprites/structures/ranking_obelisk.png", "tile": Vector2(39.5, 28.5), "hit_offset": Vector2(0, 50), "hit_radius": 36.0, "interact_offset": Vector2(0, 64), "interact_radius": 94.0, "sign_offset": Vector2(60, 80), "prompt_offset": Vector2(0, 8)},
+	{"id": "options", "title_key": "hub_options_name", "desc_key": "hub_options_desc", "texture": "res://assets/sprites/structures/options_kiosk.png", "tile": Vector2(36.5, 31.0), "hit_offset": Vector2(0, 52), "hit_radius": 40.0, "interact_offset": Vector2(0, 66), "interact_radius": 96.0, "sign_offset": Vector2(-68, 86), "prompt_offset": Vector2(0, 10)},
+	{"id": "credits", "title_key": "hub_credits_name", "desc_key": "hub_credits_desc", "texture": "res://assets/sprites/structures/credits_monument.png", "tile": Vector2(26.5, 31.0), "hit_offset": Vector2(0, 52), "hit_radius": 42.0, "interact_offset": Vector2(0, 66), "interact_radius": 96.0, "sign_offset": Vector2(72, 84), "prompt_offset": Vector2(0, 10)},
+	{"id": "postgame", "title_key": "hub_postgame_name", "desc_key": "hub_postgame_desc", "texture": "res://assets/sprites/structures/postgame_altar.png", "tile": Vector2(29.5, 31.5), "hit_offset": Vector2(0, 44), "hit_radius": 44.0, "interact_offset": Vector2(0, 60), "interact_radius": 98.0, "sign_offset": Vector2(-68, 84), "prompt_offset": Vector2(0, 8), "flame": true, "pulse": true},
+]
 const CASTLE_TILE := Vector2i(54, 4)
 const BOSS_TILE := Vector2i(54, 10)
 const SHRINE_TILES := [Vector2i(10, 8), Vector2i(58, 34), Vector2i(9, 40)]
@@ -102,10 +123,36 @@ var entities: Node2D = null
 var enemies: Array = []
 var npcs: Array = []
 var chests: Array = []
+var structures: Array = []
+var structure_by_id: Dictionary = {}
+var team_ids: Array = []
 var shrines: Array = []
 var pickups: Array = []
 var damage_numbers: Array = []
 var fx_list: Array = []
+## VFX de habilidades ativos (SkillVfx). Limite para não travar no Android.
+const MAX_VFX := 10
+var vfx_nodes: Array = []
+var vfx_spawned_total := 0
+
+## 12 biomas temáticos: cada um tem o seu conjunto de monstros (ver Enemy).
+const BIOME_POOLS := {
+	"plains": [["slime", 0.35], ["wolf", 0.4], ["goblin", 0.25]],
+	"forest": [["goblin", 0.35], ["wolf", 0.35], ["spider", 0.3]],
+	"cave": [["goblin", 0.3], ["spider", 0.4], ["golem", 0.3]],
+	"dungeon": [["skeleton", 0.4], ["zombie", 0.3], ["corrupted_knight", 0.3]],
+	"graveyard": [["zombie", 0.45], ["skeleton", 0.35], ["wraith", 0.2]],
+	"ruins": [["golem", 0.4], ["skeleton", 0.35], ["corrupted_knight", 0.25]],
+	"castle": [["corrupted_knight", 0.4], ["orc", 0.35], ["skeleton", 0.25]],
+	"frozen": [["wolf", 0.35], ["ice_elemental", 0.5], ["troll", 0.15]],
+	"volcanic": [["fire_elemental", 0.5], ["demon", 0.35], ["dragon", 0.15]],
+	"swamp": [["slime", 0.4], ["zombie", 0.35], ["spider", 0.25]],
+	"shadow": [["wraith", 0.4], ["demon", 0.35], ["corrupted_knight", 0.25]],
+	"boss": [["troll", 0.35], ["dragon", 0.65]],
+}
+const BIOME_ORDER := ["plains", "forest", "cave", "dungeon", "graveyard", "ruins", "castle", "frozen", "volcanic", "swamp", "shadow", "boss"]
+## Minibosses de dungeon por bioma (o chefe principal continua a ser o "boss").
+const DUNGEON_MINIBOSS := ["corrupted_knight", "golem", "troll", "demon", "dragon"]
 var parallax_layers: Array = []
 
 var rng := RandomNumberGenerator.new()
@@ -142,6 +189,7 @@ func setup(char_id: int, saved: Dictionary = {}) -> void:
 	add_child(entities)
 	_build_reserved()
 	_spawn_objects()
+	_spawn_structures()
 	_spawn_enemies()
 
 	player = Player.new()
@@ -267,6 +315,33 @@ func _generate_map() -> void:
 		CHEST_TILES[3], CHEST_TILES[4], CHEST_TILES[5]]
 	for t in targets:
 		_carve_path(SPAWN_TILE, t, 2)
+	_build_plaza()
+
+
+func _build_plaza() -> void:
+	## Piso de pedra da praça central, com borda, anel ao redor da fonte e
+	## faixas de acesso ligando o portal sul (spawn) ao Ancião e às estruturas.
+	var r := PLAZA_TILES
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if _water_cells.has(Vector2i(x, y)):
+				continue
+			var edge := x == r.position.x or y == r.position.y or x == r.end.x - 1 or y == r.end.y - 1
+			var idx := 4
+			var dx := float(x) - FOUNTAIN_TILE.x
+			var dy := float(y) - FOUNTAIN_TILE.y
+			var dist := sqrt(dx * dx + dy * dy)
+			if edge or (dist >= 3.6 and dist <= 4.4):
+				idx = 5
+			elif (x + y) % 9 == 0 and dist > 4.8:
+				idx = 5
+			# faixa central que preserva o caminho do portal sul até o Ancião
+			if x >= 31 and x <= 33 and y >= 29:
+				idx = 5 if edge else 4
+			_set_tile(x, y, idx)
+	# caminhos de pedra do spawn até as entradas das estruturas do norte
+	for target in [Vector2i(24, 23), Vector2i(27, 22), Vector2i(31, 22), Vector2i(36, 22)]:
+		_carve_path(Vector2i(32, 28), target, 4)
 
 
 func _carve_path(a: Vector2i, b: Vector2i, tile_idx: int = 2) -> void:
@@ -304,6 +379,8 @@ func _build_reserved() -> void:
 
 
 func _is_reserved(pos: Vector2, radius: float) -> bool:
+	if PLAZA_CLEAR_RECT.has_point(pos):
+		return true
 	for r in _reserved:
 		if pos.distance_to(r) < radius:
 			return true
@@ -402,6 +479,45 @@ func _spawn_objects() -> void:
 		placed += 1
 
 
+func _spawn_structures() -> void:
+	## Praça central: estruturas interativas, fonte e objetos decorativos.
+	structures.clear()
+	structure_by_id.clear()
+	for def in STRUCTURE_DEFS:
+		var tile: Vector2 = def["tile"]
+		var pos := cell_center(tile.x, tile.y)
+		var hs := HubStructure.new()
+		hs.name = "Hub_" + str(def["id"])
+		entities.add_child(hs)
+		var d: Dictionary = (def as Dictionary).duplicate()
+		d["title"] = Loc.t(str(def["title_key"]))
+		d["desc"] = Loc.t(str(def["desc_key"]))
+		hs.configure(d, pos)
+		structures.append(hs)
+		structure_by_id[hs.structure_id] = hs
+
+	# fonte central (com colisão no tanque)
+	var fountain_pos := cell_center(FOUNTAIN_TILE.x, FOUNTAIN_TILE.y)
+	var fountain_body := StaticBody2D.new()
+	fountain_body.name = "Fountain"
+	fountain_body.position = fountain_pos
+	fountain_body.z_index = 1
+	_add_sprite_texture("res://assets/sprites/structures/fountain.png", Vector2.ZERO, 1.0, fountain_body)
+	var fcol := CollisionShape2D.new()
+	var fshape := CircleShape2D.new()
+	fshape.radius = 42.0
+	fcol.shape = fshape
+	fcol.position = Vector2(0, 26)
+	fountain_body.add_child(fcol)
+	entities.add_child(fountain_body)
+
+	# iluminação e bancos
+	for t in LAMP_TILES:
+		_add_decoration("res://assets/sprites/structures/lamp_post.png", cell_center(t.x, t.y), 1.0)
+	for t in BENCH_TILES:
+		_add_decoration("res://assets/sprites/structures/bench.png", cell_center(t.x, t.y), 1.0)
+
+
 # ------------------------------------------------------------------ inimigos
 func _spawn_enemies() -> void:
 	var spawn_pos := cell_center(SPAWN_TILE.x, SPAWN_TILE.y)
@@ -424,12 +540,14 @@ func _spawn_enemies() -> void:
 		var lvl := clampi(1 + int(pos.distance_to(spawn_pos) / 420.0), 1, 8)
 		var kind := "slime"
 		var r := rng.randf()
-		if lvl >= 5 and r < 0.45:
-			kind = "skeleton"
-		elif lvl >= 3 and r < 0.65:
-			kind = "wolf"
-		elif r < 0.25:
-			kind = "wolf"
+		if lvl >= 7 and r < 0.18:
+			kind = get_enemy_for_biome(str(["volcanic", "shadow", "frozen", "ruins"][rng.randi_range(0, 3)]))
+		elif lvl >= 5 and r < 0.48:
+			kind = get_enemy_for_biome(str(["castle", "graveyard", "cave", "frozen", "volcanic"][rng.randi_range(0, 4)]))
+		elif lvl >= 3 and r < 0.72:
+			kind = get_enemy_for_biome(str(["forest", "cave", "ruins", "graveyard", "swamp"][rng.randi_range(0, 4)]))
+		else:
+			kind = get_enemy_for_biome(str(["plains", "forest", "swamp"][rng.randi_range(0, 2)]))
 		spawn_enemy(kind, lvl, pos)
 		count += 1
 	# chefe no pátio do castelo
@@ -473,6 +591,7 @@ func _process(delta: float) -> void:
 	if player.gold >= 100:
 		_unlock("ach_rich")
 
+	_update_structure_prompts()
 	_update_pickups(delta)
 	_update_shrines()
 	_update_summon(delta)
@@ -670,33 +789,89 @@ func _update_summon(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ habilidades
-func execute_skill(skill: Dictionary, _idx: int) -> void:
-	var tipo := str(skill.get("tipo", "Dano"))
+## Ponto de entrada de habilidade: dispara o VFX único do par (personagem, slot)
+## e aplica o efeito de jogo no instante do impacto (_apply_skill_effect).
+func execute_skill(skill: Dictionary, idx: int) -> void:
+	if player == null:
+		return
 	var stats := player.get_stats()
 	var pos := player.global_position
-	AudioManager.play_sfx("skill")
 	var dmg := Combat.skill_damage(skill, stats)
+	var prof := VfxLibrary.profile(skill, str(player.data.get("classe", "")), int(player.data.get("id", 1)), idx)
+	var face: Vector2 = player.facing if player.facing.length() > 0.05 else Vector2.DOWN
+	var target := _skill_target_pos(prof, pos, face, skill)
+	var cb := Callable(self, "_apply_skill_effect").bind(skill, idx, int(dmg), pos, prof)
+	_spawn_skill_vfx(prof, pos, target, face, cb)
+
+
+func _skill_target_pos(prof: Dictionary, origin: Vector2, facing: Vector2, skill: Dictionary) -> Vector2:
+	var tipo := str(skill.get("tipo", "Dano"))
+	if tipo == "Dano":
+		var best := float(prof.get("range", 420.0))
+		var nearest: Enemy = null
+		for e in enemies:
+			if not is_instance_valid(e) or not e.alive:
+				continue
+			var d := origin.distance_to(e.global_position)
+			if d <= best:
+				best = d
+				nearest = e
+		if nearest != null:
+			return nearest.global_position + Vector2(0.0, -18.0)
+		return origin + facing.normalized() * minf(110.0, float(prof.get("radius", 96.0)) * 0.8)
+	return origin
+
+
+func _prune_vfx() -> void:
+	for i in range(vfx_nodes.size() - 1, -1, -1):
+		var n = vfx_nodes[i]
+		if not is_instance_valid(n) or n.finished:
+			vfx_nodes.remove_at(i)
+
+
+func active_vfx_count() -> int:
+	_prune_vfx()
+	return vfx_nodes.size()
+
+
+func _spawn_skill_vfx(prof: Dictionary, origin: Vector2, target: Vector2, facing: Vector2, callback: Callable) -> SkillVfx:
+	_prune_vfx()
+	# limite de VFX simultâneos: o mais antigo é resolvido na hora (impacto) e libertado
+	while vfx_nodes.size() >= MAX_VFX:
+		var oldest = vfx_nodes.pop_front()
+		if is_instance_valid(oldest):
+			oldest.force_impact()
+			oldest.queue_free()
+	var vfx := SkillVfx.new()
+	vfx.name = "SkillVfx"
+	vfx.host = self
+	vfx.z_index = 5
+	add_child(vfx)
+	vfx.global_position = origin
+	vfx.setup(prof, origin, target, facing, callback)
+	vfx_nodes.append(vfx)
+	vfx_spawned_total += 1
+	return vfx
+
+
+func _apply_skill_effect(skill: Dictionary, _idx: int, dmg: int, pos: Vector2, prof: Dictionary) -> void:
+	if player == null:
+		return
+	var stats := player.get_stats()
+	var tipo := str(skill.get("tipo", "Dano"))
 	match tipo:
 		"Dano":
-			_damage_nearest(pos, 420.0, dmg)
-			_spawn_fx_ring(pos, 150.0, Color(0.95, 0.85, 0.45, 0.8), 0.25)
-			spawn_particles(pos, 14, Color(1.0, 0.9, 0.45), 180.0, 0.3)
+			_damage_nearest(pos, 420.0, dmg, prof)
 		"Ultimate":
 			_damage_area(pos, 360.0, dmg)
-			_spawn_fx_ring(pos, 360.0, Color(1.0, 0.55, 0.2, 0.9), 0.45)
-			spawn_particles(pos, 28, Color(1.0, 0.55, 0.2), 220.0, 0.5)
 			start_shake(10.0, 0.3)
 		"Defesa":
 			player.shield_hp = 0.25 * player.max_hp + float(skill.get("poder_base", 10))
 			player.shield_t = 6.0
-			_spawn_fx_ring(pos, 100.0, Color(0.45, 0.7, 1.0, 0.85), 0.3)
-			spawn_particles(pos, 16, Color(0.45, 0.75, 1.0), 130.0, 0.35)
 		"Cura":
 			var amount_heal := Combat.heal_amount(skill, stats)
 			player.heal(amount_heal)
 			spawn_damage_number(pos + Vector2(0.0, -40.0), amount_heal, false, Color(0.45, 1.0, 0.55))
-			_spawn_fx_ring(pos, 90.0, Color(0.45, 1.0, 0.55, 0.85), 0.3)
-			spawn_particles(pos, 14, Color(0.45, 1.0, 0.55), 120.0, 0.35)
 		"Mobilidade":
 			var dir := player.facing
 			if dir.length() < 0.1:
@@ -705,10 +880,8 @@ func execute_skill(skill: Dictionary, _idx: int) -> void:
 			player.global_position.x = clampf(player.global_position.x, 24.0, world_px.x - 24.0)
 			player.global_position.y = clampf(player.global_position.y, 24.0, world_px.y - 24.0)
 			player.invuln_t = 0.5
-			_spawn_fx_ring(pos, 70.0, Color(0.7, 0.8, 1.0, 0.85), 0.25)
 		"Buff / Passiva":
 			player.buff_t = 6.0
-			_spawn_fx_ring(pos, 110.0, Color(1.0, 0.85, 0.3, 0.85), 0.3)
 		"Controle":
 			for e in enemies.duplicate():
 				if not is_instance_valid(e) or not e.alive:
@@ -716,19 +889,15 @@ func execute_skill(skill: Dictionary, _idx: int) -> void:
 				if pos.distance_to(e.global_position) <= 280.0:
 					e.stun(3.0)
 					e.take_damage(int(round(dmg * 0.4)))
-			_spawn_fx_ring(pos, 280.0, Color(0.6, 0.5, 1.0, 0.85), 0.35)
-			spawn_particles(pos, 20, Color(0.6, 0.5, 1.0), 170.0, 0.4)
 		"Invocacao", "Invocação":
 			summon_t = 6.0
 			summon_power = float(dmg)
 			summon_tick = 0.0
-			_spawn_fx_ring(pos, 140.0, Color(0.5, 0.9, 1.0, 0.85), 0.35)
-			spawn_particles(pos, 18, Color(0.5, 0.9, 1.0), 150.0, 0.4)
 		_:
-			_damage_nearest(pos, 380.0, dmg)
+			_damage_nearest(pos, 380.0, dmg, prof)
 
 
-func _damage_nearest(origin: Vector2, radius: float, dmg: int) -> void:
+func _damage_nearest(origin: Vector2, radius: float, dmg: int, prof: Dictionary = {}) -> void:
 	var nearest: Enemy = null
 	var best := radius
 	for e in enemies:
@@ -742,7 +911,8 @@ func _damage_nearest(origin: Vector2, radius: float, dmg: int) -> void:
 		var is_crit := Combat.roll_crit(player.crit, rng.randf())
 		var final_dmg := int(round(float(dmg) * Combat.CRIT_MULTIPLIER)) if is_crit else dmg
 		nearest.take_damage(final_dmg, is_crit)
-		spawn_hit_particles(nearest.global_position + Vector2(0.0, -24.0), Color(1.0, 0.85, 0.45))
+		var hit_col: Color = prof.get("color2", Color(1.0, 0.85, 0.45)) if not prof.is_empty() else Color(1.0, 0.85, 0.45)
+		spawn_hit_particles(nearest.global_position + Vector2(0.0, -24.0), hit_col)
 
 
 func _damage_area(origin: Vector2, radius: float, dmg: int) -> void:
@@ -810,13 +980,25 @@ func _check_area_cleared() -> void:
 		active_tower = -1
 		if lvl < TOWER_TOTAL:
 			unlock_tower_level(lvl + 1)
-		emit_signal("toast_event", "Torre: andar %d concluído!" % lvl)
+		var tower_gold := 50 + lvl * 10
+		var tower_xp := 100 + lvl * 20
+		if player != null:
+			player.gold += tower_gold
+			player.gain_xp(tower_xp)
+			player.stats_changed.emit()
+		emit_signal("toast_event", Loc.t("tower_clear", [lvl, tower_gold, tower_xp]))
 	elif current_arena_wave > 0:
 		var wave := current_arena_wave
 		current_arena_wave = 0
 		if wave < ARENA_WAVE_TOTAL:
 			unlock_arena_wave(wave + 1)
-		emit_signal("toast_event", "Arena: onda %d concluída!" % wave)
+		var arena_gold := 40 + wave * 12
+		var arena_xp := 80 + wave * 15
+		if player != null:
+			player.gold += arena_gold
+			player.gain_xp(arena_xp)
+			player.stats_changed.emit()
+		emit_signal("toast_event", Loc.t("arena_clear", [wave, arena_gold, arena_xp]))
 
 
 func on_player_hurt(dmg: int) -> void:
@@ -852,16 +1034,50 @@ func toast_loc(key: String, args: Array = []) -> void:
 
 
 # ------------------------------------------------------------------ interação
+func _update_structure_prompts() -> void:
+	if player == null:
+		return
+	var nearest: HubStructure = null
+	var best := INF
+	for s in structures:
+		if not is_instance_valid(s):
+			continue
+		var d: float = player.global_position.distance_to(s.interact_pos)
+		if d <= s.interact_radius and d < best:
+			best = d
+			nearest = s
+	for s in structures:
+		if is_instance_valid(s):
+			s.set_near(s == nearest)
+
+
 func nearest_interaction() -> Dictionary:
 	if player == null:
 		return {}
+	var best: Dictionary = {}
+	var best_d := INF
 	for n in npcs:
-		if player.global_position.distance_to(n["pos"]) < 95.0:
-			return {"type": "npc", "kind": n["kind"]}
+		var d: float = player.global_position.distance_to(n["pos"])
+		if d < 95.0 and d < best_d:
+			best_d = d
+			var kind := str(n["kind"])
+			var label := Loc.t("elder_name") if kind == "elder" else Loc.t("merchant_name")
+			best = {"type": "npc", "kind": kind, "label": label}
 	for i in range(chests.size()):
-		if not chests[i]["opened"] and player.global_position.distance_to(chests[i]["pos"]) < 85.0:
-			return {"type": "chest", "index": i}
-	return {}
+		if chests[i]["opened"]:
+			continue
+		var d: float = player.global_position.distance_to(chests[i]["pos"])
+		if d < 85.0 and d < best_d:
+			best_d = d
+			best = {"type": "chest", "index": i, "label": Loc.t("hint_chest")}
+	for s in structures:
+		if not is_instance_valid(s):
+			continue
+		var d: float = player.global_position.distance_to(s.interact_pos)
+		if d <= s.interact_radius and d < best_d:
+			best_d = d
+			best = {"type": "structure", "id": s.structure_id, "label": s.title, "pos": s.interact_pos}
+	return best
 
 
 func interact() -> Dictionary:
@@ -978,6 +1194,7 @@ func build_save() -> Dictionary:
 		"chests": _opened_chest_indices(),
 		"potions": player.potions,
 		"upgrades": player.upgrades.duplicate(),
+		"team": team_ids.duplicate(),
 		"boss_defeated": boss_defeated,
 		"time": clock,
 		"map_seed": map_seed,
@@ -990,6 +1207,7 @@ func build_save() -> Dictionary:
 
 func _restore(saved: Dictionary) -> void:
 	if saved.is_empty():
+		_load_team([])
 		return
 	quest_state = int(saved.get("quest_state", 0))
 	quest_kills = int(saved.get("quest_kills", 0))
@@ -1030,6 +1248,116 @@ func _restore(saved: Dictionary) -> void:
 	for v in saved_arena:
 		arena_waves_unlocked.append(int(v))
 	secret_bosses_defeated = int(saved.get("secret_bosses", secret_bosses_defeated))
+	_load_team(saved.get("team", []))
+
+
+## Equipe: líder (herói ativo no mapa) + até dois companheiros reserva.
+func _load_team(saved_team) -> void:
+	var incoming: Array = []
+	if typeof(saved_team) == TYPE_ARRAY:
+		for v in saved_team:
+			var cid := int(v)
+			if not GameData.get_character(cid).is_empty() and not incoming.has(cid):
+				incoming.append(cid)
+	team_ids.clear()
+	# o líder é sempre o herói ativo, mesmo que a lista salva não o tenha em primeiro
+	var active_id := int(data.get("id", 1))
+	if not GameData.get_character(active_id).is_empty():
+		team_ids.append(active_id)
+	for cid in incoming:
+		if cid != active_id and team_ids.size() < 3:
+			team_ids.append(cid)
+	if team_ids.is_empty():
+		team_ids.append(1)
+
+
+func set_team(ids: Array) -> void:
+	_load_team(ids)
+	SaveManager.save_game(build_save())
+
+
+func toggle_team_member(char_id: int) -> bool:
+	if char_id <= 0 or GameData.get_character(char_id).is_empty():
+		return false
+	_load_team(team_ids)
+	if team_ids.has(char_id):
+		if team_ids[0] == char_id or team_ids.size() <= 1:
+			return false
+		team_ids.erase(char_id)
+	else:
+		if team_ids.size() >= 3:
+			return false
+		team_ids.append(char_id)
+	SaveManager.save_game(build_save())
+	return true
+
+
+func swap_character(char_id: int) -> bool:
+	## Troca o herói ativo pelo escolhido no Salão, preservando nível, XP, ouro,
+	## poções, melhorias, posição e a proporção de vida/energia.
+	if player == null or player.dead:
+		return false
+	var new_data := GameData.get_character(char_id)
+	if new_data.is_empty():
+		return false
+	var old_id := int(player.data.get("id", 0))
+	if old_id == char_id:
+		return false
+	var old_pos := player.global_position
+	var old_level := player.level
+	var old_xp := player.xp
+	var old_gold := player.gold
+	var old_potions := player.potions
+	var old_upgrades: Dictionary = player.upgrades.duplicate()
+	var hp_ratio := float(player.hp) / float(maxi(1, player.max_hp))
+	var sp_ratio := float(player.sp) / float(maxi(1, player.max_sp))
+	var mp_ratio := float(player.mp) / float(maxi(1, player.max_mp))
+
+	data = new_data
+	player.data = new_data
+	player.skills = (new_data.get("habilidades", []) as Array).duplicate(true)
+	if is_post_game:
+		for skill in player.skills:
+			if skill is Dictionary and skill.has("nivel_desbloqueio"):
+				skill["nivel_desbloqueio"] = 1
+	player._apply_base(old_level)
+	player.upgrades = old_upgrades
+	player.atk += int(old_upgrades.get("atk", 0))
+	player.defense += int(old_upgrades.get("def", 0))
+	player.xp = old_xp
+	player.gold = old_gold
+	player.potions = old_potions
+	player.hp = clampi(int(round(float(player.max_hp) * hp_ratio)), 1, player.max_hp)
+	player.sp = clampi(int(round(float(player.max_sp) * sp_ratio)), 0, player.max_sp)
+	player.mp = clampi(int(round(float(player.max_mp) * mp_ratio)), 0, player.max_mp)
+	player.global_position = old_pos
+	player.velocity = Vector2.ZERO
+	player.attack_cd = 0.0
+	player.shield_hp = 0.0
+	player.shield_t = 0.0
+	player.buff_t = 0.0
+	player.invuln_t = 0.8
+	for i in range(player.cooldowns.size()):
+		player.cooldowns[i] = 0.0
+	if player.sprite != null and is_instance_valid(player.sprite):
+		player.remove_child(player.sprite)
+		player.sprite.queue_free()
+		player.sprite = null
+	player._build_sprite()
+	# líder da equipe passa a ser o novo herói ativo; os companheiros anteriores são mantidos
+	var old_team: Array = team_ids.duplicate()
+	team_ids.clear()
+	team_ids.append(char_id)
+	for cid in old_team:
+		if int(cid) != char_id and team_ids.size() < 3:
+			team_ids.append(int(cid))
+	if not team_ids.has(old_id) and team_ids.size() < 3:
+		team_ids.append(old_id)
+	SaveManager.save_game(build_save())
+	player.stats_changed.emit()
+	return true
+
+
 ## Dungeon Generation System
 
 const DUNGEON_TOTAL := 20
@@ -1149,12 +1477,32 @@ func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
 		return
 	for i in count:
 		var lvl := min_level + rng.randi_range(0, maxi(0, max_level - min_level))
-		var enemy_name := get_enemy_for_level(lvl)
+		var theme: String = BIOME_ORDER[clampi(active_dungeon, 0, 10) % 10] if active_dungeon >= 0 else "dungeon"
+		var enemy_name := get_enemy_for_biome(theme)
 		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
 
 
+func get_enemy_for_biome(biome: String) -> String:
+	var weighted: Array = BIOME_POOLS.get(biome, BIOME_POOLS["plains"])
+	var total := 0.0
+	for w in weighted:
+		total += float(w[1])
+	var r := rng.randf() * total
+	var current := 0.0
+	for w in weighted:
+		current += float(w[1])
+		if r <= current:
+			return str(w[0])
+	return str(weighted[0][0])
+
+
+## Pool geral (torre/arena e outros modos): cresce com o nível e usa os novos monstros.
 func get_enemy_for_level(level: int) -> String:
-	var weighted := [["slime", 0.5], ["wolf", 0.25], ["skeleton", 0.25]]
+	var weighted: Array = [["slime", 0.3], ["wolf", 0.25], ["goblin", 0.2], ["spider", 0.1], ["orc", 0.15]]
+	if level >= 3:
+		weighted = [["slime", 0.1], ["wolf", 0.15], ["goblin", 0.15], ["spider", 0.1], ["orc", 0.15], ["skeleton", 0.15], ["zombie", 0.1], ["ice_elemental", 0.05], ["fire_elemental", 0.05]]
+	if level >= 6:
+		weighted = [["wolf", 0.08], ["goblin", 0.08], ["orc", 0.1], ["skeleton", 0.1], ["zombie", 0.08], ["spider", 0.06], ["ice_elemental", 0.08], ["fire_elemental", 0.08], ["wraith", 0.08], ["corrupted_knight", 0.1], ["troll", 0.06], ["golem", 0.05], ["demon", 0.05]]
 	var total := 0.0
 	for w in weighted:
 		total += float(w[1])
@@ -1204,7 +1552,8 @@ func _build_dungeon_layout(dungeon_id: int) -> void:
 	if entities != null:
 		if num_rooms > 2:
 			var middle: Dictionary = rooms[int(num_rooms / 2)]
-			var mini_boss := spawn_enemy("skeleton", dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32))
+			var mini_kind: String = DUNGEON_MINIBOSS[clampi(dungeon_id, 0, DUNGEON_MINIBOSS.size() - 1)]
+			var mini_boss := spawn_enemy(mini_kind, dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32))
 			mini_boss.is_boss = true
 			mini_boss.name = "miniboss_%d" % dungeon_id
 		var main_boss := spawn_enemy("boss", dungeon_level + 3, Vector2(exit_pos) * TILE + Vector2(96, 96))

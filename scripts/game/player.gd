@@ -43,6 +43,7 @@ var dead := false
 var sprite: AnimatedSprite2D
 var _step_t := 0.0
 var _attack_anim_t := 0.0
+var _combo_window := 0.0
 var rng := RandomNumberGenerator.new()
 
 
@@ -80,8 +81,8 @@ func _build_sprite() -> void:
 	var sheet_path := "res://assets/animations/heroes/hero_%02d.png" % int(data.get("id", 1))
 	var frames: SpriteFrames
 	if ResourceLoader.exists(sheet_path):
-		# folha 6x4 com célula 64x64; o herói ocupa ~61 px (igual ao retrato antigo)
-		frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(64, 64))
+		# folha 6x16 (16 animações), célula 96x96, escala 0.72 -> herói com ~69 px
+		frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(96, 96), {}, SpriteAnim.HERO_ROWS)
 	else:
 		var perfil := str(data.get("perfil", ""))
 		frames = SpriteAnim.build_static_frames(load(perfil) if ResourceLoader.exists(perfil) else null)
@@ -89,7 +90,7 @@ func _build_sprite() -> void:
 	sprite.name = "Anim"
 	sprite.sprite_frames = frames
 	sprite.animation = "idle"
-	sprite.scale = Vector2(0.95, 0.95)
+	sprite.scale = Vector2(0.72, 0.72)
 	sprite.play("idle")
 	add_child(sprite)
 
@@ -138,6 +139,7 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	attack_cd = maxf(0.0, attack_cd - delta)
+	_combo_window = maxf(0.0, _combo_window - delta)
 	for i in range(cooldowns.size()):
 		if cooldowns[i] > 0.0:
 			cooldowns[i] = maxf(0.0, cooldowns[i] - delta)
@@ -167,7 +169,8 @@ func _physics_process(delta: float) -> void:
 	if _attack_anim_t > 0.0:
 		pass
 	elif moving:
-		_play_anim("walk")
+		# com bônus de velocidade o herói corre (linha "run")
+		_play_anim("run" if buff_t > 0.0 else "walk")
 	else:
 		_play_anim("idle")
 
@@ -228,6 +231,10 @@ func take_damage(amount: float) -> int:
 		velocity = Vector2.ZERO
 		_play_anim("death", true)
 		died.emit()
+	elif _attack_anim_t <= 0.0:
+		# reação curta de dano (linha "hit")
+		_attack_anim_t = 0.18
+		_play_anim("hit", true)
 	return dmg
 
 
@@ -264,8 +271,15 @@ func cast_skill(idx: int) -> bool:
 			return false
 		sp -= cost
 	cooldowns[idx] = Combat.skill_cooldown(skill)
-	_attack_anim_t = 0.35
-	_play_anim("attack", true)
+	# animação própria por tipo de habilidade: skill_1..3, ultimate, special
+	var slot := int(skill.get("slot", idx + 1))
+	var row := "special"
+	if slot >= 1 and slot <= 3:
+		row = "skill_%d" % slot
+	elif slot == 8 or str(skill.get("tipo", "")) == "Ultimate":
+		row = "ultimate"
+	_attack_anim_t = 0.42 if row == "ultimate" else 0.32
+	_play_anim(row, true)
 	world.execute_skill(skill, idx)
 	stats_changed.emit()
 	return true
@@ -276,7 +290,9 @@ func basic_attack() -> void:
 		return
 	attack_cd = 0.40
 	_attack_anim_t = 0.40
-	_play_anim("attack", true)
+	# ataque repetido dentro da janela de combo usa a linha "attack_combo"
+	_play_anim("attack_combo" if _combo_window > 0.0 else "attack", true)
+	_combo_window = 0.45
 	var dmg := Combat.basic_damage(get_stats())
 	var is_crit := Combat.roll_crit(crit, rng.randf())
 	if is_crit:

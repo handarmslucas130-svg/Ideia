@@ -193,6 +193,39 @@ func _run() -> void:
 	main._close_dialogue()
 	await _wait(2)
 
+	# Salão dos Personagens (estrutura real da praça)
+	var hall_heroes: HubStructure = w.structure_by_id.get("heroes")
+	if hall_heroes == null:
+		_add("estrutura do Salao dos Personagens ausente")
+	else:
+		p.global_position = _stand_pos(hall_heroes)
+		await _wait(3)
+		main._do_interact()
+		await _wait(4)
+		await _audit_screen("hall_heroes", [Loc.t("characters_hall_title"), Loc.t("same_hero"),
+			Loc.t("choose_active_hero"), Loc.t("hub_back_map"), str(GameData.get_character(25).get("nome", ""))])
+		main._close_hall()
+		await _wait(2)
+
+	# Salão da Equipe (estrutura real da praça, com equipe cheia)
+	var hall_team: HubStructure = w.structure_by_id.get("team")
+	if hall_team == null:
+		_add("estrutura do Salao da Equipe ausente")
+	else:
+		w.set_team([25, 1, 2])
+		var team_names: Array = []
+		for cid in w.team_ids:
+			team_names.append(str(GameData.get_character(int(cid)).get("nome", "")))
+		p.global_position = _stand_pos(hall_team)
+		await _wait(3)
+		main._do_interact()
+		await _wait(4)
+		await _audit_screen("hall_team", [Loc.t("team_hall_title"), Loc.t("team_current", [", ".join(team_names)]),
+			Loc.t("team_leader_note"), Loc.t("set_as_leader"), Loc.t("remove_from_team"), Loc.t("hub_back_map")])
+		main._close_hall()
+		await _wait(2)
+		w.set_team([25])
+
 	# game over
 	p.invuln_t = 0.0
 	p.shield_hp = 0.0
@@ -401,6 +434,13 @@ func _audit_image(screen: String) -> void:
 		_add("TELA EM BRANCO/UNIFORME: imagem %dx%d cores=%d tinta=%.4f (minimo %.4f)" % [w, h, buckets.size(), last_ink, MIN_INK_RATIO])
 
 
+func _stand_pos(hs: HubStructure) -> Vector2:
+	var body := hs.get_node("StructureCollision") as Node2D
+	var col := body.get_child(0) as CollisionShape2D
+	var shape := col.shape as CircleShape2D
+	return hs.position + body.position + Vector2(0.0, shape.radius + 14.0)
+
+
 func _audit_expected(expects: Array) -> void:
 	if expects.is_empty():
 		return
@@ -459,7 +499,13 @@ func _measure_text(c: Control) -> Dictionary:
 		var avail: Vector2 = c.size - sb.get_minimum_size()
 		var icon: Variant = c.get("icon")
 		if icon != null and icon is Texture2D:
-			avail.x -= float((icon as Texture2D).get_width()) + 4.0
+			var iw := float((icon as Texture2D).get_width())
+			# O Button desenha o ícone limitado por icon_max_width (se definido).
+			if c.has_theme_constant("icon_max_width"):
+				var imw := float(c.get_theme_constant("icon_max_width"))
+				if imw > 0.0:
+					iw = minf(iw, imw)
+			avail.x -= iw + 4.0
 		if c is CheckButton:
 			var ic: Texture2D = c.get_theme_icon("checked")
 			if ic != null:

@@ -176,9 +176,91 @@ for (const f of ['assets/parallax/far_haze.png', 'assets/parallax/mid_shade.png'
 for (let i = 1; i <= 50; i++) {
   ok(exists(`assets/animations/heroes/hero_${String(i).padStart(2, '0')}.png`), `folha de animacao ausente: hero_${i}`);
 }
-for (const name of ['slime', 'wolf', 'skeleton', 'boss']) {
-  ok(exists(`assets/animations/enemies/${name}.png`), `folha de animacao ausente: ${name}`);
+// ---------------------------------------------------------------- reconstrucao visual
+const MONSTER_KINDS = {
+  slime: [96, 10], wolf: [96, 10], skeleton: [96, 10], goblin: [96, 10], orc: [96, 10],
+  zombie: [96, 10], spider: [96, 10], wraith: [96, 10], corrupted_knight: [96, 10],
+  troll: [160, 10], golem: [160, 10], demon: [160, 10], ice_elemental: [160, 10],
+  fire_elemental: [160, 10], dragon: [160, 16], boss: [160, 16],
+};
+const crypto = await import('node:crypto');
+const miniHashes = new Set();
+let miniOk = 0;
+for (let i = 1; i <= 50; i++) {
+  const id = String(i).padStart(2, '0');
+  const rel = `assets/characters/miniatures/char_${id}.png`;
+  ok(exists(rel), `miniatura ausente: ${rel}`);
+  if (!exists(rel)) continue;
+  const buf = fs.readFileSync(path.join(root, rel));
+  const sig = buf.subarray(0, 8).toString('hex');
+  ok(sig === '89504e470d0a1a0a', `${rel}: PNG invalido`);
+  ok(buf.toString('ascii', 12, 16) === 'IHDR', `${rel}: IHDR ausente`);
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  ok(w === 1024 && h === 1024, `${rel}: esperado 1024x1024, obtido ${w}x${h}`);
+  ok(buf[25] === 6, `${rel}: canal alfa ausente (tipo de cor ${buf[25]})`);
+  const hash = crypto.createHash('sha256').update(buf).digest('hex');
+  ok(!miniHashes.has(hash), `miniatura duplicada: ${rel}`);
+  miniHashes.add(hash);
+  for (const size of [256, 96]) {
+    const u = `assets/characters/miniatures/ui/char_${id}_${size}.png`;
+    ok(exists(u), `miniatura UI ausente: ${u}`);
+    if (exists(u)) {
+      const s = pngSize(u);
+      ok(s.w === size && s.h === size, `${u}: esperado ${size}x${size}, obtido ${s.w}x${s.h}`);
+    }
+  }
+  miniOk++;
 }
+ok(miniOk === 50, `miniaturas validas: ${miniOk}/50`);
+ok(miniHashes.size === 50, `miniaturas unicas: ${miniHashes.size}/50`);
+for (let i = 1; i <= 50; i++) {
+  const id = String(i).padStart(2, '0');
+  const rel = `assets/animations/heroes/hero_${id}.png`;
+  if (exists(rel)) {
+    const s = pngSize(rel);
+    ok(s.w === 576 && s.h === 1536, `${rel}: esperado 576x1536 (6x16 de 96), obtido ${s.w}x${s.h}`);
+  }
+}
+for (const [name, dims] of Object.entries(MONSTER_KINDS)) {
+  const rel = `assets/animations/enemies/${name}.png`;
+  ok(exists(rel), `folha de monstro ausente: ${name}`);
+  if (exists(rel)) {
+    const s = pngSize(rel);
+    ok(s.w === dims[0] * 6 && s.h === dims[0] * dims[1], `${rel}: esperado ${dims[0] * 6}x${dims[0] * dims[1]}, obtido ${s.w}x${s.h}`);
+  }
+  const still = `assets/sprites/enemies/${name}.png`;
+  ok(exists(still), `still de monstro ausente: ${name}`);
+  if (exists(still)) {
+    const s = pngSize(still);
+    ok(s.w === 1024 && s.h === 1024, `${still}: esperado 1024x1024, obtido ${s.w}x${s.h}`);
+  }
+}
+const ELEMENTS = ['steel', 'fire', 'ice', 'lightning', 'earth', 'wind', 'water', 'dark', 'light', 'nature', 'arcane', 'void'];
+for (const el of ELEMENTS) {
+  const rel = `assets/audio/sfx/vfx_${el}.wav`;
+  ok(exists(rel), `SFX de VFX ausente: ${rel}`);
+  if (exists(rel)) {
+    const b = fs.readFileSync(path.join(root, rel));
+    ok(b.length > 1000 && b.toString('ascii', 0, 4) === 'RIFF', `SFX invalido: ${rel}`);
+  }
+}
+for (const f of ['scripts/effects/vfx_library.gd', 'scripts/effects/skill_vfx.gd', 'tools/visual/build_visual_assets.py']) {
+  ok(exists(f), `arquivo da reconstrucao visual ausente: ${f}`);
+}
+ok(exists('data/visual_manifest.json'), 'manifesto visual ausente');
+if (exists('data/visual_manifest.json')) {
+  const m = readJSON('data/visual_manifest.json');
+  ok(m.chars && Object.keys(m.chars).length === 50, `manifesto: chars=${m.chars && Object.keys(m.chars).length}`);
+  ok(m.monsters && Object.keys(m.monsters).length === 16, `manifesto: monsters=${m.monsters && Object.keys(m.monsters).length}`);
+  ok(m.sfx && Object.keys(m.sfx).length === 12, `manifesto: sfx=${m.sfx && Object.keys(m.sfx).length}`);
+  ok(m.hero_cell === 96 && m.miniature_size === 1024, `manifesto: hero_cell/miniature_size invalidos`);
+  ok(Array.isArray(m.hero_rows) && m.hero_rows.length === 16, `manifesto: hero_rows=${m.hero_rows && m.hero_rows.length}`);
+  ok(Array.isArray(m.boss_rows) && m.boss_rows.length === 16, `manifesto: boss_rows=${m.boss_rows && m.boss_rows.length}`);
+  ok(Array.isArray(m.monster_rows) && m.monster_rows.length === 10, `manifesto: monster_rows=${m.monster_rows && m.monster_rows.length}`);
+  ok(Array.isArray(m.elements) && m.elements.length === 12, `manifesto: elements=${m.elements && m.elements.length}`);
+}
+ok(exists('tests/visual_runner.gd') && exists('tests/visual_runner.tscn'), 'runner visual ausente');
 ok(exists('tests/feature_runner.gd') && exists('tests/feature_runner.tscn'), 'runner de recursos ausente');
 ok(exists('tests/perf_runner.gd') && exists('tests/perf_runner.tscn'), 'runner de performance ausente');
 ok(exists('tools/measure_perf.sh'), 'script de medicao de performance ausente');
