@@ -59,7 +59,7 @@
 [ ] Criar áreas secretas
 [ ] Implementar exploração livre
 [ ] Implementar coleta de recursos
-[ ] Implementar eventos aleatórios
+[✓] Criar eventos aleatórios por região
 [ ] Implementar recursos renováveis
 
 ### FASE 04 — DUNGEONS (após FASE 03)
