@@ -1,5 +1,6 @@
 # Region Manager for Coroa de Eldergard
 # Controls world regions, portals, and transitions between maps
+extends Node
 
 # Region constants
 const REGION_BASE := Vector2i(0, 0)  # mapa base original (castelo, lago, bosque)
@@ -51,6 +52,10 @@ const ENEMY_CHANCE_DESERT := 0.15
 const ENEMY_CHANCE_ICE := 0.1
 const ENEMY_CHANCE_SWAMP := 0.2
 
+# ============================================================
+# Region queries
+# ============================================================
+
 func unlock_region(region_id: int) -> void:
 	if region_id >= 0 and region_id < region_unlocked.size():
 		region_unlocked[region_id] = true
@@ -71,10 +76,10 @@ func get_portal_position(region_id: int) -> Vector2:
 func get_region_from_position(pos: Vector2) -> int:
 	var tile_x := int(pos.x / 64)
 	var tile_y := int(pos.y / 64)
-	
+
 	if tile_x < 0 or tile_y < 0:
 		return REGION_BASE
-	
+
 	if tile_x == 0 and tile_y == 0:
 		return REGION_BASE
 	if tile_x == 0 and tile_y > 0:
@@ -89,10 +94,13 @@ func get_region_from_position(pos: Vector2) -> int:
 		return REGION_ICE
 	if tile_x > 5 and tile_y >= 44:
 		return REGION_SWAMP
-	
+
 	return REGION_BASE
-END
-## Biome-specific spawn functions
+# END of get_region_from_position
+
+# ============================================================
+# Biome spawn functions
+# ============================================================
 
 func _spawn_biome_trees(region_id: int) -> void:
 	var tree_types := []
@@ -108,7 +116,8 @@ func _spawn_biome_trees(region_id: int) -> void:
 		tree_types := ["pine"]
 	elif region_id == REGION_SWAMP:
 		tree_types := ["mangrove"]
-	## Spawn trees at random valid positions
+
+	# Spawn trees at random valid positions
 	for i in max(1, int(rng.random * 5)):
 		var pos := Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44)
 		var tree := Tree.new()
@@ -124,7 +133,8 @@ func _spawn_biome_rocks(region_id: int) -> void:
 		rock_types := ["ice_rock", "iron_ore"]
 	elif region_id == REGION_SWAMP:
 		rock_types := ["mud_rock", "herb1"]
-	## Spawn rocks at random valid positions
+
+	# Spawn rocks at random valid positions
 	for i in max(1, int(rng.random * 3)):
 		var pos := Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44)
 		var rock := RigidBody2D.new()
@@ -146,6 +156,7 @@ func _spawn_biome_npcs(region_id: int) -> void:
 		npcs := ["trapper", "ice_gnome"]
 	elif region_id == REGION_SWAMP:
 		npcs := ["swamp_guide", "poacher"]
+
 	for npc_name in npcs:
 		var npc := NPC.new()
 		npc.set_name(npc_name)
@@ -166,21 +177,25 @@ func _spawn_biome_resources(region_id: int) -> void:
 		resources := ["ice_shard", "herb1", "herb4"]
 	elif region_id == REGION_SWAMP:
 		resources := ["mud", "herb2", "herb5"]
+
 	for res in resources:
 		var res_node := Area2D.new()
 		res_node.set_name("resource_" + res)
 		add_child(res_node)
 		res_node.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
 
-## Call biome spawns after loading region
+# Call biome spawns after loading region
 func _load_region_map(region_id: int) -> void:
-	## ... existing code ...
 	_spawn_biome_trees(region_id)
 	_spawn_biome_rocks(region_id)
 	_spawn_biome_npcs(region_id)
 	_spawn_biome_resources(region_id)
+	# Start event timer
+	event_timer = randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
 
-## Random events per biome
+# ============================================================
+# Random events per biome
+# ============================================================
 
 var event_timer := 0.0
 const EVENT_INTERVAL_MIN := 30.0
@@ -190,10 +205,10 @@ func _check_random_events(delta: float) -> void:
 	event_timer -= delta
 	if event_timer > 0.0:
 		return
-	
+
 	var region_id := current_region
 	var event_chance := rng.random
-	
+
 	if region_id == REGION_FOREST and event_chance < 0.1:
 		_spawn_forest_event(region_id)
 	elif region_id == REGION_PLAINS and event_chance < 0.1:
@@ -206,7 +221,7 @@ func _check_random_events(delta: float) -> void:
 		_spawn_ice_event(region_id)
 	elif region_id == REGION_SWAMP and event_chance < 0.1:
 		_spawn_swamp_event(region_id)
-	
+
 	event_timer = randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
 
 func _spawn_forest_event(region_id: int) -> void:
@@ -282,7 +297,7 @@ func _spawn_desert_event(region_id: int) -> void:
 			var e := spawn_enemy("bandit", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
 			add_child(e)
 	elif event == "mirage":
-		## Visual effect only - toast message
+		# Visual effect only - toast message
 		toast_event.show("Mirage observed! No combat.")
 
 func _spawn_ice_event(region_id: int) -> void:
@@ -297,7 +312,7 @@ func _spawn_ice_event(region_id: int) -> void:
 	elseif event == "trapped_fox":
 		var e := spawn_enemy("fox", 1, Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32))
 		add_child(e)
-	elseif event == "blizzard":
+	elif event == "blizzard":
 		toast_event.show("Blizzard approaching! Movement speed reduced.")
 
 func _spawn_swamp_event(region_id: int) -> void:
@@ -317,13 +332,3 @@ func _spawn_swamp_event(region_id: int) -> void:
 			res.set_name("resource_herb5")
 			add_child(res)
 			res.global_position = Vector2i(rng.random * MAP_W, rng.random * MAP_H + 44) * 64 + Vector2(32, 32)
-
-## Call random event checker after loading region
-func _load_region_map(region_id: int) -> void:
-	## ... existing code ...
-	_spawn_biome_trees(region_id)
-	_spawn_biome_rocks(region_id)
-	_spawn_biome_npcs(region_id)
-	_spawn_biome_resources(region_id)
-	## Start event timer
-	event_timer = randf() * (EVENT_INTERVAL_MAX - EVENT_INTERVAL_MIN) + EVENT_INTERVAL_MIN
