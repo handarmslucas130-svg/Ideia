@@ -1,8 +1,8 @@
 class_name Enemy
 extends Node2D
 ## Inimigo com IA simples (vagar, perseguir, atacar por contato) e animações
-## (idle, walk, run, attack, special_attack, hit, stun, death, spawn, skill;
-## chefes/dragão têm 16 linhas com intro, windup, special_a, phase, fury, special_death).
+## (idle, walk, run, attack, special_attack, hit, stun, death, spawn;
+## chefes/dragão têm 15 linhas com intro, windup, special_a, phase, fury, special_death).
 
 ## Célula da folha de animação (6 colunas) por tipo.
 const ANIM_CELL := {
@@ -13,7 +13,7 @@ const ANIM_CELL := {
 }
 const ANIM_FPS := {"idle": 5.0, "walk": 10.0, "attack": 14.0, "death": 9.0}
 const DEATH_TIME := 0.62
-## Tipos que usam a folha de chefe (16 linhas).
+## Tipos que usam a folha de chefe (15 linhas).
 const BOSS_SHEET_KINDS := ["boss", "dragon"]
 ## Tipos com ataque especial: multiplicador de dano do golpe especial.
 const SPECIAL_MULT := {
@@ -22,6 +22,66 @@ const SPECIAL_MULT := {
 }
 ## Tipos que usam a linha "run" ao perseguir (mais rápidos).
 const RUN_KINDS := ["wolf", "spider", "demon", "wraith", "fire_elemental"]
+## Tint de paleta por bioma para monstros repetidos em varios biomas
+## (mesma folha, cor diferente). Chave: tipo -> bioma -> cor multiplicada.
+const BIOME_TINTS := {
+	"slime": {
+		"plains": Color(1.14, 1.00, 0.84),
+		"swamp": Color(1.16, 1.14, 0.46),
+	},
+	"wolf": {
+		"plains": Color(1.14, 1.00, 0.84),
+		"forest": Color(0.58, 1.28, 0.72),
+		"frozen": Color(0.64, 1.08, 1.32),
+	},
+	"goblin": {
+		"plains": Color(1.14, 1.00, 0.84),
+		"forest": Color(0.58, 1.28, 0.72),
+		"cave": Color(0.68, 0.86, 1.30),
+	},
+	"spider": {
+		"forest": Color(0.58, 1.28, 0.72),
+		"cave": Color(0.68, 0.86, 1.30),
+		"swamp": Color(1.16, 1.14, 0.46),
+	},
+	"skeleton": {
+		"dungeon": Color(0.72, 1.02, 1.22),
+		"graveyard": Color(0.78, 1.26, 0.86),
+		"ruins": Color(1.28, 0.96, 0.60),
+		"castle": Color(1.36, 0.78, 0.88),
+	},
+	"zombie": {
+		"dungeon": Color(0.72, 1.02, 1.22),
+		"graveyard": Color(0.78, 1.26, 0.86),
+		"swamp": Color(1.16, 1.14, 0.46),
+	},
+	"corrupted_knight": {
+		"dungeon": Color(0.72, 1.02, 1.22),
+		"ruins": Color(1.28, 0.96, 0.60),
+		"castle": Color(1.36, 0.78, 0.88),
+		"shadow": Color(0.94, 0.72, 1.36),
+	},
+	"wraith": {
+		"graveyard": Color(0.78, 1.26, 0.86),
+		"shadow": Color(0.94, 0.72, 1.36),
+	},
+	"golem": {
+		"cave": Color(0.68, 0.86, 1.30),
+		"ruins": Color(1.28, 0.96, 0.60),
+	},
+	"troll": {
+		"frozen": Color(0.64, 1.08, 1.32),
+		"boss": Color(1.30, 0.74, 1.12),
+	},
+	"demon": {
+		"volcanic": Color(1.36, 0.94, 0.55),
+		"shadow": Color(0.94, 0.72, 1.36),
+	},
+	"dragon": {
+		"volcanic": Color(1.36, 0.94, 0.55),
+		"boss": Color(1.30, 0.74, 1.12),
+	},
+}
 
 var world = null
 var kind := "slime"
@@ -48,6 +108,7 @@ var _phase_done := false
 var _attack_anim_t := 0.0
 var _spawn_anim_t := 0.0
 var _flash := 0.0
+var _tint := Color.WHITE
 var _wander_dir := Vector2.ZERO
 var _wander_t := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -55,11 +116,12 @@ var _bar_w := 34.0
 var _bar_y := -34.0
 
 
-func setup(kind_name: String, lvl: int) -> void:
+func setup(kind_name: String, lvl: int, biome_name: String = "") -> void:
 	kind = kind_name
 	enemy_level = maxi(1, lvl)
 	is_boss = kind == "boss"
 	_boss_sheet = BOSS_SHEET_KINDS.has(kind)
+	_tint = _biome_tint(biome_name)
 	_rng.seed = hash(kind) + lvl * 7919
 	match kind:
 		"slime":
@@ -246,8 +308,18 @@ func setup(kind_name: String, lvl: int) -> void:
 		if is_boss and not ResourceLoader.exists(sheet_path):
 			sprite.scale = Vector2(1.6, 1.6)
 		add_child(sprite)
+	if sprite != null:
+		sprite.modulate = _tint
 	z_index = 1
 	queue_redraw()
+
+
+func _biome_tint(biome_name: String) -> Color:
+	if biome_name.is_empty():
+		return Color.WHITE
+	var kind_tints: Dictionary = BIOME_TINTS.get(kind, {})
+	var c = kind_tints.get(biome_name, Color.WHITE)
+	return c if c is Color else Color.WHITE
 
 
 func _play_anim(anim_name: String, restart: bool = false) -> void:
@@ -270,7 +342,7 @@ func _process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta)
 		if sprite != null:
-			sprite.modulate = Color(2.2, 1.4, 1.4) if _flash > 0.0 else Color.WHITE
+			sprite.modulate = _tint * Color(2.2, 1.4, 1.4) if _flash > 0.0 else _tint
 	_attack_anim_t = maxf(0.0, _attack_anim_t - delta)
 	_spawn_anim_t = maxf(0.0, _spawn_anim_t - delta)
 	_special_cd = maxf(0.0, _special_cd - delta)
