@@ -23,6 +23,7 @@ var _toast_t := 0.0
 var _toast_text := ""
 var _toast_queue: Array = []
 var _pause_panel: Control = null
+var _challenges_panel: Control = null
 var _settings_panel: Control = null
 var _dialogue_panel: Control = null
 var _tutorial_panel: Control = null
@@ -950,6 +951,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_tutorial()
 		elif _settings_panel != null and is_instance_valid(_settings_panel):
 			_close_settings()
+		elif _challenges_panel != null and is_instance_valid(_challenges_panel):
+			_back_to_pause()
 		elif get_tree().paused:
 			_resume_game()
 		else:
@@ -966,6 +969,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _settings_panel != null and is_instance_valid(_settings_panel):
 			_close_settings()
+			return
+		if _challenges_panel != null and is_instance_valid(_challenges_panel):
+			_back_to_pause()
 			return
 		if _pause_panel != null and is_instance_valid(_pause_panel):
 			_resume_game()
@@ -1098,6 +1104,13 @@ func _pause_game() -> void:
 	if state != "game" or get_tree().paused:
 		return
 	get_tree().paused = true
+	_open_pause_panel()
+
+
+func _open_pause_panel() -> void:
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
 	var res := _make_overlay_panel()
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]
@@ -1106,10 +1119,139 @@ func _pause_game() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	v.add_child(_button(Loc.t("resume"), _resume_game, Vector2(340, 44)))
+	v.add_child(_button(Loc.t("challenges"), _show_challenges, Vector2(340, 44)))
 	v.add_child(_button(Loc.t("options"), _show_settings.bind("pause"), Vector2(340, 44)))
 	v.add_child(_button(Loc.t("save"), _on_save_pressed, Vector2(340, 44)))
 	v.add_child(_button(Loc.t("save_exit"), _on_save_exit_pressed, Vector2(340, 44)))
 	v.add_child(_button(Loc.t("main_menu"), _on_quit_to_menu, Vector2(340, 44)))
+
+
+func _show_challenges() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
+	if _challenges_panel != null and is_instance_valid(_challenges_panel):
+		_challenges_panel.queue_free()
+		_challenges_panel = null
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_challenges_panel = overlay
+	var title := _label(Loc.t("challenges_title"), 30, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+
+	v.add_child(_label(Loc.t("dungeons"), 18, Color(0.95, 0.8, 0.45)))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(360, 232)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	for i in range(World.DUNGEON_TOTAL):
+		var unlocked := world.is_dungeon_unlocked(i)
+		var b := _button(Loc.t("dungeon_n", [i + 1]), _enter_dungeon_from_menu.bind(i), Vector2(172, 36), 15)
+		b.disabled = not unlocked
+		if not unlocked:
+			b.modulate = Color(0.55, 0.55, 0.6, 0.8)
+			b.tooltip_text = Loc.t("dungeon_locked")
+		grid.add_child(b)
+
+	var tower_lvl := _tower_progress()
+	var tower_row := HBoxContainer.new()
+	tower_row.add_theme_constant_override("separation", 8)
+	var tower_lbl := _label("%s — %s" % [Loc.t("tower"), Loc.t("tower_floor", [tower_lvl, World.TOWER_TOTAL])], 17, Color(0.93, 0.9, 0.83))
+	tower_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tower_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tower_row.add_child(tower_lbl)
+	tower_row.add_child(_button(Loc.t("enter"), _enter_tower_from_menu, Vector2(110, 38), 16))
+	v.add_child(tower_row)
+
+	var arena_wave := _arena_progress()
+	var arena_row := HBoxContainer.new()
+	arena_row.add_theme_constant_override("separation", 8)
+	var arena_lbl := _label("%s — %s" % [Loc.t("arena"), Loc.t("arena_wave", [arena_wave, World.ARENA_WAVE_TOTAL])], 17, Color(0.93, 0.9, 0.83))
+	arena_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arena_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	arena_row.add_child(arena_lbl)
+	arena_row.add_child(_button(Loc.t("enter"), _enter_arena_from_menu, Vector2(110, 38), 16))
+	v.add_child(arena_row)
+
+	if world.is_post_game or world.boss_defeated:
+		v.add_child(_button(Loc.t("post_game_exit") if world.is_post_game else Loc.t("post_game_start"), _toggle_post_game_from_menu, Vector2(360, 40), 18))
+	else:
+		var lock_lbl := _label(Loc.t("locked_boss"), 15, Color(0.72, 0.68, 0.58))
+		lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lock_lbl.custom_minimum_size = Vector2(360, 0)
+		v.add_child(lock_lbl)
+
+	v.add_child(_button(Loc.t("back"), _back_to_pause, Vector2(200, 40), 18))
+
+
+func _back_to_pause() -> void:
+	if _challenges_panel != null and is_instance_valid(_challenges_panel):
+		_challenges_panel.queue_free()
+		_challenges_panel = null
+	_open_pause_panel()
+
+
+func _tower_progress() -> int:
+	var lvl := 1
+	while lvl < World.TOWER_TOTAL and world.is_tower_level_unlocked(lvl + 1):
+		lvl += 1
+	return lvl
+
+
+func _arena_progress() -> int:
+	var wave := 1
+	while wave < World.ARENA_WAVE_TOTAL and world.is_arena_wave_unlocked(wave + 1):
+		wave += 1
+	return wave
+
+
+func _enter_dungeon_from_menu(dungeon_id: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if not world.is_dungeon_unlocked(dungeon_id):
+		return
+	_resume_game()
+	world.enter_dungeon(dungeon_id)
+	_on_toast(Loc.t("dungeon_enter", [dungeon_id + 1]))
+
+
+func _enter_tower_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	var lvl := _tower_progress()
+	_resume_game()
+	world.enter_tower(lvl)
+	_on_toast(Loc.t("tower_enter", [lvl]))
+
+
+func _enter_arena_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	var wave := _arena_progress()
+	_resume_game()
+	world.enter_arena(wave)
+	_on_toast(Loc.t("arena_enter", [wave]))
+
+
+func _toggle_post_game_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	_resume_game()
+	if world.is_post_game:
+		world.exit_post_game()
+	else:
+		world.start_post_game()
+		_on_toast(Loc.t("post_game_started"))
 
 
 func _on_save_pressed() -> void:
@@ -1132,6 +1274,9 @@ func _resume_game() -> void:
 	if _settings_panel != null and is_instance_valid(_settings_panel):
 		_settings_panel.queue_free()
 		_settings_panel = null
+	if _challenges_panel != null and is_instance_valid(_challenges_panel):
+		_challenges_panel.queue_free()
+		_challenges_panel = null
 	if _pause_panel != null and is_instance_valid(_pause_panel):
 		_pause_panel.queue_free()
 		_pause_panel = null
@@ -1411,13 +1556,14 @@ func _show_credits() -> void:
 
 # =================================================================== game over / vitória
 func _clear_overlays() -> void:
-	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel]:
+	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel, _challenges_panel]:
 		if ref != null and is_instance_valid(ref):
 			ref.queue_free()
 	_tutorial_panel = null
 	_dialogue_panel = null
 	_pause_panel = null
 	_settings_panel = null
+	_challenges_panel = null
 
 
 func _on_player_died() -> void:

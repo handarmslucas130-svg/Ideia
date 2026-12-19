@@ -1040,6 +1040,9 @@ var dungeon_unlocked: Array = []
 var active_dungeon := -1
 var dungeon_level := 1
 var dungeon_enemies_killed := 0
+var _has_base_map_snapshot := false
+var _base_tile_snapshot: Dictionary = {}
+var _base_water_snapshot: Dictionary = {}
 
 
 func get_region_from_position(pos: Vector2) -> Vector2i:
@@ -1053,6 +1056,33 @@ func get_region_from_position(pos: Vector2) -> Vector2i:
 
 func _load_region_map(region: Vector2i) -> void:
 	current_region = region
+
+
+func _save_base_map_snapshot() -> void:
+	_base_tile_snapshot.clear()
+	_base_water_snapshot = _water_cells.duplicate(true)
+	if tiles == null:
+		return
+	for cell in tiles.get_used_cells():
+		_base_tile_snapshot[cell] = [
+			tiles.get_cell_source_id(cell),
+			tiles.get_cell_atlas_coords(cell),
+			tiles.get_cell_alternative_tile(cell),
+		]
+	_has_base_map_snapshot = true
+
+
+func _restore_base_map_snapshot() -> void:
+	if not _has_base_map_snapshot or tiles == null:
+		return
+	tiles.clear()
+	for cell in _base_tile_snapshot:
+		var info: Array = _base_tile_snapshot[cell]
+		tiles.set_cell(cell, int(info[0]), info[1], int(info[2]))
+	_water_cells = _base_water_snapshot.duplicate(true)
+	_base_tile_snapshot.clear()
+	_base_water_snapshot.clear()
+	_has_base_map_snapshot = false
 
 
 func _clear_enemies() -> void:
@@ -1107,7 +1137,11 @@ func unlock_dungeon(dungeon_id: int) -> void:
 
 
 func is_dungeon_unlocked(dungeon_id: int) -> bool:
-	return dungeon_id >= 0 and dungeon_id < DUNGEON_TOTAL and dungeon_id < dungeon_unlocked.size() and bool(dungeon_unlocked[dungeon_id])
+	if dungeon_id < 0 or dungeon_id >= DUNGEON_TOTAL:
+		return false
+	if dungeon_id == 0:
+		return true
+	return dungeon_id < dungeon_unlocked.size() and bool(dungeon_unlocked[dungeon_id])
 
 
 func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
@@ -1184,6 +1218,8 @@ func enter_dungeon(dungeon_id: int) -> void:
 		return
 	if player == null or tiles == null:
 		return
+	if not _has_base_map_snapshot:
+		_save_base_map_snapshot()
 	_clear_enemies()
 	active_dungeon = dungeon_id
 	dungeon_level = 1
@@ -1197,9 +1233,13 @@ func enter_dungeon(dungeon_id: int) -> void:
 func exit_dungeon() -> void:
 	if player == null:
 		return
+	active_dungeon = -1
+	dungeon_level = 1
+	dungeon_enemies_killed = 0
 	var region := get_region_from_position(player.global_position)
 	_load_region_map(region)
 	player.global_position = get_portal_position(region)
+	_restore_base_map_snapshot()
 	_clear_enemies()
 	if entities != null:
 		_spawn_enemies()
@@ -1217,6 +1257,8 @@ func _on_boss_defeated(dungeon_id: int) -> void:
 
 func _complete_dungeon(dungeon_id: int, boss_defeated: bool) -> void:
 	unlock_dungeon(dungeon_id)
+	if dungeon_id + 1 < DUNGEON_TOTAL:
+		unlock_dungeon(dungeon_id + 1)
 	var lvl := dungeon_level
 	var rewards := {"gold": 100 + lvl * 50, "exp": 200 + lvl * 20}
 	if boss_defeated:
