@@ -1661,30 +1661,38 @@ func _build_tower_layout(level: int) -> void:
 	_set_tile(33, 32, floor_tile)
 
 
+const TOWER_BIOME_CYCLE := ["dungeon", "cave", "ruins", "volcanic", "frozen", "shadow"]
+const ARENA_BIOME_CYCLE := ["forest", "swamp", "frozen", "ruins", "cave", "shadow"]
+
+
+func _tower_biome_for(level: int) -> String:
+	return str(TOWER_BIOME_CYCLE[((maxi(1, level) - 1) / 10) % TOWER_BIOME_CYCLE.size()])
+
+
+func _arena_biome_for(wave: int) -> String:
+	return str(ARENA_BIOME_CYCLE[((maxi(1, wave) - 1) / 5) % ARENA_BIOME_CYCLE.size()])
+
+
+func _apply_biome_tint(enemy: Enemy, biome: String) -> void:
+	if not is_instance_valid(enemy):
+		return
+	var kind_tints: Dictionary = Enemy.BIOME_TINTS.get(enemy.kind, {})
+	var c: Color = kind_tints.get(biome, Color.WHITE)
+	enemy._tint = c
+	if enemy.sprite != null:
+		enemy.sprite.modulate = c
+
+
+func _apply_tower_biome_tints(level: int) -> void:
+	var biome := _tower_biome_for(level)
+	for enemy in enemies:
+		_apply_biome_tint(enemy, biome)
+
+
 func _apply_arena_biome_tints(wave: int) -> void:
-	## Apply biome-based tints to arena enemies based on wave number.
-	var biome_map: Dictionary = {
-		5: "forest",
-		10: "swamp",
-		15: "ice",
-		25: "desert",
-		35: "mountain",
-		50: "shadow",
-	}
-	var selected_biome: String = "forest"
-	for threshold in biome_map.keys().sort():
-		if wave >= threshold:
-			selected_biome = biome_map[threshold]
-		else:
-			break
-	if entities != null:
-		for enemy in entities:
-			if enemy.is_valid and enemy.is_on_ground():
-				var kind := enemy.name
-				if kind in BIOME_TINTS and selected_biome in BIOME_TINTS[kind]:
-					enemy.color_modulate = BIOME_TINTS[kind][selected_biome]
-				else:
-					enemy.color_modulate = Color(1.0, 1.0, 1.0)
+	var biome := _arena_biome_for(wave)
+	for enemy in enemies:
+		_apply_biome_tint(enemy, biome)
 
 
 func _build_arena_layout(wave: int) -> void:
@@ -1870,8 +1878,8 @@ func enter_tower(level: int) -> void:
 	_clear_enemies()
 	SaveManager.save_game(build_save())
 	_build_tower_layout(level)
-_apply_tower_biome_tints(level)
 	_spawn_tower_enemies(level, level)
+	_apply_tower_biome_tints(level)
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("tower")
@@ -1907,11 +1915,11 @@ func enter_arena(wave: int) -> void:
 	_clear_enemies()
 	SaveManager.save_game(build_save())
 	_build_arena_layout(wave)
-_apply_arena_biome_tints(wave)
 	for i in 3 + wave:
 		var lvl := current_arena_wave
 		var enemy_name := get_enemy_for_level(lvl)
 		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+	_apply_arena_biome_tints(wave)
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("arena")

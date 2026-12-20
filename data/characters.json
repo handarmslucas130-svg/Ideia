@@ -6,6 +6,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Aldren Valecor - Guerreiro.jpg",
     "perfil": "res://assets/characters/profiles/Aldren Valecor - Guerreiro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/aldren_valecor_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_01.png",
     "habilidades": [
       {
@@ -153,6 +154,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Brynja Martelo-Rubro - Berserker.jpg",
     "perfil": "res://assets/characters/profiles/Brynja Martelo-Rubro - Berserker.jpg",
+    "profile_card": "res://assets/characters/profile_cards/brynja_martelo_rubro_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_02.png",
     "habilidades": [
       {
@@ -300,6 +302,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Seraphina Solmar - Paladino.jpg",
     "perfil": "res://assets/characters/profiles/Seraphina Solmar - Paladino.jpg",
+    "profile_card": "res://assets/characters/profile_cards/seraphina_solmar_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_03.png",
     "habilidades": [
       {
@@ -447,6 +450,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Garrick de Valdorne - Cavaleiro.jpg",
     "perfil": "res://assets/characters/profiles/Garrick de Valdorne - Cavaleiro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/garrick_de_valdorne_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_04.png",
     "habilidades": [
       {
@@ -594,6 +598,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Talia Vesper - Gladiador.jpg",
     "perfil": "res://assets/characters/profiles/Talia Vesper - Gladiador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/talia_vesper_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_05.png",
     "habilidades": [
       {
@@ -741,6 +746,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Renjiro Kasai - Espadachim.jpg",
     "perfil": "res://assets/characters/profiles/Renjiro Kasai - Espadachim.jpg",
+    "profile_card": "res://assets/characters/profile_cards/renjiro_kasai_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_06.png",
     "habilidades": [
       {
@@ -888,6 +894,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Maelis Ventoalto - Lanceiro.jpg",
     "perfil": "res://assets/characters/profiles/Maelis Ventoalto - Lanceiro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/maelis_ventoalto_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_07.png",
     "habilidades": [
       {
@@ -1035,6 +1042,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Korran Pedraforte - B\u00e1rbaro.jpg",
     "perfil": "res://assets/characters/profiles/Korran Pedraforte - B\u00e1rbaro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/korran_pedraforte_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_08.png",
     "habilidades": [
       {
@@ -1182,6 +1190,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Tenzin Aravelle - Monge.jpg",
     "perfil": "res://assets/characters/profiles/Tenzin Aravelle - Monge.jpg",
+    "profile_card": "res://assets/characters/profile_cards/tenzin_aravelle_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_09.png",
     "habilidades": [
       {
@@ -1329,6 +1338,7 @@
     "categoria": "Combate F\u00edsico",
     "imagem": "res://assets/characters/Elowen Bastilha - Guardi\u00e3o.jpg",
     "perfil": "res://assets/characters/profiles/Elowen Bastilha - Guardi\u00e3o.jpg",
+    "profile_card": "res://assets/characters/profile_cards/elowen_bastilha_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_10.png",
     "habilidades": [
       {
@@ -1476,6 +1486,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Nyra Corvane - Assassino.jpg",
     "perfil": "res://assets/characters/profiles/Nyra Corvane - Assassino.jpg",
+    "profile_card": "res://assets/characters/profile_cards/nyra_corvane_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_11.png",
     "habilidades": [
       {
@@ -1627,6 +1638,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Perrin Fagulha - Ladr\u00e3o.jpg",
     "perfil": "res://assets/characters/profiles/Perrin Fagulha - Ladr\u00e3o.jpg",
+    "profile_card": "res://assets/characters/profile_cards/perrin_fagulha_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_12.png",
     "habilidades": [
       {
@@ -1780,6 +1792,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Akari Tsukino - Ninja.jpg",
     "perfil": "res://assets/characters/profiles/Akari Tsukino - Ninja.jpg",
+    "profile_card": "res://assets/characters/profile_cards/akari_tsukino_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_13.png",
     "habilidades": [
       {
@@ -1932,6 +1945,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Edrin Folhaverde - Arqueiro.jpg",
     "perfil": "res://assets/characters/profiles/Edrin Folhaverde - Arqueiro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/edrin_folhaverde_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_14.png",
     "habilidades": [
       {
@@ -2084,6 +2098,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Vera Olho-de-Prata - Atirador.jpg",
     "perfil": "res://assets/characters/profiles/Vera Olho-de-Prata - Atirador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/vera_olho_de_prata_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_15.png",
     "habilidades": [
       {
@@ -2234,6 +2249,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Bram Carvalho - Ca\u00e7ador.jpg",
     "perfil": "res://assets/characters/profiles/Bram Carvalho - Ca\u00e7ador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/bram_carvalho_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_16.png",
     "habilidades": [
       {
@@ -2385,6 +2401,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Isolde Marivelle - Duelista.jpg",
     "perfil": "res://assets/characters/profiles/Isolde Marivelle - Duelista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/isolde_marivelle_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_17.png",
     "habilidades": [
       {
@@ -2540,6 +2557,7 @@
     "categoria": "Agilidade e Furtividade",
     "imagem": "res://assets/characters/Lio Venturo - Acrobata.jpg",
     "perfil": "res://assets/characters/profiles/Lio Venturo - Acrobata.jpg",
+    "profile_card": "res://assets/characters/profile_cards/lio_venturo_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_18.png",
     "habilidades": [
       {
@@ -2691,6 +2709,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Mirelle Astrel - Mago.jpg",
     "perfil": "res://assets/characters/profiles/Mirelle Astrel - Mago.jpg",
+    "profile_card": "res://assets/characters/profile_cards/mirelle_astrel_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_19.png",
     "habilidades": [
       {
@@ -2838,6 +2857,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Odran Celestino - Arquimago.jpg",
     "perfil": "res://assets/characters/profiles/Odran Celestino - Arquimago.jpg",
+    "profile_card": "res://assets/characters/profile_cards/odran_celestino_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_20.png",
     "habilidades": [
       {
@@ -2985,6 +3005,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Sarya Brasa - Piromante.jpg",
     "perfil": "res://assets/characters/profiles/Sarya Brasa - Piromante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/sarya_brasa_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_21.png",
     "habilidades": [
       {
@@ -3132,6 +3153,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Nivian Geada - Criomante.jpg",
     "perfil": "res://assets/characters/profiles/Nivian Geada - Criomante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/nivian_geada_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_22.png",
     "habilidades": [
       {
@@ -3279,6 +3301,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Kaela Trov\u00e3o - Eletromante.jpg",
     "perfil": "res://assets/characters/profiles/Kaela Trov\u00e3o - Eletromante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/kaela_trovao_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_23.png",
     "habilidades": [
       {
@@ -3426,6 +3449,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Darian Basalto - Geomante.jpg",
     "perfil": "res://assets/characters/profiles/Darian Basalto - Geomante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/darian_basalto_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_24.png",
     "habilidades": [
       {
@@ -3573,6 +3597,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Lysandra Mar\u00e9 - Hidromante.jpg",
     "perfil": "res://assets/characters/profiles/Lysandra Mar\u00e9 - Hidromante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/lysandra_mare_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_25.png",
     "habilidades": [
       {
@@ -3720,6 +3745,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Veyron Noctis - Necromante.jpg",
     "perfil": "res://assets/characters/profiles/Veyron Noctis - Necromante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/veyron_noctis_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_26.png",
     "habilidades": [
       {
@@ -3867,6 +3893,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Selene Miragem - Ilusionista.jpg",
     "perfil": "res://assets/characters/profiles/Selene Miragem - Ilusionista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/selene_miragem_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_27.png",
     "habilidades": [
       {
@@ -4014,6 +4041,7 @@
     "categoria": "M\u00e1gicas",
     "imagem": "res://assets/characters/Aurel V\u00e9sper - Cronomante.jpg",
     "perfil": "res://assets/characters/profiles/Aurel V\u00e9sper - Cronomante.jpg",
+    "profile_card": "res://assets/characters/profile_cards/aurel_vesper_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_28.png",
     "habilidades": [
       {
@@ -4161,6 +4189,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Amara Luzdourada - Sacerdote.jpg",
     "perfil": "res://assets/characters/profiles/Amara Luzdourada - Sacerdote.jpg",
+    "profile_card": "res://assets/characters/profile_cards/amara_luzdourada_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_29.png",
     "habilidades": [
       {
@@ -4308,6 +4337,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Tomas Valebrando - Cl\u00e9rigo.jpg",
     "perfil": "res://assets/characters/profiles/Tomas Valebrando - Cl\u00e9rigo.jpg",
+    "profile_card": "res://assets/characters/profile_cards/tomas_valebrando_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_30.png",
     "habilidades": [
       {
@@ -4455,6 +4485,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Eira Raizelva - Druida.jpg",
     "perfil": "res://assets/characters/profiles/Eira Raizelva - Druida.jpg",
+    "profile_card": "res://assets/characters/profile_cards/eira_raizelva_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_31.png",
     "habilidades": [
       {
@@ -4602,6 +4633,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Finnian Cordal - Bardo.jpg",
     "perfil": "res://assets/characters/profiles/Finnian Cordal - Bardo.jpg",
+    "profile_card": "res://assets/characters/profile_cards/finnian_cordal_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_32.png",
     "habilidades": [
       {
@@ -4749,6 +4781,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Nahara Vidente - Or\u00e1culo.jpg",
     "perfil": "res://assets/characters/profiles/Nahara Vidente - Or\u00e1culo.jpg",
+    "profile_card": "res://assets/characters/profile_cards/nahara_vidente_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_33.png",
     "habilidades": [
       {
@@ -4896,6 +4929,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Bastian Frasco - Alquimista.jpg",
     "perfil": "res://assets/characters/profiles/Bastian Frasco - Alquimista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/bastian_frasco_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_34.png",
     "habilidades": [
       {
@@ -5043,6 +5077,7 @@
     "categoria": "Suporte e Restaura\u00e7\u00e3o",
     "imagem": "res://assets/characters/Makoa Brumaforte - Xam\u00e3.jpg",
     "perfil": "res://assets/characters/profiles/Makoa Brumaforte - Xam\u00e3.jpg",
+    "profile_card": "res://assets/characters/profile_cards/makoa_brumaforte_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_35.png",
     "habilidades": [
       {
@@ -5190,6 +5225,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Ilyan Vesperal - Invocador.jpg",
     "perfil": "res://assets/characters/profiles/Ilyan Vesperal - Invocador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/ilyan_vesperal_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_36.png",
     "habilidades": [
       {
@@ -5337,6 +5373,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Mara Silvalf\u00e9rrea - Domador.jpg",
     "perfil": "res://assets/characters/profiles/Mara Silvalf\u00e9rrea - Domador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/mara_silvalferrea_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_37.png",
     "habilidades": [
       {
@@ -5484,6 +5521,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Soren Almal\u00faz - Espiritualista.jpg",
     "perfil": "res://assets/characters/profiles/Soren Almal\u00faz - Espiritualista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/soren_almaluz_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_38.png",
     "habilidades": [
       {
@@ -5631,6 +5669,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Vespera Damaris - Demonologista.jpg",
     "perfil": "res://assets/characters/profiles/Vespera Damaris - Demonologista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/vespera_damaris_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_39.png",
     "habilidades": [
       {
@@ -5778,6 +5817,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Corvin Fio-de-Ouro - Marionetista.jpg",
     "perfil": "res://assets/characters/profiles/Corvin Fio-de-Ouro - Marionetista.jpg",
+    "profile_card": "res://assets/characters/profile_cards/corvin_fio_de_ouro_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_40.png",
     "habilidades": [
       {
@@ -5925,6 +5965,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Tessa Engrenafina - Engenheiro Arcano.jpg",
     "perfil": "res://assets/characters/profiles/Tessa Engrenafina - Engenheiro Arcano.jpg",
+    "profile_card": "res://assets/characters/profile_cards/tessa_engrenafina_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_41.png",
     "habilidades": [
       {
@@ -6072,6 +6113,7 @@
     "categoria": "Invoca\u00e7\u00e3o e Controle",
     "imagem": "res://assets/characters/Orien Valdast - Conjurador.jpg",
     "perfil": "res://assets/characters/profiles/Orien Valdast - Conjurador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/orien_valdast_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_42.png",
     "habilidades": [
       {
@@ -6219,6 +6261,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Kaelen Arclume - Cavaleiro Arcano.jpg",
     "perfil": "res://assets/characters/profiles/Kaelen Arclume - Cavaleiro Arcano.jpg",
+    "profile_card": "res://assets/characters/profile_cards/kaelen_arclume_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_43.png",
     "habilidades": [
       {
@@ -6371,6 +6414,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Morcant V\u00e9u-Cinzento - Ceifador.jpg",
     "perfil": "res://assets/characters/profiles/Morcant V\u00e9u-Cinzento - Ceifador.jpg",
+    "profile_card": "res://assets/characters/profile_cards/morcant_veu_cinzento_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_44.png",
     "habilidades": [
       {
@@ -6523,6 +6567,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Alys Ventor - Espadachim M\u00e1gico.jpg",
     "perfil": "res://assets/characters/profiles/Alys Ventor - Espadachim M\u00e1gico.jpg",
+    "profile_card": "res://assets/characters/profile_cards/alys_ventor_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_45.png",
     "habilidades": [
       {
@@ -6677,6 +6722,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Roderic Escamafria - Ca\u00e7ador de Drag\u00f5es.jpg",
     "perfil": "res://assets/characters/profiles/Roderic Escamafria - Ca\u00e7ador de Drag\u00f5es.jpg",
+    "profile_card": "res://assets/characters/profile_cards/roderic_escamafria_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_46.png",
     "habilidades": [
       {
@@ -6829,6 +6875,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Liora Vesper - Vampiro.jpg",
     "perfil": "res://assets/characters/profiles/Liora Vesper - Vampiro.jpg",
+    "profile_card": "res://assets/characters/profile_cards/liora_vesper_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_47.png",
     "habilidades": [
       {
@@ -6978,6 +7025,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Nox Umbrel - Manipulador de Sombras.jpg",
     "perfil": "res://assets/characters/profiles/Nox Umbrel - Manipulador de Sombras.jpg",
+    "profile_card": "res://assets/characters/profile_cards/nox_umbrel_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_48.png",
     "habilidades": [
       {
@@ -7131,6 +7179,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Seren Auralis - Transcendente.jpg",
     "perfil": "res://assets/characters/profiles/Seren Auralis - Transcendente.jpg",
+    "profile_card": "res://assets/characters/profile_cards/seren_auralis_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_49.png",
     "habilidades": [
       {
@@ -7283,6 +7332,7 @@
     "categoria": "Especiais e H\u00edbridas",
     "imagem": "res://assets/characters/Aurelian Voss - Soberano.jpg",
     "perfil": "res://assets/characters/profiles/Aurelian Voss - Soberano.jpg",
+    "profile_card": "res://assets/characters/profile_cards/aurelian_voss_card.jpg",
     "sprite_sheet": "res://assets/animations/heroes/hero_50.png",
     "habilidades": [
       {

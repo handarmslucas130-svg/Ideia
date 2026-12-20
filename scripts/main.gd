@@ -28,6 +28,7 @@ var _challenges_back := "pause"
 var _hall_panel: Control = null
 var _hall_mode := "heroes"
 var _hall_team_label: Label = null
+var _hall_team_cards: HBoxContainer = null
 var _hall_primary_btn: Button = null
 var _hall_team_btn: Button = null
 var _info_panel: Control = null
@@ -373,10 +374,29 @@ func _mini_tex(cid: int, size: int = 96) -> Texture2D:
 	return load(p) if p != "" else null
 
 
+func _profile_card_tex(cid: int) -> Texture2D:
+	var tex := GameData.profile_card_texture(cid)
+	if tex != null:
+		return tex
+	return _mini_tex(cid, 96)
+
+
+func _make_profile_card(cid: int, card_size: Vector2) -> TextureRect:
+	## Foto de perfil (card) com a proporcao original preservada.
+	var card := TextureRect.new()
+	card.name = "ProfileCard_%02d" % cid
+	card.texture = _profile_card_tex(cid) if cid > 0 else null
+	card.custom_minimum_size = card_size
+	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return card
+
+
 func _refresh_details() -> void:
 	if _details_box == null or not is_instance_valid(_details_box):
 		return
 	for ch in _details_box.get_children():
+		_details_box.remove_child(ch)
 		ch.queue_free()
 	var c := GameData.get_character(selected_char_id)
 	if c.is_empty():
@@ -385,15 +405,8 @@ func _refresh_details() -> void:
 	var classe := str(c.get("classe", ""))
 	var cat := str(c.get("categoria", ""))
 
-	var prof := TextureRect.new()
-	var prof_path := _mini_path(int(c.get("id", 0)), 256)
-	if prof_path == "":
-		prof_path = str(c.get("perfil", ""))
-	if prof_path != "" and ResourceLoader.exists(prof_path):
-		prof.texture = load(prof_path)
-	prof.custom_minimum_size = Vector2(0, 92)
-	prof.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	prof.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var prof := _make_profile_card(int(c.get("id", 0)), Vector2(0, 168))
+	prof.name = "HeroProfileCard"
 	_details_box.add_child(prof)
 
 	_details_box.add_child(_label(nome, 24, Color(0.97, 0.83, 0.45), true))
@@ -457,6 +470,7 @@ func _clear_world() -> void:
 	_challenges_back = "pause"
 	_hall_panel = null
 	_hall_team_label = null
+	_hall_team_cards = null
 	_hall_primary_btn = null
 	_hall_team_btn = null
 	_info_panel = null
@@ -512,11 +526,7 @@ func _build_hud() -> void:
 	var avatar := TextureRect.new()
 	avatar.name = "PlayerAvatar"
 	avatar.custom_minimum_size = Vector2(76, 76)
-	var pavatar := _mini_path(int(c.get("id", 0)), 96)
-	if pavatar == "":
-		pavatar = str(c.get("perfil", ""))
-	if pavatar != "" and ResourceLoader.exists(pavatar):
-		avatar.texture = load(pavatar)
+	avatar.texture = _profile_card_tex(int(c.get("id", 0)))
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hb.add_child(avatar)
@@ -1323,6 +1333,58 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 			a_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			a_intro.custom_minimum_size = Vector2(420, 0)
 			v.add_child(a_intro)
+			var wave_preview := _arena_progress()
+			var active_id := 0
+			if world != null and world.player != null:
+				active_id = int(world.player.data.get("id", 0))
+			var rival_id := _arena_rival_id(wave_preview)
+			var active_name := str(GameData.get_character(active_id).get("nome", ""))
+			var rival_name := str(GameData.get_character(rival_id).get("nome", ""))
+			var duel := HBoxContainer.new()
+			duel.name = "ArenaDuelRow"
+			duel.alignment = BoxContainer.ALIGNMENT_CENTER
+			duel.add_theme_constant_override("separation", 16)
+			var lcol := VBoxContainer.new()
+			lcol.add_theme_constant_override("separation", 2)
+			var lcap := _label(Loc.t("arena_challenger"), 13, Color(0.95, 0.8, 0.45))
+			lcap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lcol.add_child(lcap)
+			var lcard := _make_profile_card(active_id, Vector2(64, 86))
+			lcard.name = "ArenaChallengerCard"
+			lcol.add_child(lcard)
+			var lname := _label(active_name, 11, Color(0.92, 0.9, 0.84))
+			lname.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lname.custom_minimum_size = Vector2(112, 0)
+			lname.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lcol.add_child(lname)
+			duel.add_child(lcol)
+			var vs := _label(Loc.t("arena_vs"), 22, Color(0.97, 0.83, 0.45), true)
+			vs.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			duel.add_child(vs)
+			var rcol := VBoxContainer.new()
+			rcol.add_theme_constant_override("separation", 2)
+			var rcap := _label(Loc.t("arena_opponent", [wave_preview]), 13, Color(0.95, 0.8, 0.45))
+			rcap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rcol.add_child(rcap)
+			var rcard := _make_profile_card(rival_id, Vector2(64, 86))
+			rcard.name = "ArenaOpponentCard"
+			rcol.add_child(rcard)
+			var rname := _label(rival_name, 11, Color(0.92, 0.9, 0.84))
+			rname.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rname.custom_minimum_size = Vector2(112, 0)
+			rname.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rcol.add_child(rname)
+			duel.add_child(rcol)
+			v.add_child(duel)
+			var duel_txt := Loc.t("arena_next_challenger", [rival_name])
+			if wave_preview > 1:
+				duel_txt = Loc.t("arena_winner", [wave_preview - 1, active_name]) + "  |  " + duel_txt
+			var duel_info := _label(duel_txt, 13, Color(0.88, 0.85, 0.78))
+			duel_info.name = "ArenaDuelInfo"
+			duel_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			duel_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			duel_info.custom_minimum_size = Vector2(420, 0)
+			v.add_child(duel_info)
 		var arena_wave := _arena_progress()
 		var arena_row := HBoxContainer.new()
 		arena_row.add_theme_constant_override("separation", 8)
@@ -1337,7 +1399,7 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 		v.add_child(arena_row)
 		if section == "arena":
 			var ascroll := ScrollContainer.new()
-			ascroll.custom_minimum_size = Vector2(420, 292)
+			ascroll.custom_minimum_size = Vector2(420, 214)
 			ascroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 			v.add_child(ascroll)
 			var agrid := GridContainer.new()
@@ -1431,6 +1493,23 @@ func _refresh_hall_team_label() -> void:
 		if not c.is_empty():
 			names.append(str(c.get("nome", "")))
 	_hall_team_label.text = Loc.t("team_current", [", ".join(names)])
+	if _hall_team_cards == null or not is_instance_valid(_hall_team_cards):
+		return
+	for ch in _hall_team_cards.get_children():
+		_hall_team_cards.remove_child(ch)
+		ch.queue_free()
+	for cid in world.team_ids:
+		var slot := VBoxContainer.new()
+		slot.name = "TeamSlot_%02d" % int(cid)
+		slot.add_theme_constant_override("separation", 2)
+		slot.add_child(_make_profile_card(int(cid), Vector2(48, 64)))
+		var c2: Dictionary = GameData.get_character(int(cid))
+		var nm := _label(str(c2.get("nome", "")), 10, Color(0.9, 0.88, 0.82))
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nm.custom_minimum_size = Vector2(76, 0)
+		slot.add_child(nm)
+		_hall_team_cards.add_child(slot)
 
 
 func _on_hall_choose_hero(char_id: int) -> void:
@@ -1485,14 +1564,20 @@ func _show_hall(mode: String) -> void:
 	if mode == "team":
 		var team_label := _label("", 16, Color(0.9, 0.88, 0.82))
 		_hall_team_label = team_label
-		_refresh_hall_team_label()
 		v.add_child(team_label)
+		var team_cards := HBoxContainer.new()
+		team_cards.name = "TeamCardsRow"
+		team_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+		team_cards.add_theme_constant_override("separation", 12)
+		_hall_team_cards = team_cards
+		v.add_child(team_cards)
+		_refresh_hall_team_label()
 		var note := _label(Loc.t("team_leader_note"), 13, Color(0.72, 0.68, 0.58))
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size = Vector2(420, 0)
 		v.add_child(note)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(440, 360)
+	scroll.custom_minimum_size = Vector2(440, 250 if mode == "team" else 360)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	var list := VBoxContainer.new()
@@ -1502,14 +1587,8 @@ func _show_hall(mode: String) -> void:
 		var cid := int(c.get("id", 0))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var mini_tex := _mini_tex(cid, 96)
-		if mini_tex != null:
-			var face := TextureRect.new()
-			face.texture = mini_tex
-			face.custom_minimum_size = Vector2(40, 40)
-			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			row.add_child(face)
+		var face := _make_profile_card(cid, Vector2(34, 46))
+		row.add_child(face)
 		var name_lbl := _label(str(c.get("nome", "")), 15, Color(0.93, 0.9, 0.83))
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_lbl)
@@ -1539,6 +1618,7 @@ func _close_hall() -> void:
 		_hall_panel.queue_free()
 		_hall_panel = null
 	_hall_team_label = null
+	_hall_team_cards = null
 	get_tree().paused = false
 
 
@@ -1626,6 +1706,18 @@ func _arena_progress() -> int:
 	while wave < World.ARENA_WAVE_TOTAL and world.is_arena_wave_unlocked(wave + 1):
 		wave += 1
 	return wave
+
+
+func _arena_rival_id(wave: int) -> int:
+	## Adversario visual da onda: percorre os 50 personagens sem repetir o desafiante.
+	var active_id := 1
+	if world != null and is_instance_valid(world) and world.player != null:
+		active_id = int(world.player.data.get("id", 1))
+	var total := maxi(1, GameData.all_characters().size())
+	var rid := (((maxi(1, wave) - 1) * 7) % total) + 1
+	if rid == active_id:
+		rid = (rid % total) + 1
+	return rid
 
 
 func _enter_dungeon_from_menu(dungeon_id: int) -> void:

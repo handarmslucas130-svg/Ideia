@@ -20,6 +20,7 @@ const GROWTH := {"hp": 14, "sp": 5, "mp": 5, "atk": 2, "def": 1, "mag": 2, "inte
 var characters: Array = []
 var by_id: Dictionary = {}
 var _loaded := false
+var _profile_card_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func load_data() -> void:
 	_loaded = true
 	characters.clear()
 	by_id.clear()
+	_profile_card_cache.clear()
 	if not FileAccess.file_exists(CHARACTERS_PATH):
 		push_error("Arquivo não encontrado: " + CHARACTERS_PATH)
 		return
@@ -90,3 +92,18 @@ func skill_icon_texture(char_id: int, slot: int) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path)
 	return null
+
+
+func profile_card_path(char_id: int) -> String:
+	var c := get_character(char_id)
+	return str(c.get("profile_card", "")) if not c.is_empty() else ""
+
+
+func profile_card_texture(char_id: int) -> Texture2D:
+	## Carrega o card de perfil uma vez por personagem e reutiliza do cache.
+	if _profile_card_cache.has(char_id):
+		return _profile_card_cache[char_id]
+	var path := profile_card_path(char_id)
+	var tex: Texture2D = load(path) if path != "" and ResourceLoader.exists(path) else null
+	_profile_card_cache[char_id] = tex
+	return tex

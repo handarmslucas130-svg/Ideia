@@ -22,6 +22,7 @@ ok(chars.length === 50, `esperado 50 personagens, obtido ${chars.length}`);
 const ids = new Set();
 const nomes = new Set();
 const classes = new Set();
+const cards = new Set();
 let totalSkills = 0;
 
 for (const c of chars) {
@@ -35,7 +36,9 @@ for (const c of chars) {
   ok(!classes.has(c.classe), `classe repetida: ${c.classe}`);
   nomes.add(c.nome);
   classes.add(c.classe);
-  for (const key of ['imagem', 'perfil', 'sprite_sheet']) {
+  ok(!cards.has(c.profile_card), `card repetido: ${c.profile_card}`);
+  cards.add(c.profile_card);
+  for (const key of ['imagem', 'perfil', 'profile_card', 'sprite_sheet']) {
     ok(typeof c[key] === 'string' && c[key].startsWith('res://'), `${c.nome}: campo ${key} inválido`);
     ok(exists(c[key].replace('res://', '')), `${c.nome}: arquivo ausente ${c[key]}`);
   }

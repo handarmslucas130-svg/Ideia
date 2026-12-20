@@ -30,6 +30,7 @@ func _run() -> void:
 		total += (c["habilidades"] as Array).size()
 		check(ResourceLoader.exists(str(c["imagem"])), "imagem ausente: " + str(c["nome"]))
 		check(ResourceLoader.exists(str(c["perfil"])), "perfil ausente: " + str(c["nome"]))
+		check(str(c.get("profile_card", "")) != "" and ResourceLoader.exists(str(c["profile_card"])), "card de perfil ausente: " + str(c["nome"]))
 		for s in c["habilidades"]:
 			check(ResourceLoader.exists(GameData.skill_icon_path(int(c["id"]), int(s["slot"]))), "icone ausente: " + str(c["id"]) + "_" + str(s["slot"]))
 	check(total == 400, "400 habilidades carregadas (obtido " + str(total) + ")")
