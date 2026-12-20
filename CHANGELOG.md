@@ -2,6 +2,38 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.6] — 2026-12-20
+
+### Adicionado
+- **6 regiões jogáveis** (`world.gd`, `RegionManager` ligado ao jogo): floresta, planícies, montanhas, deserto, gelo e pântano, com portal no pátio, portal de saída, layout único, piso do bioma, lagos/obstáculos, vegetação e pedras decorativas com colisão.
+- **Marcos por região**: vila (cura, vigor e poção), templo (viagem rápida + 50 XP), portal de masmorra, caverna (guardiões), ruínas (loot) e área secreta (chefe secreto).
+- **Mapa do Mundo** na pausa: progresso de abates, templo e botão de viagem rápida; **desbloqueio** da próxima região a cada 8 abates.
+- **Recursos renováveis**: 6+ nós garantidos por região + recursos do `RegionManager`; respawn em 45 s.
+- **Itens e equipamentos** (`scripts/game/item_db.gd`): 45+ itens (armas, armaduras, acessórios, materiais, poções, pedras de evolução, itens especiais), 3 slots de equipamento e 24 receitas de forja.
+- **Tela de Inventário** na pausa: atributos, equipar/desequipar, usar poções e forjar.
+- **17 missões** (`scripts/game/quest_db.gd`): principal, secundária, exploração, caça, coleta, escolta (viajante segue até o portal), masmorra, personagem, diária (24 h) e semanal (7 dias); **tela de Missões** na pausa.
+- **Raridade de inimigos**: normal, elite e rara, com atributos, tint e escala próprios.
+- **Endgame**: Torre Infinita (andares sem fim), Masmorra de Sobrevivência (ondas sem fim), Desafio Individual por herói (50), chefes mundiais (1 por região), chefes secretos com itens exclusivos reais e bônus por desempenho (até +50% por rapidez e +25% por luta sem dano, com recorde salvo).
+- **Dungeons**: armadilhas de espinhos (3–5) e 2 baús internos por dungeon; portais de dungeon nas regiões.
+- **8 conquistas novas** (17 no total) e **130+ textos PT/EN**.
+- **9 trilhas de música** (`forest`, `plains`, `mountains`, `desert`, `ice`, `swamp`, `dungeon`, `arena`, `tower`), geradas por `tools/gen_music.py`.
+- `tests/expansion_runner.tscn` (incluído no CI), `tests/expansion_shots.tscn` e capturas em `store/screenshots_expansion/`.
+
+### Corrigido
+- **Melhorias da loja se perdiam ao subir de nível**: equipamento e melhorias agora entram em `_apply_base`; `swap_character` também os mantém.
+- **Save/load não guardava inventário nem equipamento**; agora guarda e restaura (incluindo ataque resultante).
+- **Região salva voltava para o ponto errado**: `_resume_active_mode` restaura a origem da região antes de reentrar.
+- **Textos com `%` errado** em `tower_infinite_floor` e `hero_challenge_win` (erro de formatação em execução).
+- **Nomes das regiões apareciam como chave crua** (`region_1`) no Mapa do Mundo e no HUD; chaves `region_0..6` adicionadas em PT/EN e "Pântano da Veneno" virou "Pântano Venenoso".
+- **Jogador nascia ao lado do portal de saída** da região; início movido para a célula (32, 36).
+- **Chave `res_collect` ausente** no `loc.gd`.
+- **Layout das telas de Desafios e Inventário** (achado ao incluir as telas novas no `verify_ui.sh`): botões de dungeon/andar/onda e de endgame cortavam o texto em retrato; botões de Criar/Equipar cortavam a letra; o painel de Inventário se sobrepunha à barra de habilidades (HUD agora fica oculto nos subpainéis).
+
+### Verificado
+- `data_test.mjs`, `test_runner.tscn`, `smoke_runner.tscn`, `profile_cards_runner.tscn`, `challenges_runner.tscn` e `expansion_runner.tscn`: OK.
+- `tools/verify_ui.sh`: 4 execuções, 71 telas por execução (284 no total, incluindo Inventário, Missões, Mapa do Mundo e Desafios em PT/EN, 1280×720 e 720×1280), 25 692 nós, 0 violações.
+- Capturas reais das telas novas (1280×720) revisadas em `store/screenshots_expansion/`.
+
 ## [1.0.5] — 2026-12-20
 
 ### Corrigido

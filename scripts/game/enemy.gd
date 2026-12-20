@@ -99,6 +99,7 @@ var attack_t := 0.0
 var stun_t := 0.0
 var alive := true
 var is_boss := false
+var rarity := "normal"  # normal | elite | rare (mais vida, ataque e recompensa)
 var enemy_level := 1
 var sprite: AnimatedSprite2D
 var _boss_sheet := false
@@ -116,12 +117,17 @@ var _bar_w := 34.0
 var _bar_y := -34.0
 
 
-func setup(kind_name: String, lvl: int, biome_name: String = "") -> void:
+func setup(kind_name: String, lvl: int, biome_name: String = "", rarity_name: String = "normal") -> void:
 	kind = kind_name
 	enemy_level = maxi(1, lvl)
 	is_boss = kind == "boss"
 	_boss_sheet = BOSS_SHEET_KINDS.has(kind)
+	rarity = rarity_name if rarity_name in ["elite", "rare"] else "normal"
 	_tint = _biome_tint(biome_name)
+	if rarity == "elite":
+		_tint = _tint * Color(1.22, 1.08, 0.78)
+	elif rarity == "rare":
+		_tint = _tint * Color(1.12, 0.88, 1.35)
 	_rng.seed = hash(kind) + lvl * 7919
 	match kind:
 		"slime":
@@ -277,6 +283,17 @@ func setup(kind_name: String, lvl: int, biome_name: String = "") -> void:
 			_bar_y = -88.0
 		_:
 			display_name = "Inimigo"
+	# raridade: inimigos elite e raros são mais fortes e dão mais recompensa
+	if rarity == "elite":
+		max_hp *= 1.5
+		atk *= 1.25
+		xp_reward = int(round(float(xp_reward) * 1.6))
+		gold_reward = int(round(float(gold_reward) * 1.8))
+	elif rarity == "rare":
+		max_hp *= 2.2
+		atk *= 1.5
+		xp_reward = int(round(float(xp_reward) * 2.2))
+		gold_reward = int(round(float(gold_reward) * 2.5))
 	hp = max_hp
 	_special_cd = attack_interval * 2.5 if SPECIAL_MULT.has(kind) else 0.0
 
@@ -307,6 +324,10 @@ func setup(kind_name: String, lvl: int, biome_name: String = "") -> void:
 			sprite.play("idle")
 		if is_boss and not ResourceLoader.exists(sheet_path):
 			sprite.scale = Vector2(1.6, 1.6)
+		if rarity == "elite" and not _boss_sheet:
+			sprite.scale *= 1.18
+		elif rarity == "rare" and not _boss_sheet:
+			sprite.scale *= 1.32
 		add_child(sprite)
 	if sprite != null:
 		sprite.modulate = _tint

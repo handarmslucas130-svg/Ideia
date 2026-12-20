@@ -5,6 +5,7 @@ extends CharacterBody2D
 signal stats_changed
 signal died
 
+const ItemDB = preload("res://scripts/game/item_db.gd")
 const MAX_LEVEL := 20
 
 var world = null
@@ -38,6 +39,9 @@ var buff_t := 0.0
 var invuln_t := 0.0
 var potions := 3
 var upgrades := {"atk": 0, "def": 0}
+## Mochila (id do item -> quantidade) e itens equipados (slot -> id).
+var inventory: Dictionary = {}
+var equipment: Dictionary = {"weapon": "", "armor": "", "accessory": ""}
 var dead := false
 
 var sprite: AnimatedSprite2D
@@ -50,18 +54,32 @@ var rng := RandomNumberGenerator.new()
 func setup(char_data: Dictionary, saved: Dictionary = {}) -> void:
 	data = char_data
 	skills = (data.get("habilidades", []) as Array).duplicate(true)
+	var up: Dictionary = saved.get("upgrades", {})
+	upgrades["atk"] = int(up.get("atk", 0))
+	upgrades["def"] = int(up.get("def", 0))
+	# mochila e equipamentos salvos (antes de calcular os atributos)
+	inventory = {}
+	var saved_inv = saved.get("inventory", {})
+	if typeof(saved_inv) == TYPE_DICTIONARY:
+		for k in saved_inv:
+			var item_id := str(k)
+			var cnt := int(saved_inv[k])
+			if cnt > 0 and ItemDB.has_item(item_id):
+				inventory[item_id] = cnt
+	equipment = {"weapon": "", "armor": "", "accessory": ""}
+	var saved_eq = saved.get("equipment", {})
+	if typeof(saved_eq) == TYPE_DICTIONARY:
+		for slot in ItemDB.SLOTS:
+			var eid := str(saved_eq.get(slot, ""))
+			if eid != "" and ItemDB.equip_slot(eid) == slot:
+				equipment[slot] = eid
 	_apply_base(int(saved.get("level", 1)))
 	xp = int(saved.get("xp", 0))
 	gold = int(saved.get("gold", 0))
 	potions = int(saved.get("potions", 3))
-	var up: Dictionary = saved.get("upgrades", {})
-	upgrades["atk"] = int(up.get("atk", 0))
-	upgrades["def"] = int(up.get("def", 0))
-	atk += upgrades["atk"]
-	defense += upgrades["def"]
 	hp = clampi(int(saved.get("hp", max_hp)), 1, max_hp)
-	sp = int(saved.get("sp", max_sp))
-	mp = int(saved.get("mp", max_mp))
+	sp = clampi(int(saved.get("sp", max_sp)), 0, max_sp)
+	mp = clampi(int(saved.get("mp", max_mp)), 0, max_mp)
 
 	# animações quadro a quadro (idle, walk, attack, death) geradas a partir do perfil
 	if sprite == null:
@@ -134,9 +152,131 @@ func _apply_base(lv: int) -> void:
 	sor = int(s["sor"])
 	crit = float(s["crit"])
 	move_speed = float(s["speed"])
+	# melhorias da loja e equipamentos entram sempre no cálculo (não se perdem ao subir de nível)
+	atk += int(upgrades.get("atk", 0))
+	defense += int(upgrades.get("def", 0))
+	_apply_equipment_bonuses()
 	hp = max_hp
 	sp = max_sp
 	mp = max_mp
+
+
+func _apply_equipment_bonuses() -> void:
+	for slot in ItemDB.SLOTS:
+		var eid := str(equipment.get(slot, ""))
+		if eid == "":
+			continue
+		var bonus: Dictionary = ItemDB.equip_bonus(eid)
+		for stat_key in bonus:
+			var v = bonus[stat_key]
+			match str(stat_key):
+				"atk":
+					atk += int(v)
+				"def":
+					defense += int(v)
+				"hp":
+					max_hp += int(v)
+				"sp":
+					max_sp += int(v)
+				"mp":
+					max_mp += int(v)
+				"mag":
+					mag += int(v)
+				"intel":
+					intel += int(v)
+				"sor":
+					sor += int(v)
+				"crit":
+					crit += float(v)
+				"speed":
+					move_speed += float(v)
+
+
+func refresh_stats() -> void:
+	## Recalcula atributos mantendo a proporção atual de vida, vigor e mana.
+	var hp_r := float(hp) / float(maxi(1, max_hp))
+	var sp_r := float(sp) / float(maxi(1, max_sp))
+	var mp_r := float(mp) / float(maxi(1, max_mp))
+	_apply_base(level)
+	if not dead:
+		hp = clampi(int(round(float(max_hp) * hp_r)), 1, max_hp)
+	sp = clampi(int(round(float(max_sp) * sp_r)), 0, max_sp)
+	mp = clampi(int(round(float(max_mp) * mp_r)), 0, max_mp)
+	stats_changed.emit()
+
+
+func item_count(id: String) -> int:
+	return int(inventory.get(id, 0))
+
+
+func add_item(id: String, count: int = 1) -> bool:
+	if count <= 0 or not ItemDB.has_item(id):
+		return false
+	inventory[id] = item_count(id) + count
+	return true
+
+
+func remove_item(id: String, count: int = 1) -> bool:
+	if count <= 0 or item_count(id) < count:
+		return false
+	var left := item_count(id) - count
+	if left <= 0:
+		inventory.erase(id)
+	else:
+		inventory[id] = left
+	return true
+
+
+func equip_item(id: String) -> bool:
+	## Equipa um item da mochila; o item antigo do slot volta para a mochila.
+	var slot := ItemDB.equip_slot(id)
+	if slot == "" or item_count(id) < 1:
+		return false
+	remove_item(id, 1)
+	var old := str(equipment.get(slot, ""))
+	if old != "":
+		add_item(old, 1)
+	equipment[slot] = id
+	refresh_stats()
+	return true
+
+
+func unequip_slot(slot: String) -> bool:
+	if not equipment.has(slot) or str(equipment[slot]) == "":
+		return false
+	var old := str(equipment[slot])
+	equipment[slot] = ""
+	add_item(old, 1)
+	refresh_stats()
+	return true
+
+
+func equipped_count() -> int:
+	var n := 0
+	for slot in ItemDB.SLOTS:
+		if str(equipment.get(slot, "")) != "":
+			n += 1
+	return n
+
+
+func can_use_consumable(id: String) -> bool:
+	return is_consumable(id) and item_count(id) > 0 and hp < max_hp
+
+
+func is_consumable(id: String) -> bool:
+	return str(ItemDB.get_item(id).get("type", "")) == "potion"
+
+
+func use_consumable(id: String) -> bool:
+	if not is_consumable(id) or item_count(id) < 1:
+		return false
+	if id == "elixir":
+		if hp >= max_hp:
+			return false
+		remove_item(id, 1)
+		heal(max_hp)
+		return true
+	return false
 
 
 func get_stats() -> Dictionary:

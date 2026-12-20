@@ -3,6 +3,7 @@
 extends Node
 
 signal spawn_enemy_requested(enemy_name: String, level: int, position: Vector2)
+signal resource_spawn_requested(res_type: String, count: int)
 signal toast_requested(text: String)
 
 const MAP_W := 64
@@ -243,12 +244,8 @@ func _random_biome_position(region_id: int) -> Vector2:
 	)
 
 func _spawn_resource(res_type: String, count: int) -> void:
-	for i in count:
-		var res := Area2D.new()
-		res.name = "resource_%s_%d" % [res_type, i]
-		res.position = _random_biome_position(current_region)
-		res.set_meta("resource", res_type)
-		add_child(res)
+	## O mundo escuta este sinal e cria os nós de recurso no mapa da região atual.
+	resource_spawn_requested.emit(res_type, count)
 
 func _spawn_enemy(enemy_name: String, level: int) -> void:
 	spawn_enemy_requested.emit(enemy_name, level, _random_biome_position(current_region))
@@ -298,7 +295,7 @@ func _spawn_plains_event(_region_id: int) -> void:
 	if event == "herb_spawn":
 		_spawn_resource("herb1", 2)
 	elif event == "merchant_caravan":
-		toast_requested.emit("Merchant caravan arrived!")
+		toast_requested.emit(Loc.t("event_caravan"))
 	elif event == "treasure_chest":
 		_spawn_resource("gold", 1)
 
@@ -321,7 +318,7 @@ func _spawn_desert_event(_region_id: int) -> void:
 		for i in 2 + int(rng.randf() * 2.0):
 			_spawn_enemy("bandit", 1)
 	elif event == "mirage":
-		toast_requested.emit("Mirage observed! No combat.")
+		toast_requested.emit(Loc.t("event_mirage"))
 
 func _spawn_ice_event(_region_id: int) -> void:
 	var events := ["ice_shard_spawn", "trapped_fox", "blizzard"]
@@ -331,7 +328,7 @@ func _spawn_ice_event(_region_id: int) -> void:
 	elif event == "trapped_fox":
 		_spawn_enemy("fox", 1)
 	elif event == "blizzard":
-		toast_requested.emit("Blizzard approaching! Movement speed reduced.")
+		toast_requested.emit(Loc.t("event_blizzard"))
 
 func _spawn_swamp_event(_region_id: int) -> void:
 	var events := ["mud_spawn", "poison_gas", "herb5_spawn"]
@@ -339,6 +336,6 @@ func _spawn_swamp_event(_region_id: int) -> void:
 	if event == "mud_spawn":
 		_spawn_resource("mud", 2)
 	elif event == "poison_gas":
-		toast_requested.emit("Poison gas area! Damage over time.")
+		toast_requested.emit(Loc.t("event_poison"))
 	elif event == "herb5_spawn":
 		_spawn_resource("herb5", 2)

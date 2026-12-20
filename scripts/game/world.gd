@@ -3,6 +3,9 @@ extends Node2D
 ## Mundo do jogo: mapa tile-based, jogador, inimigos, NPCs, baús, santuários,
 ## loot, efeitos, missão e chefe.
 
+const ItemDB = preload("res://scripts/game/item_db.gd")
+const QuestDB = preload("res://scripts/game/quest_db.gd")
+
 signal player_died
 signal victory
 signal toast_event(text: String)
@@ -53,6 +56,28 @@ const REGION_SWAMP := Vector2i(MAP_W * 5, MAP_H)  # pântano adjacente
 const REGION_DUNGEON := Vector2i(0, MAP_H * 2)  # masmorra dedicada
 const REGION_ARENA := Vector2i(MAP_W, MAP_H * 2)  # arena dedicada
 const REGION_TOWER := Vector2i(MAP_W * 2, MAP_H * 2)  # torre dos desafios dedicada
+
+## ----- Expansão: regiões jogáveis, marcos, recursos, endgame
+const REGION_TOTAL := 6
+const REGION_KILLS_TO_UNLOCK := 8
+## Portais para as regiões no mapa base (tiles).
+const REGION_PORTAL_TILES := {1: Vector2i(32, 41), 2: Vector2i(61, 20), 3: Vector2i(46, 41), 4: Vector2i(34, 2), 5: Vector2i(2, 20), 6: Vector2i(2, 41)}
+const REGION_BIOME := {1: "forest", 2: "plains", 3: "cave", 4: "ruins", 5: "frozen", 6: "swamp"}
+const REGION_FLOOR := {1: 7, 2: 1, 3: 4, 4: 6, 5: 4, 6: 7}
+const REGION_FLOOR_ALT := {1: 0, 2: 0, 3: 5, 4: 2, 5: 3, 6: 6}
+const REGION_WORLD_BOSS := {1: "troll", 2: "golem", 3: "golem", 4: "demon", 5: "troll", 6: "demon"}
+const REGION_RESOURCES := {
+	1: ["wood", "herb1", "wood", "herb2"],
+	2: ["herb1", "wood", "stone"],
+	3: ["iron_ore", "stone", "iron_ore"],
+	4: ["sand", "copper_ore", "herb3"],
+	5: ["ice_shard", "herb4", "ice_shard"],
+	6: ["mud", "herb2", "herb5"],
+}
+const LANDMARK_KINDS := ["town", "temple", "gate", "cave", "ruin", "secret"]
+const LANDMARK_NAMES := {"town": "lm_town", "temple": "lm_temple", "gate": "lm_gate", "cave": "lm_cave", "ruin": "lm_ruin", "secret": "lm_secret"}
+const REGION_SURVIVAL_UNLOCK := 1
+const INFINITE_TOWER_MAX_LEVEL := 80
 
 ## Posições de portais entre regiões (tiles)
 const PORTAL_FOREST := Vector2i(32, MAP_H - 4)
@@ -225,6 +250,7 @@ func setup(char_id: int, saved: Dictionary = {}) -> void:
 	player.add_child(camera)
 	camera.make_current()
 
+	_connect_region_manager()
 	_restore(saved)
 	_resume_active_mode()
 	AudioManager.play_music(_current_region_music())
@@ -390,6 +416,9 @@ func _build_reserved() -> void:
 		_reserved.append(cell_center(t.x, t.y))
 	for t in CHEST_TILES:
 		_reserved.append(cell_center(t.x, t.y))
+	for rid in REGION_PORTAL_TILES:
+		var ptile: Vector2i = REGION_PORTAL_TILES[rid]
+		_reserved.append(cell_center(ptile.x, ptile.y))
 
 
 func _is_reserved(pos: Vector2, radius: float) -> bool:
@@ -494,6 +523,21 @@ func _spawn_objects() -> void:
 		else:
 			_add_static(rock_tex, pos, 20.0, 0.9)
 		placed += 1
+	# portais para as regiões do mundo (visíveis só no mapa base)
+	for rid in REGION_PORTAL_TILES:
+		var ptile: Vector2i = REGION_PORTAL_TILES[rid]
+		var portal_pos := cell_center(ptile.x, ptile.y)
+		var pnode := _add_decoration("res://assets/sprites/structures/portal_energy.png", portal_pos, 0.7)
+		var plbl := Label.new()
+		plbl.text = Loc.t("region_%d" % rid)
+		plbl.position = Vector2(-90.0, -58.0)
+		plbl.size = Vector2(180.0, 18.0)
+		plbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plbl.add_theme_font_size_override("font_size", 11)
+		plbl.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
+		plbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+		plbl.add_theme_constant_override("outline_size", 4)
+		pnode.add_child(plbl)
 
 
 func _spawn_structures() -> void:
@@ -574,10 +618,10 @@ func _spawn_enemies() -> void:
 		spawn_enemy("boss", 1, cell_center(BOSS_TILE.x, BOSS_TILE.y))
 
 
-func spawn_enemy(kind: String, lvl: int, pos: Vector2, biome: String = "") -> Enemy:
+func spawn_enemy(kind: String, lvl: int, pos: Vector2, biome: String = "", rarity: String = "normal") -> Enemy:
 	var e := Enemy.new()
 	e.world = self
-	e.setup(kind, lvl, biome)
+	e.setup(kind, lvl, biome, rarity)
 	entities.add_child(e)
 	e.global_position = pos
 	enemies.append(e)
@@ -617,6 +661,13 @@ func _process(delta: float) -> void:
 	_update_summon(delta)
 	_update_damage_numbers(delta)
 	_update_fx(delta)
+	if active_region > 0 and active_mode == "none" and not finished and not player.dead:
+		_update_resources(delta)
+		_update_escort(delta)
+		if is_instance_valid(RegionManager):
+			RegionManager._check_random_events(delta)
+	if active_dungeon >= 0 and active_mode == "dungeon":
+		_update_traps(delta)
 
 	if boss != null and is_instance_valid(boss) and boss.alive and not finished:
 		if player.global_position.distance_to(boss.global_position) < 800.0:
@@ -768,7 +819,7 @@ func _collect_pickup(p: Dictionary) -> void:
 
 # ------------------------------------------------------------------ santuários
 func _update_shrines() -> void:
-	if active_mode != "none":
+	if active_mode != "none" or active_region > 0:
 		return
 	for i in range(shrines.size()):
 		if shrines[i]["found"]:
@@ -792,6 +843,7 @@ func _discover_shrine(i: int) -> void:
 	AudioManager.play_sfx("levelup")
 	_spawn_fx_ring(shrines[i]["pos"], 110.0, Color(0.45, 0.9, 1.0), 0.5)
 	spawn_particles(shrines[i]["pos"], 24, Color(0.45, 0.9, 1.0), 160.0, 0.45)
+	quest_event("shrine", 1)
 	if shrines_found >= SHRINE_TOTAL:
 		_unlock("ach_explorer")
 
@@ -973,24 +1025,37 @@ func on_enemy_killed(e: Enemy) -> void:
 	if rng.randf() < 0.18:
 		spawn_pickup("potion", e.global_position + Vector2(22.0, 0.0), 1)
 	_unlock("ach_first_kill")
+	_maybe_drop_material(e)
+	# missões de abate (geral, por personagem e por região)
+	var active_id := int(player.data.get("id", 0)) if player != null else 0
+	quest_event("kill", 1)
+	quest_event("kill_char", 1, active_id)
+	if active_region > 0 and active_mode == "none":
+		_register_region_kill(active_region)
+		quest_event("kill_region", 1, active_region)
 	player.stats_changed.emit()
+	var ename := String(e.name)
 	if e.is_boss:
-		var ename := String(e.name)
-		if active_dungeon >= 0:
-			if ename.begins_with("miniboss_"):
-				_on_miniboss_defeated(active_dungeon)
-			else:
-				_on_boss_defeated(active_dungeon)
+		if ename.begins_with("miniboss_") and active_dungeon >= 0:
+			_on_miniboss_defeated(active_dungeon)
+		elif ename.begins_with("boss_") and active_dungeon >= 0:
+			_on_boss_defeated(active_dungeon)
 		elif ename.begins_with("secret_boss_"):
 			on_secret_boss_defeated()
-		elif active_tower >= 0 or current_arena_wave > 0:
+		elif ename.begins_with("worldboss_"):
+			_on_world_boss_defeated(ename)
+		elif ename.begins_with("rival_"):
 			pass
+		elif active_tower >= 0 or current_arena_wave > 0 or active_mode == "survival":
+			pass
+		elif active_dungeon >= 0:
+			_on_boss_defeated(active_dungeon)
 		else:
 			boss_defeated = true
-			finished = true
-			toast_loc("boss_defeated")
-			emit_signal("victory")
-	elif active_dungeon >= 0 or active_tower >= 0 or current_arena_wave > 0:
+		finished = true
+		toast_loc("boss_defeated")
+		emit_signal("victory")
+	if active_dungeon >= 0 or active_tower >= 0 or current_arena_wave > 0 or active_mode == "survival" or active_mode == "challenge":
 		_check_area_cleared()
 
 
@@ -1000,12 +1065,19 @@ func _check_area_cleared() -> void:
 	if active_dungeon >= 0:
 		_complete_dungeon(active_dungeon, false)
 	elif active_tower >= 0:
+		if tower_infinite:
+			_complete_infinite_floor(active_tower)
+			return
 		var lvl := active_tower
 		if lvl < TOWER_TOTAL:
 			unlock_tower_level(lvl + 1)
+		elif not tower_infinite_unlocked:
+			tower_infinite_unlocked = true
+			toast_loc("tower_infinite_unlocked")
 		var tower_gold := 50 + lvl * 10
 		var tower_xp := 100 + lvl * 20
 		if player != null:
+			tower_gold += _apply_perf_bonus("t%d" % lvl, 55.0, tower_gold)
 			player.gold += tower_gold
 			player.gain_xp(tower_xp)
 			player.stats_changed.emit()
@@ -1021,6 +1093,7 @@ func _check_area_cleared() -> void:
 		var arena_gold := 40 + wave * 12
 		var arena_xp := 80 + wave * 15
 		if player != null:
+			arena_gold += _apply_perf_bonus("a%d" % wave, 45.0, arena_gold)
 			player.gold += arena_gold
 			player.gain_xp(arena_xp)
 			player.stats_changed.emit()
@@ -1029,10 +1102,16 @@ func _check_area_cleared() -> void:
 		emit_signal("toast_event", Loc.t("arena_clear", [wave, arena_gold, arena_xp]))
 		if player != null:
 			SaveManager.save_game(build_save())
+	elif active_mode == "survival":
+		_complete_survival_wave()
+	elif active_mode == "challenge":
+		_complete_hero_challenge()
 
 
 func on_player_hurt(dmg: int) -> void:
 	AudioManager.play_sfx("hurt")
+	if active_mode != "none":
+		_mode_damage += float(dmg)
 	_spawn_fx_ring(player.global_position, 40.0, Color(1.0, 0.35, 0.35, 0.85), 0.15)
 	spawn_particles(player.global_position, 14, Color(1.0, 0.35, 0.35), 130.0, 0.3)
 	start_shake(6.0, 0.18)
@@ -1067,7 +1146,7 @@ func toast_loc(key: String, args: Array = []) -> void:
 func _update_structure_prompts() -> void:
 	if player == null:
 		return
-	if active_mode != "none":
+	if active_mode != "none" or active_region > 0:
 		for s in structures:
 			if is_instance_valid(s):
 				s.set_near(false)
@@ -1089,13 +1168,52 @@ func _update_structure_prompts() -> void:
 func nearest_interaction() -> Dictionary:
 	if player == null:
 		return {}
-	# nos modos especiais (dungeon, torre, arena) só existem inimigos no mapa
+	var ppos := player.global_position
+	# na dungeon os baús internos continuam interativos
+	if active_mode == "dungeon":
+		var best_c: Dictionary = {}
+		var best_cd := 88.0
+		for i in range(dungeon_chests.size()):
+			if bool(dungeon_chests[i]["opened"]):
+				continue
+			var dc: float = ppos.distance_to(dungeon_chests[i]["pos"])
+			if dc < best_cd:
+				best_cd = dc
+				best_c = {"type": "dungeon_chest", "index": i, "label": Loc.t("dungeon_chest_label")}
+		return best_c
+	# nos demais modos (torre, arena, sobrevivência, desafio) só existem inimigos
 	if active_mode != "none":
 		return {}
 	var best: Dictionary = {}
 	var best_d := INF
+	if active_region > 0:
+		# região: portal de volta, viajante, recursos e marcos
+		var de: float = ppos.distance_to(_region_exit_pos)
+		if de < 110.0:
+			best_d = de
+			best = {"type": "region_portal", "id": 0, "label": Loc.t("portal_to", [Loc.t("region_base")])}
+		if not _escort_npc.is_empty() and is_instance_valid(_escort_npc.get("node")) and not bool(_escort_npc.get("following", false)):
+			var dnp: float = ppos.distance_to(_escort_npc["pos"])
+			if dnp < 95.0 and dnp < best_d:
+				best_d = dnp
+				best = {"type": "escort", "label": Loc.t("escort_label")}
+		for i in range(resource_nodes.size()):
+			var rn: Dictionary = resource_nodes[i]
+			if not bool(rn.get("ready", true)):
+				continue
+			var dr: float = ppos.distance_to(rn["pos"])
+			if dr < 80.0 and dr < best_d:
+				best_d = dr
+				best = {"type": "resource", "index": i, "label": Loc.t("res_collect", [_resource_name(str(rn["item"]))])}
+		for i in range(region_landmarks.size()):
+			var lm: Dictionary = region_landmarks[i]
+			var dl: float = ppos.distance_to(lm["pos"])
+			if dl < 100.0 and dl < best_d:
+				best_d = dl
+				best = {"type": "landmark", "index": i, "label": str(lm["label"])}
+		return best
 	for n in npcs:
-		var d: float = player.global_position.distance_to(n["pos"])
+		var d: float = ppos.distance_to(n["pos"])
 		if d < 95.0 and d < best_d:
 			best_d = d
 			var kind := str(n["kind"])
@@ -1104,17 +1222,24 @@ func nearest_interaction() -> Dictionary:
 	for i in range(chests.size()):
 		if chests[i]["opened"]:
 			continue
-		var d: float = player.global_position.distance_to(chests[i]["pos"])
+		var d: float = ppos.distance_to(chests[i]["pos"])
 		if d < 85.0 and d < best_d:
 			best_d = d
 			best = {"type": "chest", "index": i, "label": Loc.t("hint_chest")}
 	for s in structures:
 		if not is_instance_valid(s):
 			continue
-		var d: float = player.global_position.distance_to(s.interact_pos)
+		var d: float = ppos.distance_to(s.interact_pos)
 		if d <= s.interact_radius and d < best_d:
 			best_d = d
 			best = {"type": "structure", "id": s.structure_id, "label": s.title, "pos": s.interact_pos}
+	for rid in REGION_PORTAL_TILES:
+		var ptile: Vector2i = REGION_PORTAL_TILES[rid]
+		var pposp := cell_center(ptile.x, ptile.y)
+		var dp: float = ppos.distance_to(pposp)
+		if dp < 92.0 and dp < best_d:
+			best_d = dp
+			best = {"type": "region_portal", "id": rid, "label": Loc.t("portal_to", [Loc.t("region_%d" % rid)])}
 	return best
 
 
@@ -1122,8 +1247,26 @@ func interact() -> Dictionary:
 	var target := nearest_interaction()
 	if target.is_empty():
 		return target
-	if str(target["type"]) == "chest":
-		open_chest(int(target["index"]))
+	match str(target["type"]):
+		"chest":
+			open_chest(int(target["index"]))
+		"dungeon_chest":
+			open_dungeon_chest(int(target["index"]))
+		"region_portal":
+			var rid := int(target["id"])
+			if rid <= 0:
+				exit_region()
+			elif is_region_unlocked(rid):
+				enter_region(rid)
+			else:
+				toast_loc("portal_locked")
+				AudioManager.play_sfx("ui")
+		"resource":
+			_gather_resource(int(target["index"]))
+		"landmark":
+			_use_landmark(int(target["index"]))
+		"escort":
+			_start_escort()
 	return target
 
 
@@ -1137,6 +1280,7 @@ func open_chest(i: int) -> void:
 		node.queue_free()
 		chests[i]["node"] = null
 	toast_loc("chest_open")
+	quest_event("chest", 1)
 	spawn_pickup("coin", pos + Vector2(-18.0, 10.0), rng.randi_range(25, 60))
 	spawn_pickup("crystal", pos + Vector2(18.0, 10.0), 1)
 	if rng.randf() < 0.5:
@@ -1232,6 +1376,8 @@ func build_save() -> Dictionary:
 		"chests": _opened_chest_indices(),
 		"potions": player.potions,
 		"upgrades": player.upgrades.duplicate(),
+		"inventory": player.inventory.duplicate(),
+		"equipment": player.equipment.duplicate(),
 		"team": team_ids.duplicate(),
 		"boss_defeated": boss_defeated,
 		"time": clock,
@@ -1245,6 +1391,22 @@ func build_save() -> Dictionary:
 		"active_tower": active_tower,
 		"active_arena_wave": current_arena_wave,
 		"mode_return_pos": [_mode_return_pos.x, _mode_return_pos.y],
+		"active_region": active_region,
+		"region_return_pos": [_region_return_pos.x, _region_return_pos.y],
+		"region_unlocked": region_unlocked.duplicate(),
+		"region_kills": region_kills.duplicate(),
+		"landmarks_used": landmarks_used.duplicate(true),
+		"fast_travel": fast_travel.duplicate(),
+		"world_bosses_defeated": world_bosses_defeated.duplicate(),
+		"visited_regions": visited_regions.keys(),
+		"quests": quests.duplicate(true),
+		"tower_infinite": tower_infinite,
+		"tower_infinite_best": tower_infinite_best,
+		"tower_infinite_unlocked": tower_infinite_unlocked,
+		"survival_wave": survival_wave,
+		"survival_best": survival_best,
+		"char_challenges": char_challenges_done.duplicate(),
+		"best_times": best_times.duplicate(),
 	}
 
 
@@ -1300,6 +1462,67 @@ func _restore(saved: Dictionary) -> void:
 		_mode_return_pos = Vector2(float(ret[0]), float(ret[1]))
 	else:
 		_mode_return_pos = Vector2.ZERO
+	# ----- expansão: regiões, missões, endgame e recordes
+	var ru = saved.get("region_unlocked", null)
+	if typeof(ru) == TYPE_ARRAY and (ru as Array).size() >= REGION_TOTAL + 1:
+		region_unlocked = []
+		for v in ru:
+			region_unlocked.append(bool(v))
+	var ft = saved.get("fast_travel", null)
+	if typeof(ft) == TYPE_ARRAY and (ft as Array).size() >= REGION_TOTAL + 1:
+		fast_travel = []
+		for v in ft:
+			fast_travel.append(bool(v))
+	var wb = saved.get("world_bosses_defeated", null)
+	if typeof(wb) == TYPE_ARRAY and (wb as Array).size() >= REGION_TOTAL + 1:
+		world_bosses_defeated = []
+		for v in wb:
+			world_bosses_defeated.append(bool(v))
+	var rk = saved.get("region_kills", {})
+	if typeof(rk) == TYPE_DICTIONARY:
+		region_kills = {}
+		for k in rk:
+			region_kills[int(k)] = int(rk[k])
+	var lmu = saved.get("landmarks_used", {})
+	if typeof(lmu) == TYPE_DICTIONARY:
+		landmarks_used = lmu.duplicate(true)
+	var vr = saved.get("visited_regions", null)
+	if typeof(vr) == TYPE_ARRAY:
+		visited_regions = {}
+		for v in vr:
+			visited_regions[int(v)] = true
+	var qs = saved.get("quests", {})
+	if typeof(qs) == TYPE_DICTIONARY:
+		quests = {}
+		for k in qs:
+			if QuestDB.has_quest(str(k)) and typeof(qs[k]) == TYPE_DICTIONARY:
+				quests[str(k)] = {
+					"accepted": bool(qs[k].get("accepted", false)),
+					"progress": int(qs[k].get("progress", 0)),
+					"done": bool(qs[k].get("done", false)),
+					"last_done": int(qs[k].get("last_done", 0)),
+				}
+	tower_infinite = bool(saved.get("tower_infinite", false))
+	tower_infinite_best = maxi(1, int(saved.get("tower_infinite_best", 1)))
+	tower_infinite_unlocked = bool(saved.get("tower_infinite_unlocked", false))
+	survival_wave = int(saved.get("survival_wave", 0))
+	survival_best = int(saved.get("survival_best", 0))
+	char_challenges_done = []
+	var cc = saved.get("char_challenges", [])
+	if typeof(cc) == TYPE_ARRAY:
+		for v in cc:
+			char_challenges_done.append(int(v))
+	best_times = {}
+	var bt = saved.get("best_times", {})
+	if typeof(bt) == TYPE_DICTIONARY:
+		for k in bt:
+			best_times[str(k)] = float(bt[k])
+	active_region = int(saved.get("active_region", 0))
+	var rr = saved.get("region_return_pos", null)
+	if typeof(rr) == TYPE_ARRAY and (rr as Array).size() >= 2:
+		_region_return_pos = Vector2(float(rr[0]), float(rr[1]))
+	else:
+		_region_return_pos = Vector2.ZERO
 	_load_team(saved.get("team", []))
 
 
@@ -1372,10 +1595,8 @@ func swap_character(char_id: int) -> bool:
 		for skill in player.skills:
 			if skill is Dictionary and skill.has("nivel_desbloqueio"):
 				skill["nivel_desbloqueio"] = 1
-	player._apply_base(old_level)
 	player.upgrades = old_upgrades
-	player.atk += int(old_upgrades.get("atk", 0))
-	player.defense += int(old_upgrades.get("def", 0))
+	player._apply_base(old_level)
 	player.xp = old_xp
 	player.gold = old_gold
 	player.potions = old_potions
@@ -1436,15 +1657,50 @@ var _mode_floor_lookup: Dictionary = {}
 ## Ponto inicial do jogador no layout do modo atual.
 var _mode_start_pos := Vector2.ZERO
 
+## ----- Expansão: regiões, itens, missões e endgame
+var active_region := 0  # 0 = mapa base; 1..6 = regiões (RegionManager)
+var _region_return_pos := Vector2.ZERO
+var _region_nodes: Array = []
+var _region_start_pos := Vector2.ZERO
+var _region_exit_pos := Vector2.ZERO
+var region_unlocked := [true, true, false, false, false, false, false]
+var region_kills: Dictionary = {}
+var landmarks_used: Dictionary = {}
+var region_landmarks: Array = []
+var resource_nodes: Array = []
+var fast_travel := [true, false, false, false, false, false, false]
+var world_bosses_defeated := [false, false, false, false, false, false, false]
+var visited_regions: Dictionary = {}
+var _escort_npc: Dictionary = {}
+## Extras de dungeon: armadilhas, baús e nós temporários dos modos.
+var traps: Array = []
+var dungeon_chests: Array = []
+var _mode_nodes: Array = []
+## Missões: id -> {accepted, progress, done, last_done}
+var quests: Dictionary = {}
+## Endgame
+var tower_infinite := false
+var tower_infinite_best := 1
+var tower_infinite_unlocked := false
+var survival_wave := 0
+var survival_best := 0
+var char_challenges_done: Array = []
+var best_times: Dictionary = {}
+## Recompensas por desempenho no desafio
+var _mode_started_at := 0.0
+var _mode_damage := 0.0
+
 
 func _current_region_music() -> String:
 	match active_mode:
-		"dungeon":
+		"dungeon", "survival":
 			return "dungeon"
 		"tower":
 			return "tower"
-		"arena":
+		"arena", "challenge":
 			return "arena"
+	if active_region > 0 and is_instance_valid(RegionManager):
+		return RegionManager.get_region_music(active_region)
 	return REGION_MUSIC.get(current_region, "field")
 
 
@@ -1455,21 +1711,27 @@ func _set_base_entities_visible(v: bool) -> void:
 
 
 func _begin_mode() -> bool:
-	## Prepara a entrada em dungeon, torre ou arena: guarda a origem e esconde o mapa base.
+	## Prepara a entrada em dungeon, torre, arena, sobrevivência ou desafio:
+	## guarda a origem e esconde o mapa base.
 	if player == null or tiles == null or entities == null:
 		return false
+	if active_region > 0:
+		# veio de uma região: volta ao mapa base antes de abrir o desafio
+		exit_region()
 	if active_mode == "none":
 		_mode_return_pos = player.global_position
 		_previous_region = current_region
 		if not _has_base_map_snapshot:
 			_save_base_map_snapshot()
 	_clear_enemies()
+	_clear_mode_objects()
 	_set_base_entities_visible(false)
 	return true
 
 
 func _end_mode() -> void:
 	## Volta ao mapa base na mesma localização de origem, com o mapa restaurado.
+	_clear_mode_objects()
 	_set_base_entities_visible(true)
 	_restore_base_map_snapshot()
 	_clear_enemies()
@@ -1487,29 +1749,49 @@ func _end_mode() -> void:
 
 
 func _resume_active_mode() -> void:
-	## Continua a partida dentro do modo salvo (dungeon, torre ou arena).
-	if active_mode == "none":
+	## Continua a partida dentro do modo salvo (dungeon, torre, arena, sobrevivência,
+	## desafio individual) ou da região salva.
+	if active_mode == "none" and active_region <= 0:
 		return
 	var mode := active_mode
 	var d := active_dungeon
 	var t := active_tower
 	var w := current_arena_wave
+	var reg := active_region
+	var reg_pos := Vector2.ZERO
+	if player != null:
+		reg_pos = player.global_position
 	active_mode = "none"
 	active_dungeon = -1
 	active_tower = -1
 	current_arena_wave = 0
+	active_region = 0
 	if player != null and _mode_return_pos != Vector2.ZERO:
 		player.global_position = _mode_return_pos
+	if mode == "none":
+		if reg > 0:
+			if player != null and _region_return_pos != Vector2.ZERO:
+				player.global_position = _region_return_pos
+			enter_region(reg, reg_pos)
+		return
 	match mode:
 		"dungeon":
 			if d >= 0:
 				enter_dungeon(d)
 		"tower":
 			if t >= 1:
-				enter_tower(t)
+				if tower_infinite:
+					enter_infinite_tower(t)
+				else:
+					enter_tower(t)
 		"arena":
 			if w >= 1:
 				enter_arena(w)
+		"survival":
+			if survival_wave >= 1:
+				enter_survival(survival_wave)
+		"challenge":
+			enter_hero_challenge()
 
 
 func _cells_to_pos(cell: Vector2i) -> Vector2:
@@ -1643,6 +1925,9 @@ func get_portal_position(region: Vector2i) -> Vector2:
 func give_item(kind: String) -> void:
 	if player == null:
 		return
+	if ItemDB.has_item(kind):
+		add_item(kind, 1)
+		return
 	match kind:
 		"potion":
 			player.potions += 1
@@ -1698,7 +1983,7 @@ func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
 	for i in count:
 		var lvl := min_level + rng.randi_range(0, maxi(0, max_level - min_level))
 		var enemy_name := get_enemy_for_biome(theme)
-		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 260.0), theme)
+		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 260.0), theme, _roll_rarity(lvl))
 
 
 func get_enemy_for_biome(biome: String) -> String:
@@ -1791,6 +2076,7 @@ func _build_dungeon_layout(dungeon_id: int) -> void:
 		var main_boss := spawn_enemy("boss", dungeon_level + 3, _cells_to_pos(exit_cell), theme)
 		main_boss.name = "boss_%d" % dungeon_id
 		boss = main_boss
+	_place_dungeon_extras(dungeon_id, rooms, floor_tile)
 
 
 func _build_tower_layout(level: int) -> void:
@@ -1938,12 +2224,16 @@ func enter_dungeon(dungeon_id: int) -> void:
 	active_dungeon = dungeon_id
 	active_tower = -1
 	current_arena_wave = 0
+	tower_infinite = false
+	survival_wave = 0
 	active_mode = "dungeon"
 	current_region = REGION_DUNGEON
 	dungeon_level = 1 + int(dungeon_id / 2)
 	dungeon_enemies_killed = 0
 	_build_dungeon_layout(dungeon_id)
 	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
 	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("dungeon")
@@ -1982,10 +2272,12 @@ func _complete_dungeon(dungeon_id: int, boss_defeated: bool) -> void:
 		rewards["exp"] = int(rewards["exp"]) + 500
 		give_item("potion")
 	if player != null:
+		rewards["gold"] = int(rewards["gold"]) + _apply_perf_bonus("d%d" % dungeon_id, 75.0, int(rewards["gold"]))
 		player.gold += int(rewards["gold"])
 		player.gain_xp(int(rewards["exp"]))
 		player.stats_changed.emit()
 	_unlock("ach_dungeon")
+	quest_event("dungeon", 1, dungeon_id)
 	dungeon_level = 1
 	active_dungeon = -1
 	exit_dungeon()
@@ -2042,11 +2334,11 @@ func _spawn_tower_enemies(level: int) -> void:
 	var count := tower_enemy_count(level)
 	for i in count:
 		var enemy_name := get_enemy_for_level(lvl)
-		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 240.0))
+		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 240.0), "", _roll_rarity(lvl))
 	# a cada 10 andares, um guardiao elite extra
 	if level % 10 == 0:
 		var elite_kind: String = DUNGEON_MINIBOSS[(level / 10 - 1) % DUNGEON_MINIBOSS.size()]
-		spawn_enemy(elite_kind, mini(20, lvl + 1), _random_floor_pos(_mode_start_pos, 360.0))
+		spawn_enemy(elite_kind, mini(20, lvl + 1), _random_floor_pos(_mode_start_pos, 360.0), "", "elite")
 
 
 func enter_tower(level: int) -> void:
@@ -2057,12 +2349,16 @@ func enter_tower(level: int) -> void:
 	active_tower = level
 	active_dungeon = -1
 	current_arena_wave = 0
+	tower_infinite = false
+	survival_wave = 0
 	active_mode = "tower"
 	current_region = REGION_TOWER
 	_build_tower_layout(level)
 	_spawn_tower_enemies(level)
 	_apply_tower_biome_tints(level)
 	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
 	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("tower")
@@ -2135,14 +2431,18 @@ func enter_arena(wave: int) -> void:
 	current_arena_wave = wave
 	active_dungeon = -1
 	active_tower = -1
+	tower_infinite = false
+	survival_wave = 0
 	active_mode = "arena"
 	current_region = REGION_ARENA
 	_build_arena_layout(wave)
 	var lvl := arena_enemy_level(wave)
 	for enemy_name in _arena_wave_kinds(wave):
-		spawn_enemy(str(enemy_name), lvl, _random_floor_pos(_mode_start_pos, 240.0))
+		spawn_enemy(str(enemy_name), lvl, _random_floor_pos(_mode_start_pos, 240.0), "", _roll_rarity(lvl))
 	_apply_arena_biome_tints(wave)
 	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
 	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("arena")
@@ -2152,6 +2452,7 @@ func exit_tower() -> void:
 	if player == null:
 		return
 	active_tower = -1
+	tower_infinite = false
 	active_mode = "none"
 	_end_mode()
 	if has_node("/root/AudioManager"):
@@ -2181,12 +2482,20 @@ func try_spawn_secret_boss(position: Vector2) -> bool:
 func on_secret_boss_defeated() -> void:
 	var exclusive_items := ["unique_weapon1", "unique_armor1", "secret_talent1"]
 	var dropped_item: String = exclusive_items.pick_random()
-	give_item(dropped_item)
-	emit_signal("toast_event", "Secret boss defeated! Obtained " + dropped_item + "!")
+	add_item(dropped_item, 1)
+	if player != null:
+		player.gold += 500
+		player.gain_xp(800)
+		player.stats_changed.emit()
+	_unlock("ach_secret")
+	quest_event("boss", 1, "secret")
+	emit_signal("toast_event", Loc.t("secret_boss_defeated", [ItemDB.display_name(dropped_item, Loc.lang)]))
+	SaveManager.save_game(build_save())
 
 
 func start_post_game() -> void:
 	is_post_game = true
+	tower_infinite_unlocked = true
 	tower_levels_unlocked = []
 	for i in range(TOWER_TOTAL):
 		tower_levels_unlocked.append(1)
@@ -2201,11 +2510,1261 @@ func start_post_game() -> void:
 				skill["nivel_desbloqueio"] = 1
 		player.stats_changed.emit()
 		SaveManager.save_game(build_save())
-	emit_signal("toast_event", "Post-game content unlocked! New challenges available.")
+	emit_signal("toast_event", Loc.t("postgame_on"))
 
 
 func exit_post_game() -> void:
 	is_post_game = false
 	if player != null:
 		_load_region_map(get_region_from_position(player.global_position))
-	emit_signal("toast_event", "Returning to world map.")
+	emit_signal("toast_event", Loc.t("region_return"))
+
+
+# ======================================================================
+# EXPANSÃO — FASE 01/03: regiões jogáveis, marcos, recursos e RegionManager
+# ======================================================================
+func _connect_region_manager() -> void:
+	if not is_instance_valid(RegionManager):
+		return
+	if not RegionManager.spawn_enemy_requested.is_connected(_on_rm_spawn_enemy):
+		RegionManager.spawn_enemy_requested.connect(_on_rm_spawn_enemy)
+	if not RegionManager.resource_spawn_requested.is_connected(_on_rm_resource):
+		RegionManager.resource_spawn_requested.connect(_on_rm_resource)
+	if not RegionManager.toast_requested.is_connected(_on_rm_toast):
+		RegionManager.toast_requested.connect(_on_rm_toast)
+
+
+func _sync_region_manager() -> void:
+	if not is_instance_valid(RegionManager):
+		return
+	RegionManager.current_region = active_region
+	for i in range(RegionManager.region_unlocked.size()):
+		RegionManager.region_unlocked[i] = is_region_unlocked(i)
+
+
+func _on_rm_spawn_enemy(enemy_name: String, level: int, _position: Vector2) -> void:
+	if active_region <= 0 or active_mode != "none" or entities == null or player == null:
+		return
+	var aliases := {"deer": "wolf", "goat": "goblin", "bandit": "orc", "fox": "spider"}
+	var kind := str(aliases.get(enemy_name, enemy_name))
+	if not Enemy.ANIM_CELL.has(kind):
+		kind = "slime"
+	var lvl := clampi(level + active_region, 1, 20)
+	spawn_enemy(kind, lvl, _random_floor_pos(player.global_position, 240.0), region_theme(active_region), _roll_rarity(lvl))
+
+
+func _on_rm_resource(res_type: String, count: int) -> void:
+	if active_region <= 0 or active_mode != "none" or entities == null or player == null:
+		return
+	var item := _rm_resource_item(res_type)
+	for i in maxi(1, count):
+		_spawn_resource_node(item, _random_floor_pos(player.global_position, 160.0))
+
+
+func _on_rm_toast(text: String) -> void:
+	if active_region > 0:
+		emit_signal("toast_event", text)
+
+
+func _rm_resource_item(res_type: String) -> String:
+	match res_type:
+		"wood", "stone", "iron_ore", "copper_ore", "sand", "mud", "ice_shard", "gold":
+			return res_type
+		"rock":
+			return "stone"
+		"herb1", "herb2", "herb3", "herb4", "herb5":
+			return res_type
+		"grass", "seed":
+			return "herb1"
+	return str(REGION_RESOURCES.get(active_region, ["herb1"])[0])
+
+
+func region_theme(region_id: int) -> String:
+	return str(REGION_BIOME.get(region_id, "plains"))
+
+
+func is_region_unlocked(region_id: int) -> bool:
+	return region_id >= 0 and region_id < region_unlocked.size() and bool(region_unlocked[region_id])
+
+
+func _all_regions_visited() -> bool:
+	for i in range(1, REGION_TOTAL + 1):
+		if not visited_regions.has(i):
+			return false
+	return true
+
+
+func _region_const_for(region_id: int) -> Vector2i:
+	match region_id:
+		1:
+			return REGION_FOREST
+		2:
+			return REGION_PLAINS
+		3:
+			return REGION_MOUNTAINS
+		4:
+			return REGION_DESERT
+		5:
+			return REGION_ICE
+		6:
+			return REGION_SWAMP
+	return REGION_BASE
+
+
+func _region_floor_main(region_id: int) -> int:
+	return int(REGION_FLOOR.get(region_id, 1))
+
+
+func _region_floor_alt(region_id: int) -> int:
+	return int(REGION_FLOOR_ALT.get(region_id, 0))
+
+
+func _region_exit_cell() -> Vector2i:
+	return Vector2i(32, 41)
+
+
+func _region_start_cell() -> Vector2i:
+	return Vector2i(32, 36)
+
+
+## Sorteia uma célula de chão da região longe do início, da saída, dos marcos e dos outros usos.
+func _region_random_cell_away(away_from_start: float, away_between: float) -> Vector2i:
+	var start_px := _cells_to_pos(_region_start_cell())
+	var exit_px := _cells_to_pos(_region_exit_cell())
+	for attempt in range(240):
+		var c := Vector2i(rng.randi_range(3, MAP_W - 4), rng.randi_range(3, MAP_H - 4))
+		if not _mode_floor_lookup.has(c):
+			continue
+		var p := _cells_to_pos(c)
+		if p.distance_to(start_px) < away_from_start * TILE:
+			continue
+		if p.distance_to(exit_px) < 3.5 * TILE:
+			continue
+		var ok := true
+		for lm in region_landmarks:
+			if p.distance_to(lm["pos"]) < away_between * TILE:
+				ok = false
+				break
+		if not ok:
+			continue
+		for rn in resource_nodes:
+			if p.distance_to(rn["pos"]) < 1.6 * TILE:
+				ok = false
+				break
+		if not ok:
+			continue
+		return c
+	return Vector2i(rng.randi_range(4, MAP_W - 5), rng.randi_range(4, MAP_H - 5))
+
+
+func _make_world_label(parent: Node2D, text: String, y_offset: float) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.position = Vector2(-95.0, y_offset)
+	lbl.size = Vector2(190.0, 18.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0))
+	lbl.add_theme_constant_override("outline_size", 4)
+	parent.add_child(lbl)
+	return lbl
+
+
+func _region_add_prop(tex_path: String, pos: Vector2, radius: float, scale_val: float, cell: Vector2i) -> void:
+	var body := StaticBody2D.new()
+	body.position = pos
+	body.z_index = 1
+	var spr := Sprite2D.new()
+	if ResourceLoader.exists(tex_path):
+		spr.texture = load(tex_path)
+	spr.scale = Vector2(scale_val, scale_val)
+	body.add_child(spr)
+	var col := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	col.shape = shape
+	body.add_child(col)
+	entities.add_child(body)
+	_region_nodes.append(body)
+	_mode_floor_lookup.erase(cell)
+	_mode_floor_cells.erase(cell)
+
+
+func _region_add_npc_marker(npc_type: String, pos: Vector2) -> void:
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	_add_sprite_texture("res://assets/sprites/objects/npc_merchant.png", Vector2.ZERO, 1.0, node)
+	var kind := npc_type.capitalize()
+	_make_world_label(node, kind, -60.0)
+	entities.add_child(node)
+	_region_nodes.append(node)
+	var c := Vector2i(int(pos.x / TILE), int(pos.y / TILE))
+	_mode_floor_lookup.erase(c)
+	_mode_floor_cells.erase(c)
+
+
+func _resource_name(item: String) -> String:
+	if item == "gold":
+		return Loc.t("gold")
+	return ItemDB.display_name(item, Loc.lang)
+
+
+func _resource_visual(item: String) -> Array:
+	match item:
+		"wood":
+			return ["res://assets/sprites/objects/tree.png", 0.7, Color(1.0, 1.0, 1.0)]
+		"stone", "iron_ore", "copper_ore", "sand", "mud":
+			return ["res://assets/sprites/objects/rock.png", 0.7, Color(1.0, 1.0, 1.0)]
+		"gold":
+			return ["res://assets/icons/items/crystal.png", 0.5, Color(1.0, 0.85, 0.3)]
+	return ["res://assets/icons/items/crystal.png", 0.45, Color(0.55, 1.0, 0.6)]
+
+
+func _spawn_resource_node(item: String, pos: Vector2) -> void:
+	if entities == null:
+		return
+	var visual := _resource_visual(item)
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	var spr := Sprite2D.new()
+	if ResourceLoader.exists(str(visual[0])):
+		spr.texture = load(str(visual[0]))
+	var sc := float(visual[1])
+	spr.scale = Vector2(sc, sc)
+	spr.modulate = visual[2]
+	node.add_child(spr)
+	entities.add_child(node)
+	_region_nodes.append(node)
+	resource_nodes.append({"pos": pos, "item": item, "node": node, "ready": true, "respawn": 0.0})
+
+
+func _update_resources(delta: float) -> void:
+	for rn in resource_nodes:
+		if bool(rn["ready"]):
+			continue
+		rn["respawn"] = float(rn["respawn"]) - delta
+		if float(rn["respawn"]) <= 0.0:
+			rn["ready"] = true
+			var node = rn.get("node")
+			if node != null and is_instance_valid(node):
+				node.visible = true
+
+
+func _gather_resource(i: int) -> void:
+	if i < 0 or i >= resource_nodes.size():
+		return
+	var rn: Dictionary = resource_nodes[i]
+	if not bool(rn["ready"]):
+		return
+	var item := str(rn["item"])
+	var amount := 1 + (1 if rng.randf() < 0.25 else 0)
+	rn["ready"] = false
+	rn["respawn"] = 45.0
+	var node = rn.get("node")
+	if node != null and is_instance_valid(node):
+		node.visible = false
+	if item == "gold":
+		player.gold += 25 * amount
+	else:
+		add_item(item, amount)
+	toast_loc("res_gather", [_resource_name(item), amount])
+	spawn_particles(rn["pos"], 10, Color(0.7, 1.0, 0.7), 110.0, 0.3)
+	AudioManager.play_sfx("coin")
+	player.stats_changed.emit()
+	SaveManager.save_game(build_save())
+
+
+func _place_landmark(kind: String, pos: Vector2) -> void:
+	var tex := "res://assets/sprites/structures/portal_energy.png"
+	var sc := 0.7
+	var mod := Color(1.0, 1.0, 1.0)
+	match kind:
+		"town":
+			tex = "res://assets/sprites/structures/market.png"
+			sc = 0.55
+		"temple":
+			tex = "res://assets/sprites/objects/shrine.png"
+			sc = 1.0
+		"gate":
+			tex = "res://assets/sprites/structures/dungeon_portal.png"
+			sc = 0.5
+		"cave":
+			tex = "res://assets/sprites/objects/rock.png"
+			sc = 1.7
+		"ruin":
+			tex = "res://assets/sprites/structures/ranking_obelisk.png"
+			sc = 0.55
+		"secret":
+			tex = "res://assets/sprites/structures/portal_energy.png"
+			sc = 0.7
+			mod = Color(0.85, 0.6, 1.0)
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	var spr := _add_sprite_texture(tex, Vector2.ZERO, sc, node)
+	spr.modulate = mod
+	_make_world_label(node, Loc.t(str(LANDMARK_NAMES.get(kind, "lm_town"))), -78.0)
+	entities.add_child(node)
+	_region_nodes.append(node)
+	region_landmarks.append({"kind": kind, "pos": pos, "node": node, "label": Loc.t(str(LANDMARK_NAMES.get(kind, "lm_town"))), "used": false})
+
+
+func _use_landmark(i: int) -> void:
+	if i < 0 or i >= region_landmarks.size() or player == null:
+		return
+	var lm: Dictionary = region_landmarks[i]
+	var kind := str(lm["kind"])
+	var key := "%d:%s" % [active_region, kind]
+	match kind:
+		"town":
+			player.heal(player.max_hp)
+			player.sp = player.max_sp
+			player.mp = player.max_mp
+			player.stats_changed.emit()
+			if not landmarks_used.has(key):
+				landmarks_used[key] = true
+				player.potions += 1
+				toast_loc("lm_town_gift")
+			else:
+				toast_loc("lm_town_rest")
+			AudioManager.play_sfx("levelup")
+			SaveManager.save_game(build_save())
+		"temple":
+			player.heal(player.max_hp)
+			player.sp = player.max_sp
+			player.mp = player.max_mp
+			if not landmarks_used.has(key):
+				landmarks_used[key] = true
+				fast_travel[active_region] = true
+				player.gain_xp(50)
+				toast_loc("lm_temple_first", [Loc.t("region_%d" % active_region)])
+				quest_event("temple", 1, active_region)
+				AudioManager.play_sfx("levelup")
+				_spawn_fx_ring(lm["pos"], 120.0, Color(0.5, 0.9, 1.0), 0.5)
+				SaveManager.save_game(build_save())
+			else:
+				toast_loc("lm_temple_rest")
+			player.stats_changed.emit()
+		"cave":
+			if bool(lm["used"]):
+				toast_loc("lm_done")
+				return
+			lm["used"] = true
+			region_landmarks[i] = lm
+			var biome := region_theme(active_region)
+			for k in 3 + active_region % 2:
+				var lvl := 2 + active_region
+				spawn_enemy(get_enemy_for_biome(biome), lvl, _random_floor_pos(lm["pos"], 120.0), biome, _roll_rarity(lvl))
+			toast_loc("lm_cave_warn")
+			quest_event("cave", 1, active_region)
+			AudioManager.play_sfx("hurt")
+			start_shake(4.0, 0.2)
+		"ruin":
+			if bool(lm["used"]):
+				toast_loc("lm_done")
+				return
+			lm["used"] = true
+			region_landmarks[i] = lm
+			var gold := 40 + active_region * 25
+			player.gold += gold
+			var mat := str(ItemDB.REGION_MATERIALS.get(active_region, "monster_fang"))
+			add_item(mat, 2)
+			toast_loc("lm_ruin_loot", [gold, ItemDB.display_name(mat, Loc.lang)])
+			quest_event("ruin", 1, active_region)
+			AudioManager.play_sfx("coin")
+			player.stats_changed.emit()
+			SaveManager.save_game(build_save())
+		"secret":
+			if bool(lm["used"]):
+				toast_loc("lm_done")
+				return
+			lm["used"] = true
+			region_landmarks[i] = lm
+			if secret_bosses_defeated >= SECRET_BOSS_TOTAL:
+				toast_loc("lm_secret_none")
+				return
+			if try_spawn_secret_boss(lm["pos"] + Vector2(0.0, 110.0)):
+				toast_loc("lm_secret_spawn")
+				AudioManager.play_sfx("skill")
+				start_shake(6.0, 0.3)
+				_spawn_fx_ring(lm["pos"], 150.0, Color(0.75, 0.4, 1.0), 0.5)
+		"gate":
+			var did := active_region - 1
+			if not is_dungeon_unlocked(did):
+				toast_loc("lm_gate_locked")
+				AudioManager.play_sfx("ui")
+				return
+			toast_loc("lm_gate_enter", [did + 1])
+			exit_region()
+			enter_dungeon(did)
+
+
+func _build_region_layout(region_id: int) -> void:
+	_clear_region_objects()
+	rng.seed = map_seed + region_id * 9001
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
+	var floor_main := _region_floor_main(region_id)
+	var floor_alt := _region_floor_alt(region_id)
+	var wall_tile := 4 if region_id == 5 else 5
+	# piso do bioma e borda fechada
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			var idx := floor_main
+			if rng.randf() < 0.14:
+				idx = floor_alt
+			if x == 0 or y == 0 or x == MAP_W - 1 or y == MAP_H - 1:
+				_set_tile(x, y, wall_tile)
+			else:
+				_set_tile(x, y, idx)
+				_mode_floor_lookup[Vector2i(x, y)] = true
+				_mode_floor_cells.append(Vector2i(x, y))
+	# lagos / obstáculos de água
+	var ponds := 2 + region_id % 2
+	for i in ponds:
+		var cx := rng.randi_range(8, MAP_W - 9)
+		var cy := rng.randi_range(8, MAP_H - 9)
+		if Vector2(cx, cy).distance_to(Vector2(32.0, 40.0)) < 12.0:
+			continue
+		var rx := rng.randi_range(3, 5)
+		var ry := rng.randi_range(2, 4)
+		for y in range(cy - ry, cy + ry + 1):
+			for x in range(cx - rx, cx + rx + 1):
+				var dx := float(x - cx) / float(rx)
+				var dy := float(y - cy) / float(ry)
+				if dx * dx + dy * dy <= 1.0 and x > 1 and y > 1 and x < MAP_W - 2 and y < MAP_H - 2:
+					_set_block(x, y, 3)
+	# início e portal de saída garantidos
+	var start_cell := _region_start_cell()
+	var exit_cell := _region_exit_cell()
+	for c in [start_cell, exit_cell, Vector2i(32, 40)]:
+		_set_floor(c.x, c.y, floor_main)
+	_region_start_pos = _cells_to_pos(start_cell)
+	_region_exit_pos = _cells_to_pos(exit_cell)
+	var portal := _add_sprite_texture("res://assets/sprites/structures/portal_energy.png", Vector2.ZERO, 0.7, null)
+	var portal_node := Node2D.new()
+	portal_node.position = _region_exit_pos
+	portal_node.z_index = 1
+	portal.position = Vector2.ZERO
+	portal_node.add_child(portal)
+	_make_world_label(portal_node, Loc.t("portal_to", [Loc.t("region_base")]), -58.0)
+	entities.add_child(portal_node)
+	_region_nodes.append(portal_node)
+	# vegetação e pedras decorativas (obstáculos com colisão) dão vida ao bioma
+	var tree_chance := 0.62
+	match region_id:
+		3, 4:
+			tree_chance = 0.22
+		5:
+			tree_chance = 0.12
+		6:
+			tree_chance = 0.48
+	var deco_count := 30 + region_id * 2
+	for i in deco_count:
+		var dcell := _region_random_cell_away(7.0, 4.0)
+		if not _mode_floor_lookup.has(dcell):
+			continue
+		var dpos := _cells_to_pos(dcell)
+		if rng.randf() < tree_chance:
+			_region_add_prop("res://assets/sprites/objects/tree.png", dpos, 16.0, rng.randf_range(0.75, 1.0), dcell)
+		else:
+			_region_add_prop("res://assets/sprites/objects/rock.png", dpos, 18.0, rng.randf_range(0.7, 1.05), dcell)
+	# marcos da região: vila, templo, portal de masmorra, caverna, ruínas e área secreta
+	for kind in LANDMARK_KINDS:
+		var cell := _region_random_cell_away(8.0, 5.0)
+		_place_landmark(str(kind), _cells_to_pos(cell))
+	# spawns de bioma do RegionManager (árvores, rochas, NPCs e recursos)
+	_sync_region_manager()
+	RegionManager._load_region_map(region_id)
+	for sp in RegionManager.last_biome_spawns:
+		var kind := str(sp.get("kind", ""))
+		var cell := _region_random_cell_away(6.0, 3.0)
+		var pos := _cells_to_pos(cell)
+		match kind:
+			"tree":
+				_region_add_prop("res://assets/sprites/objects/tree.png", pos, 16.0, 0.9, cell)
+			"rock":
+				_region_add_prop("res://assets/sprites/objects/rock.png", pos, 20.0, 0.9, cell)
+			"resource":
+				_spawn_resource_node(_rm_resource_item(str(sp.get("type", "herb1"))), pos)
+			"npc":
+				_region_add_npc_marker(str(sp.get("type", "merchant")), pos)
+	# recursos garantidos de coleta (renováveis)
+	var pool: Array = REGION_RESOURCES.get(region_id, ["herb1"])
+	for i in 6:
+		var item := str(pool[i % pool.size()])
+		_spawn_resource_node(item, _cells_to_pos(_region_random_cell_away(6.0, 3.0)))
+	# viajante perdido (missão de escolta)
+	if _escort_quest_active():
+		_spawn_escort_npc()
+	# inimigos da região e chefe mundial
+	var biome := region_theme(region_id)
+	var lvl := 1 + region_id
+	var count := 8 + region_id * 2
+	for i in count:
+		var enemy_name := get_enemy_for_biome(biome)
+		spawn_enemy(enemy_name, lvl, _random_floor_pos(_region_start_pos, 300.0), biome, _roll_rarity(lvl))
+	if region_id < world_bosses_defeated.size() and not bool(world_bosses_defeated[region_id]):
+		var wb_kind := str(REGION_WORLD_BOSS.get(region_id, "troll"))
+		var wb := spawn_enemy(wb_kind, lvl + 3, _random_floor_pos(_region_start_pos, 520.0), biome)
+		wb.is_boss = true
+		wb.name = "worldboss_%d" % region_id
+
+
+func enter_region(region_id: int, keep_pos: Vector2 = Vector2.ZERO) -> bool:
+	## Entra em uma região jogável (1..6). O mapa base é guardado e restaurado ao sair.
+	if region_id < 1 or region_id > REGION_TOTAL or not is_region_unlocked(region_id):
+		return false
+	if player == null or tiles == null or entities == null:
+		return false
+	if active_mode != "none":
+		abandon_active_mode()
+	if active_region > 0:
+		_exit_region_internal(false)
+	if not _has_base_map_snapshot:
+		_save_base_map_snapshot()
+	_region_return_pos = player.global_position
+	_clear_enemies()
+	_set_base_entities_visible(false)
+	active_region = region_id
+	current_region = _region_const_for(region_id)
+	_build_region_layout(region_id)
+	player.global_position = _region_start_pos
+	if keep_pos != Vector2.ZERO:
+		var kc := Vector2i(int(keep_pos.x / TILE), int(keep_pos.y / TILE))
+		if _mode_floor_lookup.has(kc):
+			player.global_position = _cells_to_pos(kc)
+	visited_regions[region_id] = true
+	AudioManager.play_music(_current_region_music())
+	toast_loc("region_enter", [Loc.t("region_%d" % region_id)])
+	quest_event("explore", 1, region_id)
+	AudioManager.play_sfx("ui")
+	if _all_regions_visited():
+		_unlock("ach_traveler")
+	SaveManager.save_game(build_save())
+	return true
+
+
+func exit_region() -> void:
+	_exit_region_internal(true)
+
+
+func _exit_region_internal(show_toast: bool) -> void:
+	if active_region <= 0:
+		return
+	_clear_region_objects()
+	_clear_enemies()
+	_set_base_entities_visible(true)
+	_restore_base_map_snapshot()
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
+	active_region = 0
+	current_region = REGION_BASE
+	if is_instance_valid(RegionManager):
+		RegionManager.current_region = 0
+	if player != null:
+		if _region_return_pos != Vector2.ZERO:
+			player.global_position = _region_return_pos
+		else:
+			player.global_position = cell_center(SPAWN_TILE.x, SPAWN_TILE.y)
+	_region_return_pos = Vector2.ZERO
+	if entities != null:
+		_spawn_enemies()
+	AudioManager.play_music(_current_region_music())
+	if show_toast:
+		toast_loc("region_return")
+		AudioManager.play_sfx("ui")
+		SaveManager.save_game(build_save())
+
+
+func _clear_region_objects() -> void:
+	for n in _region_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_region_nodes.clear()
+	region_landmarks.clear()
+	resource_nodes.clear()
+	_escort_npc = {}
+
+
+func travel_to_region(region_id: int) -> bool:
+	## Viagem rápida pelo mapa do mundo. Região 0 = voltar ao pátio.
+	if region_id == 0:
+		if active_region > 0:
+			exit_region()
+		return true
+	if active_region == region_id:
+		return false
+	if not is_region_unlocked(region_id) or not bool(fast_travel[region_id]):
+		return false
+	if active_mode != "none":
+		abandon_active_mode()
+	return enter_region(region_id)
+
+
+func unlock_region(region_id: int) -> bool:
+	if region_id < 1 or region_id > REGION_TOTAL or is_region_unlocked(region_id):
+		return false
+	while region_unlocked.size() <= region_id:
+		region_unlocked.append(false)
+	region_unlocked[region_id] = true
+	if is_instance_valid(RegionManager):
+		RegionManager.unlock_region(region_id)
+	toast_loc("region_unlock", [Loc.t("region_%d" % region_id)])
+	AudioManager.play_sfx("levelup")
+	SaveManager.save_game(build_save())
+	return true
+
+
+func _register_region_kill(region_id: int) -> void:
+	region_kills[region_id] = int(region_kills.get(region_id, 0)) + 1
+	var k := int(region_kills[region_id])
+	if k == REGION_KILLS_TO_UNLOCK and region_id < REGION_TOTAL and not is_region_unlocked(region_id + 1):
+		unlock_region(region_id + 1)
+
+
+func _on_world_boss_defeated(ename: String) -> void:
+	var rid := int(ename.trim_prefix("worldboss_"))
+	if rid >= 0 and rid < world_bosses_defeated.size():
+		world_bosses_defeated[rid] = true
+	var gold := 150 + rid * 40
+	var xp := 250 + rid * 60
+	var mat := str(ItemDB.REGION_MATERIALS.get(rid, "monster_fang"))
+	add_item(mat, 3)
+	if rng.randf() < 0.5:
+		add_item("elixir", 1)
+	if player != null:
+		player.gold += gold
+		player.gain_xp(xp)
+		player.stats_changed.emit()
+	_unlock("ach_world_boss")
+	quest_event("boss", 1, "world")
+	toast_loc("worldboss_defeated", [gold, xp, ItemDB.display_name(mat, Loc.lang)])
+	AudioManager.play_sfx("victory")
+	SaveManager.save_game(build_save())
+
+
+func _roll_rarity(lvl: int) -> String:
+	var r := rng.randf()
+	if r < 0.03 + lvl * 0.003:
+		return "rare"
+	if r < 0.16 + lvl * 0.006:
+		return "elite"
+	return "normal"
+
+
+func _maybe_drop_material(e: Enemy) -> void:
+	if player == null or rng.randf() >= 0.24:
+		return
+	var region_key := active_region if active_region > 0 else 0
+	if active_dungeon >= 0:
+		region_key = 0
+	var mat := str(ItemDB.REGION_MATERIALS.get(region_key, "monster_fang"))
+	if active_region > 0 and rng.randf() < 0.35:
+		var pool: Array = REGION_RESOURCES.get(active_region, [])
+		if not pool.is_empty():
+			mat = str(pool[rng.randi_range(0, pool.size() - 1)])
+	if add_item(mat, 1):
+		emit_signal("toast_event", Loc.t("item_gained", [ItemDB.display_name(mat, Loc.lang)]))
+	if e.rarity == "rare" and rng.randf() < 0.25:
+		add_item("elixir", 1)
+
+
+# ======================================================================
+# EXPANSÃO — FASE 05: itens, equipamentos, forja e missões
+# ======================================================================
+func add_item(id: String, count: int = 1) -> bool:
+	if player == null or count <= 0 or not ItemDB.has_item(id):
+		return false
+	player.add_item(id, count)
+	quest_event("collect", count, id)
+	player.stats_changed.emit()
+	return true
+
+
+func equip_item(id: String) -> bool:
+	if player == null or not player.equip_item(id):
+		return false
+	emit_signal("toast_event", Loc.t("equip_done", [ItemDB.display_name(id, Loc.lang)]))
+	_unlock("ach_equipped")
+	quest_event("equip", 1, id)
+	AudioManager.play_sfx("coin")
+	SaveManager.save_game(build_save())
+	return true
+
+
+func unequip_item(slot: String) -> bool:
+	if player == null or not player.unequip_slot(slot):
+		return false
+	emit_signal("toast_event", Loc.t("unequip_done", [Loc.t("slot_%s" % slot)]))
+	SaveManager.save_game(build_save())
+	return true
+
+
+func use_item(id: String) -> bool:
+	if player == null or not player.use_consumable(id):
+		return false
+	emit_signal("toast_event", Loc.t("item_used", [ItemDB.display_name(id, Loc.lang)]))
+	SaveManager.save_game(build_save())
+	return true
+
+
+func can_craft(id: String) -> bool:
+	var r := ItemDB.recipe(id)
+	if r.is_empty() or player == null:
+		return false
+	if player.gold < int(r.get("gold", 0)):
+		return false
+	var need: Dictionary = r.get("need", {})
+	for mid in need:
+		if player.item_count(str(mid)) < int(need[mid]):
+			return false
+	return true
+
+
+func craft_item(id: String) -> bool:
+	if not can_craft(id):
+		emit_signal("toast_event", Loc.t("craft_missing"))
+		AudioManager.play_sfx("ui")
+		return false
+	var r := ItemDB.recipe(id)
+	player.gold -= int(r.get("gold", 0))
+	var need: Dictionary = r.get("need", {})
+	for mid in need:
+		player.remove_item(str(mid), int(need[mid]))
+	var qty := ItemDB.recipe_yield(id)
+	player.add_item(id, qty)
+	emit_signal("toast_event", Loc.t("crafted", [ItemDB.display_name(id, Loc.lang)]))
+	_unlock("ach_crafter")
+	quest_event("craft", qty, id)
+	AudioManager.play_sfx("coin")
+	player.stats_changed.emit()
+	SaveManager.save_game(build_save())
+	return true
+
+
+func quest_status(id: String) -> int:
+	## 0 = disponível, 1 = em andamento, 2 = concluída (ou em recarga), 3 = bloqueada
+	if not QuestDB.has_quest(id):
+		return 3
+	var e: Dictionary = quests.get(id, {})
+	if bool(e.get("done", false)):
+		var repeat := QuestDB.repeat_seconds(id)
+		if repeat > 0:
+			var elapsed := int(Time.get_unix_time_from_system()) - int(e.get("last_done", 0))
+			if elapsed >= repeat:
+				return 0
+		return 2
+	if bool(e.get("accepted", false)):
+		return 1
+	var req := str(QuestDB.get_quest(id).get("requires", ""))
+	if req != "" and not quest_is_done(req):
+		return 3
+	return 0
+
+
+func quest_is_done(id: String) -> bool:
+	return bool((quests.get(id, {}) as Dictionary).get("done", false))
+
+
+func quest_progress(id: String) -> int:
+	return int((quests.get(id, {}) as Dictionary).get("progress", 0))
+
+
+func quest_cooldown_left(id: String) -> int:
+	var e: Dictionary = quests.get(id, {})
+	if not bool(e.get("done", false)):
+		return 0
+	var repeat := QuestDB.repeat_seconds(id)
+	if repeat <= 0:
+		return 0
+	return maxi(0, repeat - (int(Time.get_unix_time_from_system()) - int(e.get("last_done", 0))))
+
+
+func active_quest_ids() -> Array:
+	var out: Array = []
+	for id in QuestDB.ORDER:
+		if quest_status(id) == 1:
+			out.append(id)
+	return out
+
+
+func accept_new_quest(id: String) -> bool:
+	if quest_status(id) != 0:
+		return false
+	var prev_last := int((quests.get(id, {}) as Dictionary).get("last_done", 0))
+	quests[id] = {"accepted": true, "progress": 0, "done": false, "last_done": prev_last}
+	emit_signal("toast_event", Loc.t("quest_accept_done", [QuestDB.title(id, Loc.lang)]))
+	AudioManager.play_sfx("ui")
+	if str(QuestDB.get_quest(id).get("event", "")) == "escort" and active_region > 0 and active_mode == "none":
+		_spawn_escort_npc()
+	SaveManager.save_game(build_save())
+	return true
+
+
+func quest_event(event: String, amount: int = 1, filter_value = null) -> void:
+	for id in QuestDB.ORDER:
+		if quest_status(id) != 1:
+			continue
+		var q := QuestDB.get_quest(id)
+		if str(q.get("event", "")) != event:
+			continue
+		var qf = q.get("filter", null)
+		if qf != null:
+			if filter_value == null or str(qf) != str(filter_value):
+				continue
+		var e: Dictionary = quests[id]
+		var target := int(q.get("target", 1))
+		e["progress"] = mini(target, int(e.get("progress", 0)) + amount)
+		if int(e["progress"]) >= target:
+			_complete_quest(id)
+
+
+func _complete_quest(id: String) -> void:
+	if not quests.has(id):
+		return
+	var e: Dictionary = quests[id]
+	e["done"] = true
+	e["accepted"] = false
+	e["last_done"] = int(Time.get_unix_time_from_system())
+	var q := QuestDB.get_quest(id)
+	var rew: Dictionary = q.get("reward", {})
+	if player != null:
+		player.gold += int(rew.get("gold", 0))
+		player.gain_xp(int(rew.get("xp", 0)))
+		var items: Dictionary = rew.get("items", {})
+		for iid in items:
+			add_item(str(iid), int(items[iid]))
+		player.stats_changed.emit()
+	emit_signal("toast_event", Loc.t("quest_complete", [QuestDB.title(id, Loc.lang)]))
+	AudioManager.play_sfx("levelup")
+	SaveManager.save_game(build_save())
+
+
+# ----- escolta
+func _escort_quest_active() -> bool:
+	for id in QuestDB.ORDER:
+		if str(QuestDB.get_quest(id).get("event", "")) == "escort" and quest_status(id) == 1:
+			return true
+	return false
+
+
+func _spawn_escort_npc() -> void:
+	if active_region <= 0 or active_mode != "none" or player == null or entities == null:
+		return
+	if not _escort_npc.is_empty() and is_instance_valid(_escort_npc.get("node")):
+		return
+	var cell := _region_random_cell_away(6.0, 4.0)
+	var pos := _cells_to_pos(cell)
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	_add_sprite_texture("res://assets/sprites/objects/npc_merchant.png", Vector2.ZERO, 1.0, node)
+	_make_world_label(node, Loc.t("escort_npc"), -60.0)
+	entities.add_child(node)
+	_region_nodes.append(node)
+	_escort_npc = {"node": node, "pos": pos, "following": false}
+
+
+func _start_escort() -> void:
+	if _escort_npc.is_empty() or not is_instance_valid(_escort_npc.get("node")):
+		return
+	_escort_npc["following"] = true
+	toast_loc("escort_started")
+	AudioManager.play_sfx("ui")
+
+
+func _update_escort(delta: float) -> void:
+	if _escort_npc.is_empty():
+		return
+	var node = _escort_npc.get("node")
+	if node == null or not is_instance_valid(node):
+		_escort_npc = {}
+		return
+	_escort_npc["pos"] = node.global_position
+	if not bool(_escort_npc.get("following", false)):
+		return
+	if player == null or player.dead:
+		return
+	var target := player.global_position + Vector2(-46.0, 20.0)
+	if node.global_position.distance_to(target) > 18.0:
+		node.global_position = node.global_position.move_toward(target, maxf(120.0, player.move_speed * 0.95) * delta)
+	if player.global_position.distance_to(_region_exit_pos) < 105.0:
+		var pos: Vector2 = node.global_position
+		node.queue_free()
+		_escort_npc = {}
+		spawn_particles(pos, 18, Color(0.6, 0.9, 1.0), 150.0, 0.4)
+		toast_loc("escort_done")
+		quest_event("escort", 1)
+
+
+# ======================================================================
+# EXPANSÃO — FASE 04/06: armadilhas, baús de dungeon, torre infinita,
+# sobrevivência, desafio individual, chefes secretos/mundiais e desempenho
+# ======================================================================
+func _make_mode_sprite(tex_path: String, pos: Vector2, scale_val: float) -> Node2D:
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 1
+	_add_sprite_texture(tex_path, Vector2.ZERO, scale_val, node)
+	entities.add_child(node)
+	_mode_nodes.append(node)
+	return node
+
+
+func _make_trap_node(pos: Vector2) -> Node2D:
+	var node := Node2D.new()
+	node.position = pos
+	node.z_index = 0
+	for i in 3:
+		var poly := Polygon2D.new()
+		var x := (float(i) - 1.0) * 13.0
+		poly.polygon = PackedVector2Array([Vector2(x - 6.0, 12.0), Vector2(x, -10.0), Vector2(x + 6.0, 12.0)])
+		poly.color = Color(0.62, 0.2, 0.2, 0.92)
+		node.add_child(poly)
+	entities.add_child(node)
+	_mode_nodes.append(node)
+	return node
+
+
+func _clear_mode_objects() -> void:
+	for n in _mode_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_mode_nodes.clear()
+	traps.clear()
+	dungeon_chests.clear()
+
+
+func _place_dungeon_extras(dungeon_id: int, rooms: Array, _floor_tile: int) -> void:
+	dungeon_chests.clear()
+	traps.clear()
+	if entities == null:
+		return
+	# baús em duas salas do meio (nunca a primeira nem a última)
+	if rooms.size() >= 4:
+		for pi in [1, rooms.size() - 2]:
+			var room: Dictionary = rooms[pi]
+			var cell := Vector2i(int(room["x"]) + 1, int(room["y"]) + 1)
+			if not _mode_floor_lookup.has(cell):
+				cell = _room_center(room)
+			var pos := _cells_to_pos(cell)
+			var node := _make_mode_sprite("res://assets/sprites/objects/chest.png", pos, 0.8)
+			dungeon_chests.append({"pos": pos, "opened": false, "node": node})
+	# armadilhas de espinhos: 3 a 5 por dungeon, longe da entrada e dos baús
+	var trap_count := 3 + dungeon_id % 3
+	var guard := 0
+	while traps.size() < trap_count and guard < 160:
+		guard += 1
+		var pos := _random_floor_pos(_mode_start_pos, 220.0)
+		var ok := true
+		for t in traps:
+			if pos.distance_to(t["pos"]) < 220.0:
+				ok = false
+				break
+		if ok:
+			for c in dungeon_chests:
+				if pos.distance_to(c["pos"]) < 150.0:
+					ok = false
+					break
+		if not ok:
+			continue
+		traps.append({"pos": pos, "node": _make_trap_node(pos), "cd": 0.0})
+
+
+func _update_traps(delta: float) -> void:
+	for t in traps:
+		if float(t.get("cd", 0.0)) > 0.0:
+			t["cd"] = maxf(0.0, float(t["cd"]) - delta)
+			continue
+		if player == null or player.dead:
+			continue
+		if player.global_position.distance_to(t["pos"]) <= 44.0:
+			t["cd"] = 2.5
+			var dmg := int(player.take_damage(float(6 + dungeon_level * 4)))
+			if dmg > 0:
+				toast_loc("trap_hit", [dmg])
+				_spawn_fx_ring(t["pos"], 60.0, Color(1.0, 0.35, 0.25), 0.25)
+				AudioManager.play_sfx("hurt")
+
+
+func open_dungeon_chest(i: int) -> void:
+	if i < 0 or i >= dungeon_chests.size() or bool(dungeon_chests[i]["opened"]):
+		return
+	dungeon_chests[i]["opened"] = true
+	var pos: Vector2 = dungeon_chests[i]["pos"]
+	var node = dungeon_chests[i].get("node")
+	if node != null and is_instance_valid(node):
+		node.queue_free()
+		dungeon_chests[i]["node"] = null
+	var gold := rng.randi_range(30, 80) + dungeon_level * 10
+	var mat := str(ItemDB.MATERIALS[rng.randi_range(0, ItemDB.MATERIALS.size() - 1)])
+	if player != null:
+		player.gold += gold
+	add_item(mat, 2)
+	if rng.randf() < 0.4:
+		add_item("elixir", 1)
+	toast_loc("dungeon_chest_open", [gold, ItemDB.display_name(mat, Loc.lang)])
+	quest_event("chest", 1)
+	AudioManager.play_sfx("coin")
+	spawn_particles(pos, 16, Color(1.0, 0.9, 0.45), 140.0, 0.35)
+	if player != null:
+		player.stats_changed.emit()
+
+
+func _apply_perf_bonus(record_key: String, par_time: float, base_gold: int) -> int:
+	## Recompensa por desempenho: rapidez e luta sem dano. Guarda o melhor tempo.
+	var elapsed := maxf(0.0, clock - _mode_started_at)
+	if not best_times.has(record_key) or elapsed < float(best_times[record_key]):
+		best_times[record_key] = elapsed
+	var bonus := 0
+	if elapsed <= par_time:
+		var fast := int(round(float(base_gold) * 0.5))
+		bonus += fast
+		emit_signal("toast_event", Loc.t("perf_fast", [fast]))
+	if _mode_damage <= 0.0:
+		var clean := int(round(float(base_gold) * 0.25))
+		bonus += clean
+		emit_signal("toast_event", Loc.t("perf_clean", [clean]))
+	return bonus
+
+
+func is_infinite_tower_unlocked() -> bool:
+	return tower_infinite_unlocked or is_post_game
+
+
+func _spawn_tower_enemies_infinite(floor: int) -> void:
+	if entities == null:
+		return
+	var lvl := clampi(1 + int((maxi(1, floor) - 1) / 5), 1, INFINITE_TOWER_MAX_LEVEL)
+	var count := 4 + mini(maxi(1, floor), 10) + mini(floor / 25, 6)
+	for i in count:
+		spawn_enemy(get_enemy_for_level(mini(lvl, 20)), lvl, _random_floor_pos(_mode_start_pos, 240.0), "", _roll_rarity(mini(lvl, 20)))
+	if floor % 10 == 0:
+		var elite_kind: String = DUNGEON_MINIBOSS[(floor / 10 - 1) % DUNGEON_MINIBOSS.size()]
+		spawn_enemy(elite_kind, mini(90, lvl + 1), _random_floor_pos(_mode_start_pos, 360.0), "", "elite")
+
+
+func enter_infinite_tower(start_floor: int = -1) -> bool:
+	## Torre Infinita: sem limite de andares. Libera após o andar 100 ou no pós-jogo.
+	if player == null:
+		return false
+	if not is_infinite_tower_unlocked() and start_floor <= 1:
+		return false
+	if not _begin_mode():
+		return false
+	var floor := start_floor
+	if floor < 1:
+		floor = maxi(1, tower_infinite_best)
+	active_mode = "tower"
+	tower_infinite = true
+	active_tower = floor
+	active_dungeon = -1
+	current_arena_wave = 0
+	survival_wave = 0
+	current_region = REGION_TOWER
+	_clear_enemies()
+	_clear_mode_objects()
+	_build_tower_layout(floor)
+	_spawn_tower_enemies_infinite(floor)
+	_apply_tower_biome_tints(floor)
+	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
+	SaveManager.save_game(build_save())
+	AudioManager.play_music("tower")
+	emit_signal("toast_event", Loc.t("tower_infinite_enter", [floor]))
+	return true
+
+
+func _complete_infinite_floor(floor: int) -> void:
+	if player == null:
+		return
+	var gold := 50 + floor * 10
+	var xp := 100 + floor * 20
+	gold += _apply_perf_bonus("ti%d" % floor, 50.0, gold)
+	player.gold += gold
+	player.gain_xp(xp)
+	player.stats_changed.emit()
+	tower_infinite_best = maxi(tower_infinite_best, floor + 1)
+	_unlock("ach_infinite")
+	emit_signal("toast_event", Loc.t("tower_infinite_floor", [floor, gold, xp]))
+	# o próximo andar começa na hora (torre sem fim)
+	active_tower = floor + 1
+	_clear_enemies()
+	_clear_mode_objects()
+	_build_tower_layout(active_tower)
+	_spawn_tower_enemies_infinite(active_tower)
+	_apply_tower_biome_tints(active_tower)
+	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
+	SaveManager.save_game(build_save())
+
+
+func is_survival_unlocked() -> bool:
+	return is_post_game or (dungeon_unlocked.size() > REGION_SURVIVAL_UNLOCK and bool(dungeon_unlocked[REGION_SURVIVAL_UNLOCK]))
+
+
+func _build_survival_layout(wave: int) -> void:
+	_build_arena_layout(wave + 500)
+
+
+func _spawn_survival_enemies(wave: int) -> void:
+	if entities == null:
+		return
+	var lvl := clampi(wave + 1, 2, 40)
+	var count := 3 + mini(wave, 8)
+	for i in count:
+		var kind := get_enemy_for_level(mini(lvl, 20))
+		spawn_enemy(kind, lvl, _random_floor_pos(_mode_start_pos, 220.0), "", _roll_rarity(mini(lvl, 20)))
+	if wave % 5 == 0:
+		var elite_kind: String = DUNGEON_MINIBOSS[(wave / 5 - 1) % DUNGEON_MINIBOSS.size()]
+		spawn_enemy(elite_kind, mini(45, lvl + 2), _random_floor_pos(_mode_start_pos, 320.0), "", "elite")
+
+
+func enter_survival(wave: int = 1) -> void:
+	## Masmorra de Sobrevivência: ondas sem fim; cada onda concluída dá ouro e XP.
+	if player == null or not _begin_mode():
+		return
+	active_mode = "survival"
+	tower_infinite = false
+	survival_wave = maxi(1, wave)
+	active_dungeon = -1
+	active_tower = -1
+	current_arena_wave = 0
+	current_region = REGION_DUNGEON
+	_clear_enemies()
+	_clear_mode_objects()
+	_build_survival_layout(survival_wave)
+	_spawn_survival_enemies(survival_wave)
+	player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
+	SaveManager.save_game(build_save())
+	AudioManager.play_music("dungeon")
+	emit_signal("toast_event", Loc.t("survival_enter", [survival_wave]))
+
+
+func _complete_survival_wave() -> void:
+	var wave := survival_wave
+	var gold := 30 + wave * 8
+	var xp := 60 + wave * 10
+	if player != null:
+		player.gold += gold
+		player.gain_xp(xp)
+		player.stats_changed.emit()
+	survival_best = maxi(survival_best, wave)
+	_unlock("ach_survival")
+	emit_signal("toast_event", Loc.t("survival_wave", [wave, gold, xp]))
+	# próxima onda na hora
+	survival_wave = wave + 1
+	_clear_enemies()
+	_clear_mode_objects()
+	_build_survival_layout(survival_wave)
+	_spawn_survival_enemies(survival_wave)
+	if player != null:
+		player.global_position = _mode_start_pos
+	_mode_started_at = clock
+	_mode_damage = 0.0
+	SaveManager.save_game(build_save())
+
+
+func exit_survival() -> void:
+	if player == null:
+		return
+	survival_wave = 0
+	active_mode = "none"
+	_end_mode()
+	AudioManager.play_music(_current_region_music())
+
+
+func is_hero_challenge_done(char_id: int) -> bool:
+	return char_challenges_done.has(char_id)
+
+
+func _spawn_hero_rival(cid: int) -> void:
+	if entities == null:
+		return
+	var lvl := 3 + (cid % 5)
+	var kind: String = str(DUNGEON_MINIBOSS[cid % DUNGEON_MINIBOSS.size()])
+	var rival := spawn_enemy(kind, lvl, _random_floor_pos(_mode_start_pos, 300.0))
+	rival.is_boss = true
+	rival.name = "rival_%d" % cid
+	for i in 2:
+		spawn_enemy(get_enemy_for_level(mini(lvl, 20)), maxi(1, lvl - 1), _random_floor_pos(_mode_start_pos, 220.0), "", _roll_rarity(mini(lvl, 20)))
+
+
+func enter_hero_challenge() -> bool:
+	## Desafio Individual: cada herói enfrenta um rival (um por personagem).
+	if player == null:
+		return false
+	var cid := int(player.data.get("id", 1))
+	if char_challenges_done.has(cid):
+		toast_loc("hero_challenge_done")
+		AudioManager.play_sfx("ui")
+		return false
+	if not _begin_mode():
+		return false
+	active_mode = "challenge"
+	tower_infinite = false
+	survival_wave = 0
+	active_dungeon = -1
+	active_tower = -1
+	current_arena_wave = 0
+	current_region = REGION_ARENA
+	_clear_enemies()
+	_clear_mode_objects()
+	_build_arena_layout(cid + 900)
+	_spawn_hero_rival(cid)
+	player.global_position = _mode_start_pos
+	player.heal(player.max_hp)
+	_mode_started_at = clock
+	_mode_damage = 0.0
+	SaveManager.save_game(build_save())
+	AudioManager.play_music("arena")
+	emit_signal("toast_event", Loc.t("hero_challenge_enter", [str(player.data.get("nome", ""))]))
+	return true
+
+
+func _complete_hero_challenge() -> void:
+	if player == null:
+		return
+	var cid := int(player.data.get("id", 1))
+	if not char_challenges_done.has(cid):
+		char_challenges_done.append(cid)
+	var gold := 150 + cid * 5
+	var xp := 200 + cid * 4
+	gold += _apply_perf_bonus("c%d" % cid, 50.0, gold)
+	player.gold += gold
+	player.gain_xp(xp)
+	player.stats_changed.emit()
+	_unlock("ach_individual")
+	emit_signal("toast_event", Loc.t("hero_challenge_win", [str(player.data.get("nome", "")), gold, xp]))
+	exit_hero_challenge()
+
+
+func exit_hero_challenge() -> void:
+	if player == null:
+		return
+	active_mode = "none"
+	_end_mode()
+	AudioManager.play_music(_current_region_music())
+
+
+func abandon_active_mode() -> void:
+	## Sai do desafio atual (usado pelo botão de pausa).
+	match active_mode:
+		"dungeon":
+			exit_dungeon()
+		"tower":
+			exit_tower()
+		"arena":
+			exit_arena()
+		"survival":
+			exit_survival()
+		"challenge":
+			exit_hero_challenge()

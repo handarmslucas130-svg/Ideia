@@ -1,6 +1,6 @@
 # Coroa de Eldergard
 
-RPG 2D medieval de ação e exploração feito em **Godot 4.4.1** (GDScript). Escolha 1 entre **50 heróis**, use até **400 habilidades** (8 por personagem), explore o mapa, cumpra a missão do Ancião e derrote o Cavaleiro das Sombras para recuperar a Coroa de Eldergard.
+RPG 2D medieval de ação e exploração feito em **Godot 4.4.1** (GDScript). Escolha 1 entre **50 heróis**, use até **400 habilidades** (8 por personagem), explore o mapa, cumpra a missão do Ancião e derrote o Cavaleiro das Sombras para recuperar a Coroa de Eldergard. Depois, explore **6 regiões** (floresta, planícies, montanhas, deserto, gelo e pântano), colete recursos, forje equipamentos, cumpra **17 missões** e enfrente o endgame (Torre Infinita, Masmorra de Sobrevivência, Desafio Individual por herói, chefes mundiais e chefes secretos).
 
 ![capa](assets/ui/menu_bg.png)
 
@@ -71,13 +71,25 @@ tools/verify_ui.sh --self-test                                       # prova que
 node tests/data_test.mjs                                              # dados e arquivos (50 personagens, 400 habilidades)
 godot --headless --path . res://tests/test_runner.tscn                # lógica: combate, save, mundo, missão, chefe
 godot --headless --path . res://tests/smoke_runner.tscn               # fluxo de UI e telas
+godot --headless --path . res://tests/challenges_runner.tscn          # 20 dungeons, 100 andares da torre, 50 ondas da arena
+godot --headless --path . res://tests/expansion_runner.tscn           # regiões, itens/forja, missões, endgame, chefes, save/load, UI nova
 # recursos em execução real (precisa de display; sob Xvfb use xvfb-run -a -s "-screen 0 1280x720x24"):
 godot --path . --rendering-driver opengl3 res://tests/feature_runner.tscn   # gamepad, animações, parallax e chefe
 tools/measure_perf.sh --seconds=12                                    # FPS e memória reais (Xvfb + llvmpipe)
 # captura visual (precisa de display): ver tools/capture_screenshots.sh e tests/screenshot_runner.tscn
 ```
 
-`tools/verify_ui.sh` falha com nó + medida se encontrar tela em branco, texto esperado ausente, Control fora do viewport/área segura/container, texto cortado/truncado ou sobreposição de textos. Última execução: 4 execuções × 64 telas = 256 telas, 21 188 nós, 0 violações.
+`tools/verify_ui.sh` falha com nó + medida se encontrar tela em branco, texto esperado ausente, Control fora do viewport/área segura/container, texto cortado/truncado ou sobreposição de textos. Última execução: 4 execuções × 71 telas = 284 telas, 25 692 nós, 0 violações (inclui Inventário, Missões, Mapa do Mundo e Desafios em PT/EN, 1280×720 e 720×1280).
+
+## Expansão (1.0.6) — o que há de novo
+
+- **Regiões jogáveis**: 6 portais no pátio do castelo levam a floresta, planícies, montanhas, deserto, gelo e pântano. Cada região tem 6 marcos (vila, templo, portal de masmorra, caverna, ruínas e área secreta), recursos renováveis, chefe mundial e encontros do `RegionManager`. A cada 8 abates a próxima região é liberada; o templo de cada região liga a viagem rápida.
+- **Pausa**: botões **Inventário** (equipar 3 slots, usar poções, forjar 24 receitas), **Missões** (17 missões de 10 tipos, diárias e semanais) e **Mapa do Mundo** (viagem rápida).
+- **Endgame**: Torre Infinita, Masmorra de Sobrevivência, Desafio Individual (1 por herói), chefes mundiais e secretos, bônus por tempo e por luta sem dano. Tudo pelos botões da tela de Desafios.
+- **Dungeons**: armadilhas de espinhos e 2 baús internos por dungeon.
+- **Música**: 9 trilhas novas em `assets/audio/music/` geradas por `python3 tools/gen_music.py`.
+- **Documentação**: `PROJECT_PROGRESS.md` (fases 01, 03, 04, 05 e 06 concluídas), `PENDENCIAS.md` (só FASE 02, FASE 07 e publicação) e `CHANGELOG.md` [1.0.6].
+- Capturas das telas novas em `store/screenshots_expansion/` (geradas por `tests/expansion_shots.tscn`).
 
 ### Recursos verificados em execução real (18/12/2026)
 

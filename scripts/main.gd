@@ -3,6 +3,8 @@ extends Node
 ## configurações, conquistas, ranking, créditos, game over e vitória.
 
 const MENU_BG := "res://assets/ui/menu_bg.png"
+const ItemDB = preload("res://scripts/game/item_db.gd")
+const QuestDB = preload("res://scripts/game/quest_db.gd")
 
 var ui_layer: CanvasLayer
 var ui_root: Control
@@ -32,6 +34,10 @@ var _hall_team_cards: HBoxContainer = null
 var _hall_primary_btn: Button = null
 var _hall_team_btn: Button = null
 var _info_panel: Control = null
+var _inventory_panel: Control = null
+var _quests_panel: Control = null
+var _world_map_panel: Control = null
+var _sub_hid_hud := false
 var _settings_panel: Control = null
 var _dialogue_panel: Control = null
 var _tutorial_panel: Control = null
@@ -474,6 +480,9 @@ func _clear_world() -> void:
 	_hall_primary_btn = null
 	_hall_team_btn = null
 	_info_panel = null
+	_inventory_panel = null
+	_quests_panel = null
+	_world_map_panel = null
 	_settings_panel = null
 	_dialogue_panel = null
 	_tutorial_panel = null
@@ -885,12 +894,24 @@ func _update_hud() -> void:
 	if hud.has("obj_label"):
 		var lines: Array = []
 		lines.append(Loc.t("objectives") + ":")
+		if world.active_region > 0:
+			lines.append("- " + Loc.t("region_%d" % world.active_region))
+			if world.active_region < World.REGION_TOTAL:
+				var rk := mini(int(world.region_kills.get(world.active_region, 0)), World.REGION_KILLS_TO_UNLOCK)
+				lines.append("- " + Loc.t("wm_goal", [rk, World.REGION_KILLS_TO_UNLOCK]))
 		if world.active_dungeon >= 0:
 			lines.append("- " + Loc.t("objective_dungeon", [world.active_dungeon + 1]))
 		elif world.active_tower >= 1:
-			lines.append("- " + Loc.t("objective_tower", [world.active_tower, World.TOWER_TOTAL]))
+			if world.tower_infinite:
+				lines.append("- " + Loc.t("objective_infinite", [world.active_tower, world.tower_infinite_best]))
+			else:
+				lines.append("- " + Loc.t("objective_tower", [world.active_tower, World.TOWER_TOTAL]))
 		elif world.current_arena_wave > 0:
 			lines.append("- " + Loc.t("objective_arena", [world.current_arena_wave, World.ARENA_WAVE_TOTAL]))
+		elif world.active_mode == "survival":
+			lines.append("- " + Loc.t("objective_survival", [world.survival_wave, world.survival_best]))
+		elif world.active_mode == "challenge":
+			lines.append("- " + Loc.t("objective_challenge"))
 		if world.quest_state == 0:
 			lines.append("- " + Loc.t("elder_name"))
 		elif world.quest_state == 1 and not world.can_complete_quest():
@@ -899,6 +920,11 @@ func _update_hud() -> void:
 			lines.append("- " + Loc.t("elder_name"))
 		else:
 			lines.append("- " + Loc.t("boss_hp"))
+		var active_q: Array = world.active_quest_ids()
+		if not active_q.is_empty():
+			var qid := str(active_q[0])
+			var qt := int(QuestDB.get_quest(qid).get("target", 1))
+			lines.append("- %s (%d/%d)" % [QuestDB.title(qid, Loc.lang), world.quest_progress(qid), qt])
 		lines.append("- %s: %d / %d" % [Loc.t("shrines"), world.shrines_found, World.SHRINE_TOTAL])
 		lines.append("- %s: %d" % [Loc.t("kills"), world.kills])
 		hud["obj_label"].text = "\n".join(lines)
@@ -1050,6 +1076,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_settings()
 		elif _challenges_panel != null and is_instance_valid(_challenges_panel):
 			_back_from_challenges()
+		elif _inventory_panel != null and is_instance_valid(_inventory_panel):
+			_back_from_sub_panel()
+		elif _quests_panel != null and is_instance_valid(_quests_panel):
+			_back_from_sub_panel()
+		elif _world_map_panel != null and is_instance_valid(_world_map_panel):
+			_back_from_sub_panel()
 		elif get_tree().paused:
 			_resume_game()
 		else:
@@ -1075,6 +1107,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _challenges_panel != null and is_instance_valid(_challenges_panel):
 			_back_from_challenges()
+			return
+		if _inventory_panel != null and is_instance_valid(_inventory_panel):
+			_back_from_sub_panel()
+			return
+		if _quests_panel != null and is_instance_valid(_quests_panel):
+			_back_from_sub_panel()
+			return
+		if _world_map_panel != null and is_instance_valid(_world_map_panel):
+			_back_from_sub_panel()
 			return
 		if _pause_panel != null and is_instance_valid(_pause_panel):
 			_resume_game()
@@ -1227,6 +1268,15 @@ func _open_pause_panel() -> void:
 		exit_btn.name = "ExitChallengeButton"
 		v.add_child(exit_btn)
 	v.add_child(_button(Loc.t("challenges"), _show_challenges, Vector2(340, 44)))
+	var inv_btn := _button(Loc.t("inventory"), _show_inventory, Vector2(340, 44))
+	inv_btn.name = "InventoryButton"
+	v.add_child(inv_btn)
+	var quest_btn := _button(Loc.t("quests"), _show_quests, Vector2(340, 44))
+	quest_btn.name = "QuestsButton"
+	v.add_child(quest_btn)
+	var map_btn := _button(Loc.t("world_map"), _show_world_map, Vector2(340, 44))
+	map_btn.name = "WorldMapButton"
+	v.add_child(map_btn)
 	v.add_child(_button(Loc.t("options"), _show_settings.bind("pause"), Vector2(340, 44)))
 	v.add_child(_button(Loc.t("save"), _on_save_pressed, Vector2(340, 44)))
 	v.add_child(_button(Loc.t("save_exit"), _on_save_exit_pressed, Vector2(340, 44)))
@@ -1274,7 +1324,7 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 			d_intro.custom_minimum_size = Vector2(420, 0)
 			v.add_child(d_intro)
 		var scroll := ScrollContainer.new()
-		scroll.custom_minimum_size = Vector2(420, 292) if focused else Vector2(360, 232)
+		scroll.custom_minimum_size = Vector2(420, 292) if focused else Vector2(360, 92)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		v.add_child(scroll)
 		var grid := GridContainer.new()
@@ -1286,7 +1336,7 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 		var d_w := 208.0 if focused else 172.0
 		for i in range(World.DUNGEON_TOTAL):
 			var unlocked := world.is_dungeon_unlocked(i)
-			var b := _button(Loc.t("dungeon_n", [i + 1]), _enter_dungeon_from_menu.bind(i), Vector2(d_w, 36 if not focused else 38), 15)
+			var b := _button(Loc.t("dungeon_n", [i + 1]), _enter_dungeon_from_menu.bind(i), Vector2(d_w, 46), 15)
 			b.name = "Dungeon_%d" % (i + 1)
 			b.disabled = not unlocked
 			if not unlocked:
@@ -1314,8 +1364,21 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 		tower_row.add_child(tower_enter)
 		v.add_child(tower_row)
 		if section == "tower":
+			var inf_row := HBoxContainer.new()
+			inf_row.add_theme_constant_override("separation", 8)
+			var inf_lbl := _label(Loc.t("tower_infinite_best", [world.tower_infinite_best]), 15, Color(0.93, 9.0 / 10.0, 0.83))
+			inf_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			inf_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			inf_row.add_child(inf_lbl)
+			var inf_btn := _button(Loc.t("enter"), _enter_infinite_tower_from_menu, Vector2(110, 38), 16)
+			inf_btn.name = "InfiniteTowerButton"
+			inf_btn.disabled = not world.is_infinite_tower_unlocked()
+			if inf_btn.disabled:
+				inf_btn.tooltip_text = Loc.t("tower_infinite_locked")
+			inf_row.add_child(inf_btn)
+			v.add_child(inf_row)
 			var tscroll := ScrollContainer.new()
-			tscroll.custom_minimum_size = Vector2(420, 292)
+			tscroll.custom_minimum_size = Vector2(420, 244)
 			tscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 			v.add_child(tscroll)
 			var tgrid := GridContainer.new()
@@ -1326,7 +1389,7 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 			tscroll.add_child(tgrid)
 			for i in range(1, World.TOWER_TOTAL + 1):
 				var unlocked_t := world.is_tower_level_unlocked(i)
-				var tb := _button(Loc.t("tower_floor", [i, World.TOWER_TOTAL]), _enter_tower_floor_from_menu.bind(i), Vector2(132, 32), 12)
+				var tb := _button(Loc.t("tower_floor", [i, World.TOWER_TOTAL]), _enter_tower_floor_from_menu.bind(i), Vector2(132, 40), 12)
 				tb.name = "TowerFloor_%d" % i
 				tb.disabled = not unlocked_t
 				if not unlocked_t:
@@ -1420,7 +1483,7 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 			ascroll.add_child(agrid)
 			for i in range(1, World.ARENA_WAVE_TOTAL + 1):
 				var unlocked_a := world.is_arena_wave_unlocked(i)
-				var ab := _button(Loc.t("arena_wave", [i, World.ARENA_WAVE_TOTAL]), _enter_arena_wave_from_menu.bind(i), Vector2(208, 34), 13)
+				var ab := _button(Loc.t("arena_wave", [i, World.ARENA_WAVE_TOTAL]), _enter_arena_wave_from_menu.bind(i), Vector2(208, 42), 13)
 				ab.name = "ArenaWave_%d" % i
 				ab.disabled = not unlocked_a
 				if not unlocked_a:
@@ -1446,6 +1509,31 @@ func _show_challenges(section: String = "all", back: String = "pause") -> void:
 			lock_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lock_lbl.custom_minimum_size = Vector2(420 if focused else 360, 0)
 			v.add_child(lock_lbl)
+
+	# ---------------------------------------------------------- endgame (visão geral)
+	if section == "all":
+		var end_rows := VBoxContainer.new()
+		end_rows.name = "EndgameRows"
+		end_rows.add_theme_constant_override("separation", 4)
+		var sv_btn := _button(Loc.t("survival"), _enter_survival_from_menu, Vector2(360, 42), 13)
+		sv_btn.name = "SurvivalButton"
+		sv_btn.disabled = not world.is_survival_unlocked()
+		if sv_btn.disabled:
+			sv_btn.tooltip_text = Loc.t("survival_locked")
+		end_rows.add_child(sv_btn)
+		var hc_btn := _button(Loc.t("hero_challenge"), _enter_hero_challenge_from_menu, Vector2(360, 42), 13)
+		hc_btn.name = "HeroChallengeButton"
+		hc_btn.disabled = world.is_hero_challenge_done(int(world.player.data.get("id", 1)))
+		if hc_btn.disabled:
+			hc_btn.tooltip_text = Loc.t("hero_challenge_done")
+		end_rows.add_child(hc_btn)
+		var it_btn := _button(Loc.t("tower_infinite"), _enter_infinite_tower_from_menu, Vector2(360, 42), 13)
+		it_btn.name = "InfiniteTowerButtonAll"
+		it_btn.disabled = not world.is_infinite_tower_unlocked()
+		if it_btn.disabled:
+			it_btn.tooltip_text = Loc.t("tower_infinite_locked")
+		end_rows.add_child(it_btn)
+		v.add_child(end_rows)
 
 	var back_text := Loc.t("hub_back_map") if back == "map" else Loc.t("back")
 	var back_btn := _button(back_text, _back_from_challenges, Vector2(200, 40), 18)
@@ -1786,21 +1874,378 @@ func _on_quit_to_menu() -> void:
 
 
 func _exit_active_challenge() -> void:
-	## Abandona o desafio atual (dungeon, torre ou arena) e volta ao ponto de origem.
+	## Abandona o desafio atual (dungeon, torre, arena, sobrevivência ou desafio
+	## individual) e volta ao ponto de origem.
 	if world == null or not is_instance_valid(world):
 		return
 	if world.active_mode == "none":
 		return
-	match str(world.active_mode):
-		"dungeon":
-			world.exit_dungeon()
-		"tower":
-			world.exit_tower()
-		"arena":
-			world.exit_arena()
+	world.abandon_active_mode()
 	_resume_game()
 	SaveManager.save_game(world.build_save())
 	_on_toast(Loc.t("challenge_abandoned"))
+
+
+# =================================================================== inventário, missões, mapa do mundo e endgame
+func _item_bonus_text(id: String) -> String:
+	var bonus: Dictionary = ItemDB.equip_bonus(id)
+	var parts: Array = []
+	for k in bonus:
+		var v = bonus[k]
+		match str(k):
+			"crit":
+				parts.append("+%.0f%% CRIT" % float(v))
+			"speed":
+				parts.append("+%.0f %s" % [float(v), Loc.t("speed_short")])
+			_:
+				parts.append("+%d %s" % [int(v), str(k).to_upper()])
+	return ", ".join(parts)
+
+
+func _fmt_cooldown(sec: int) -> String:
+	var h := sec / 3600
+	var m := (sec % 3600) / 60
+	if h > 0:
+		return "%dh %02dmin" % [h, m]
+	return "%dmin" % maxi(1, m)
+
+
+func _close_sub_panels() -> void:
+	for ref in [_inventory_panel, _quests_panel, _world_map_panel]:
+		if ref != null and is_instance_valid(ref):
+			ref.queue_free()
+	_inventory_panel = null
+	_quests_panel = null
+	_world_map_panel = null
+	if _sub_hid_hud:
+		_sub_hid_hud = false
+		if hud_layer != null and is_instance_valid(hud_layer):
+			hud_layer.visible = true
+
+
+func _back_from_sub_panel() -> void:
+	_close_sub_panels()
+	_open_pause_panel()
+
+
+func _prep_sub_panel(_existing: Control) -> Array:
+	get_tree().paused = true
+	if _pause_panel != null and is_instance_valid(_pause_panel):
+		_pause_panel.queue_free()
+		_pause_panel = null
+	_close_sub_panels()
+	# esconde o HUD do jogo para os painéis não se sobreporem à barra de habilidades
+	if hud_layer != null and is_instance_valid(hud_layer) and hud_layer.visible:
+		hud_layer.visible = false
+		_sub_hid_hud = true
+	var res := _make_overlay_panel()
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	v.custom_minimum_size = Vector2(520, 0)
+	return [overlay, v]
+
+
+func _show_inventory() -> void:
+	if world == null or not is_instance_valid(world) or world.player == null:
+		return
+	var res := _prep_sub_panel(_inventory_panel)
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_inventory_panel = overlay
+	var title := _label(Loc.t("inventory"), 28, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var intro := _label(Loc.t("inventory_intro"), 12, Color(0.9, 0.87, 0.8))
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.custom_minimum_size = Vector2(520, 0)
+	v.add_child(intro)
+	var p: Player = world.player
+	v.add_child(_label("%s %d   ATK %d   DEF %d   MAG %d   %s %.1f%%   %s %.0f" % [Loc.t("hp"), p.max_hp, p.atk, p.defense, p.mag, Loc.t("crit_short"), p.crit, Loc.t("speed_short"), p.move_speed], 13, Color(0.95, 0.88, 0.7)))
+	# equipamentos (3 slots)
+	for slot in ItemDB.SLOTS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var eid := str(p.equipment.get(slot, ""))
+		var txt := "%s: %s" % [Loc.t("slot_%s" % slot), Loc.t("empty_slot")]
+		if eid != "":
+			txt = "%s: %s (%s)" % [Loc.t("slot_%s" % slot), ItemDB.display_name(eid, Loc.lang), _item_bonus_text(eid)]
+		var elbl := _label(txt, 13, Color(0.6, 0.9, 0.6) if eid != "" else Color(0.7, 0.68, 0.6))
+		elbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elbl.clip_text = true
+		row.add_child(elbl)
+		if eid != "":
+			var ub := _button(Loc.t("unequip"), _on_unequip.bind(str(slot)), Vector2(128, 34), 12)
+			ub.name = "Unequip_%s" % str(slot)
+			row.add_child(ub)
+		v.add_child(row)
+	# mochila
+	v.add_child(_label(Loc.t("inventory"), 15, Color(0.95, 0.8, 0.45)))
+	var scroll := ScrollContainer.new()
+	scroll.name = "InventoryScroll"
+	scroll.custom_minimum_size = Vector2(520, 136)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 3)
+	scroll.add_child(list)
+	var keys: Array = p.inventory.keys()
+	keys.sort()
+	if keys.is_empty():
+		list.add_child(_label(Loc.t("no_items"), 13, Color(0.7, 0.68, 0.6)))
+	for iid in keys:
+		var id := str(iid)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var ic := TextureRect.new()
+		ic.custom_minimum_size = Vector2(26, 26)
+		var ipath := ItemDB.icon_path(id)
+		if ResourceLoader.exists(ipath):
+			ic.texture = load(ipath)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(ic)
+		var nm := _label("%s x%d — %s" % [ItemDB.display_name(id, Loc.lang), p.item_count(id), ItemDB.describe(id, Loc.lang)], 12, ItemDB.rarity_color(id))
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nm.custom_minimum_size = Vector2(380, 0)
+		row.add_child(nm)
+		if ItemDB.equip_slot(id) != "":
+			var eb := _button(Loc.t("equip"), _on_equip.bind(id), Vector2(96, 34), 12)
+			eb.name = "Equip_%s" % id
+			row.add_child(eb)
+		elif p.is_consumable(id):
+			var ub2 := _button(Loc.t("use"), _on_use_item.bind(id), Vector2(96, 34), 12)
+			ub2.name = "Use_%s" % id
+			ub2.disabled = not p.can_use_consumable(id)
+			row.add_child(ub2)
+		list.add_child(row)
+	# forja
+	v.add_child(_label(Loc.t("crafting"), 15, Color(0.95, 0.8, 0.45)))
+	var fscroll := ScrollContainer.new()
+	fscroll.name = "ForgeScroll"
+	fscroll.custom_minimum_size = Vector2(520, 112)
+	fscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(fscroll)
+	var flist := VBoxContainer.new()
+	flist.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flist.add_theme_constant_override("separation", 3)
+	fscroll.add_child(flist)
+	for rid in ItemDB.RECIPE_ORDER:
+		var id2 := str(rid)
+		var rec := ItemDB.recipe(id2)
+		if rec.is_empty():
+			continue
+		var rrow := HBoxContainer.new()
+		rrow.add_theme_constant_override("separation", 6)
+		var need_txt: Array = []
+		var need: Dictionary = rec.get("need", {})
+		for mid in need:
+			need_txt.append("%s x%d" % [ItemDB.display_name(str(mid), Loc.lang), int(need[mid])])
+		var rlbl := _label("%s ← %s  (+%d %s)" % [ItemDB.display_name(id2, Loc.lang), ", ".join(need_txt), int(rec.get("gold", 0)), Loc.t("gold")], 12, ItemDB.rarity_color(id2))
+		rlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rlbl.custom_minimum_size = Vector2(400, 0)
+		rrow.add_child(rlbl)
+		var cb := _button(Loc.t("craft"), _on_craft.bind(id2), Vector2(96, 34), 12)
+		cb.name = "Craft_%s" % id2
+		cb.disabled = not world.can_craft(id2)
+		rrow.add_child(cb)
+		flist.add_child(rrow)
+	var back_btn := _button(Loc.t("back_pause"), _back_from_sub_panel, Vector2(220, 38), 16)
+	back_btn.name = "InventoryBackButton"
+	v.add_child(back_btn)
+
+
+func _on_equip(id: String) -> void:
+	if world != null and is_instance_valid(world) and world.equip_item(id):
+		_show_inventory()
+
+
+func _on_unequip(slot: String) -> void:
+	if world != null and is_instance_valid(world) and world.unequip_item(slot):
+		_show_inventory()
+
+
+func _on_use_item(id: String) -> void:
+	if world != null and is_instance_valid(world) and world.use_item(id):
+		_show_inventory()
+
+
+func _on_craft(id: String) -> void:
+	if world != null and is_instance_valid(world) and world.craft_item(id):
+		_show_inventory()
+
+
+func _show_quests() -> void:
+	if world == null or not is_instance_valid(world) or world.player == null:
+		return
+	var res := _prep_sub_panel(_quests_panel)
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_quests_panel = overlay
+	var title := _label(Loc.t("quests"), 28, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var intro := _label(Loc.t("quests_intro"), 12, Color(0.9, 0.87, 0.8))
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.custom_minimum_size = Vector2(520, 0)
+	v.add_child(intro)
+	var scroll := ScrollContainer.new()
+	scroll.name = "QuestsScroll"
+	scroll.custom_minimum_size = Vector2(520, 386)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	for qid in QuestDB.ORDER:
+		var id := str(qid)
+		var st: int = world.quest_status(id)
+		var q := QuestDB.get_quest(id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 1)
+		col.add_child(_label("%s  [%s]" % [QuestDB.title(id, Loc.lang), Loc.t(QuestDB.type_key(id))], 14, Color(0.97, 0.83, 0.45) if st == 1 else Color(0.93, 0.9, 0.83)))
+		var desc := _label(QuestDB.describe(id, Loc.lang), 11, Color(0.86, 0.83, 0.76))
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.custom_minimum_size = Vector2(390, 0)
+		col.add_child(desc)
+		var target := int(q.get("target", 1))
+		var status_txt := ""
+		match st:
+			0:
+				status_txt = Loc.t("quest_available")
+				if QuestDB.repeat_seconds(id) > 0:
+					status_txt += " · " + Loc.t("quest_repeat")
+			1:
+				status_txt = "%s — %d / %d" % [Loc.t("quest_in_progress"), world.quest_progress(id), target]
+			2:
+				status_txt = Loc.t("quest_status_done")
+				var wait := world.quest_cooldown_left(id)
+				if wait > 0:
+					status_txt += " · " + Loc.t("quest_repeat_wait", [_fmt_cooldown(wait)])
+			3:
+				var req := str(q.get("requires", ""))
+				status_txt = Loc.t("quest_needs", [QuestDB.title(req, Loc.lang)])
+		col.add_child(_label(status_txt, 11, Color(0.6, 0.9, 0.6) if st == 0 else Color(0.75, 0.72, 0.64)))
+		row.add_child(col)
+		if st == 0:
+			var ab := _button(Loc.t("quest_accept"), _on_accept_new_quest.bind(id), Vector2(104, 30), 12)
+			ab.name = "Quest_%s" % id
+			row.add_child(ab)
+		list.add_child(row)
+	var back_btn := _button(Loc.t("back_pause"), _back_from_sub_panel, Vector2(220, 38), 16)
+	back_btn.name = "QuestsBackButton"
+	v.add_child(back_btn)
+
+
+func _on_accept_new_quest(id: String) -> void:
+	if world != null and is_instance_valid(world) and world.accept_new_quest(id):
+		_show_quests()
+
+
+func _show_world_map() -> void:
+	if world == null or not is_instance_valid(world) or world.player == null:
+		return
+	var res := _prep_sub_panel(_world_map_panel)
+	var overlay: Control = res[0]
+	var v: VBoxContainer = res[1]
+	_world_map_panel = overlay
+	var title := _label(Loc.t("world_map"), 28, Color(0.97, 0.83, 0.45), true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var intro := _label(Loc.t("world_map_intro"), 12, Color(0.9, 0.87, 0.8))
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.custom_minimum_size = Vector2(520, 0)
+	v.add_child(intro)
+	var scroll := ScrollContainer.new()
+	scroll.name = "WorldMapScroll"
+	scroll.custom_minimum_size = Vector2(520, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	for rid in range(0, World.REGION_TOTAL + 1):
+		var unlocked: bool = rid == 0 or world.is_region_unlocked(rid)
+		var current: bool = (rid == 0 and world.active_region == 0) or (rid == world.active_region)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 1)
+		col.add_child(_label(Loc.t("region_%d" % rid), 15, Color(0.97, 0.83, 0.45) if current else Color(0.93, 0.9, 0.83)))
+		var info_txt := ""
+		if rid >= 1:
+			if unlocked:
+				if rid < World.REGION_TOTAL:
+					var rk := mini(int(world.region_kills.get(rid, 0)), World.REGION_KILLS_TO_UNLOCK)
+					info_txt = Loc.t("wm_goal", [rk, World.REGION_KILLS_TO_UNLOCK])
+				if bool(world.fast_travel[rid]):
+					info_txt += ("  ·  " if info_txt != "" else "") + Loc.t("wm_temple_ready")
+				else:
+					info_txt += ("  ·  " if info_txt != "" else "") + Loc.t("wm_temple_needed")
+			else:
+				info_txt = Loc.t("wm_locked")
+		if info_txt != "":
+			col.add_child(_label(info_txt, 11, Color(0.75, 0.72, 0.64)))
+		row.add_child(col)
+		if current:
+			row.add_child(_label(Loc.t("wm_current"), 12, Color(0.6, 0.9, 0.6)))
+		else:
+			var can_travel := false
+			if world.active_mode == "none":
+				if rid == 0:
+					can_travel = world.active_region > 0
+				elif unlocked and bool(world.fast_travel[rid]):
+					can_travel = true
+			var tb := _button(Loc.t("wm_travel"), _on_travel_to.bind(rid), Vector2(104, 30), 12)
+			tb.name = "Travel_%d" % rid
+			tb.disabled = not can_travel
+			row.add_child(tb)
+		list.add_child(row)
+	var back_btn := _button(Loc.t("back_pause"), _back_from_sub_panel, Vector2(220, 38), 16)
+	back_btn.name = "WorldMapBackButton"
+	v.add_child(back_btn)
+
+
+func _on_travel_to(rid: int) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	_close_sub_panels()
+	_resume_game()
+	if world.travel_to_region(rid):
+		SaveManager.save_game(world.build_save())
+
+
+func _enter_survival_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if not world.is_survival_unlocked():
+		return
+	_resume_game()
+	world.enter_survival(1)
+
+
+func _enter_hero_challenge_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	_resume_game()
+	world.enter_hero_challenge()
+
+
+func _enter_infinite_tower_from_menu() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	if not world.is_infinite_tower_unlocked():
+		return
+	_resume_game()
+	world.enter_infinite_tower()
 
 
 func _resume_game() -> void:
@@ -1810,6 +2255,7 @@ func _resume_game() -> void:
 	if _challenges_panel != null and is_instance_valid(_challenges_panel):
 		_challenges_panel.queue_free()
 		_challenges_panel = null
+	_close_sub_panels()
 	if _pause_panel != null and is_instance_valid(_pause_panel):
 		_pause_panel.queue_free()
 		_pause_panel = null
@@ -2091,7 +2537,7 @@ func _show_credits() -> void:
 
 # =================================================================== game over / vitória
 func _clear_overlays() -> void:
-	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel, _challenges_panel, _hall_panel, _info_panel]:
+	for ref in [_tutorial_panel, _dialogue_panel, _pause_panel, _settings_panel, _challenges_panel, _hall_panel, _info_panel, _inventory_panel, _quests_panel, _world_map_panel]:
 		if ref != null and is_instance_valid(ref):
 			ref.queue_free()
 	_tutorial_panel = null
@@ -2102,6 +2548,9 @@ func _clear_overlays() -> void:
 	_hall_panel = null
 	_hall_team_label = null
 	_info_panel = null
+	_inventory_panel = null
+	_quests_panel = null
+	_world_map_panel = null
 
 
 func _on_player_died() -> void:

@@ -165,6 +165,38 @@ func _run() -> void:
 	await _audit_screen("pause", [Loc.t("pause"), Loc.t("resume"), Loc.t("options"), Loc.t("save"),
 		Loc.t("save_exit"), Loc.t("main_menu")])
 
+	# inventário, missões, mapa do mundo e desafios (expansão)
+	w.add_item("iron_sword", 1)
+	w.add_item("leather_armor", 1)
+	w.add_item("herb1", 2)
+	w.equip_item("iron_sword")
+	w.player.gold = 400
+	w.accept_new_quest("main_forest")
+	main._show_inventory()
+	await _wait(4)
+	await _audit_screen("inventory", [Loc.t("inventory"), Loc.t("crafting"), Loc.t("slot_weapon"),
+		Loc.t("slot_armor"), Loc.t("slot_accessory"), Loc.t("equip")])
+	main._show_quests()
+	await _wait(4)
+	await _audit_screen("quests", [Loc.t("quests"), Loc.t("quest_type_main"), Loc.t("quest_type_daily"),
+		Loc.t("quest_accept")])
+	main._show_world_map()
+	await _wait(4)
+	await _audit_screen("world_map", [Loc.t("world_map"), Loc.t("region_1"), Loc.t("wm_travel"), Loc.t("wm_current")])
+	main._resume_game()
+	await _wait(2)
+	main._pause_game()
+	await _wait(2)
+	main._show_challenges("all", "pause")
+	await _wait(4)
+	await _audit_screen("challenges_all", [Loc.t("challenges"), Loc.t("tower_infinite"), Loc.t("hero_challenge"),
+		Loc.t("survival")])
+	main._show_challenges("tower", "pause")
+	await _wait(4)
+	await _audit_screen("challenges_tower", [Loc.t("tower_infinite_best", [w.tower_infinite_best]), Loc.t("enter")])
+	main._back_from_challenges()
+	await _wait(3)
+
 	# opções
 	main._show_settings("pause")
 	await _wait(4)
