@@ -16,10 +16,13 @@ const REGION_MOUNTAINS := 3  # montanhas
 const REGION_DESERT := 4  # deserto
 const REGION_ICE := 5  # região congelada
 const REGION_SWAMP := 6  # pântano
+const REGION_DUNGEON := 7  # masmorra dedicada
+const REGION_ARENA := 8  # arena de combate dedicada
+const REGION_TOWER := 9  # torre dos desafios dedicada
 
 # Track current region and unlocked regions
 var current_region: int = REGION_BASE
-var region_unlocked: Array[bool] = [true, false, false, false, false, false, false]
+var region_unlocked: Array[bool] = [true, false, false, false, false, false, false, true, true, true]
 
 const PORTAL_POSITIONS := {
 	REGION_BASE: Vector2(32 * 64 + 32, 30 * 64 + 32),
@@ -29,6 +32,9 @@ const PORTAL_POSITIONS := {
 	REGION_DESERT: Vector2((64 + 4) * 64 + 32, 30 * 64 + 32),
 	REGION_ICE: Vector2((128 + 4) * 64 + 32, 30 * 64 + 32),
 	REGION_SWAMP: Vector2((192 + 4) * 64 + 32, 30 * 64 + 32),
+	REGION_DUNGEON: Vector2(32 * 64 + 32, (44 * 2 + 4) * 64 + 32),
+	REGION_ARENA: Vector2((64 + 4) * 64 + 32, (44 * 2 + 4) * 64 + 32),
+	REGION_TOWER: Vector2((128 + 4) * 64 + 32, (44 * 2 + 4) * 64 + 32),
 }
 
 const REGION_NAMES := {
@@ -39,6 +45,9 @@ const REGION_NAMES := {
 	REGION_DESERT: "Deserto de Areia",
 	REGION_ICE: "Terras Geladas",
 	REGION_SWAMP: "Pântano da Veneno",
+	REGION_DUNGEON: "Masmorra",
+	REGION_ARENA: "Arena de Combate",
+	REGION_TOWER: "Torre dos Desafios",
 }
 
 const REGION_MUSIC := {
@@ -49,6 +58,9 @@ const REGION_MUSIC := {
 	REGION_DESERT: "desert",
 	REGION_ICE: "ice",
 	REGION_SWAMP: "swamp",
+	REGION_DUNGEON: "dungeon",
+	REGION_ARENA: "arena",
+	REGION_TOWER: "tower",
 }
 
 # Enemy chances per region

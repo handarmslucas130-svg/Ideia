@@ -1,6 +1,6 @@
 {
  "pipeline": "procedural PIL (tools/visual)",
- "generated_at": "2026-12-19 18:50:04",
+ "generated_at": "2026-12-19 20:57:12",
  "hero_cell": 96,
  "hero_rows": [
   "idle",
@@ -13,9 +13,6 @@
   "skill_3",
   "ultimate",
   "hit",
-  "block",
-  "dodge",
-  "jump",
   "death",
   "victory",
   "special"
@@ -34,8 +31,7 @@
   "hit",
   "stun",
   "death",
-  "spawn",
-  "skill"
+  "spawn"
  ],
  "boss_rows": [
   "idle",
@@ -47,7 +43,6 @@
   "stun",
   "death",
   "spawn",
-  "skill",
   "intro",
   "windup",
   "special_a",
@@ -58,67 +53,67 @@
  "anim_specs": {
   "slime": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "wolf": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "skeleton": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "goblin": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "orc": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "zombie": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "spider": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "troll": {
    "cell": 160,
-   "rows": 10
+   "rows": 9
   },
   "golem": {
    "cell": 160,
-   "rows": 10
+   "rows": 9
   },
   "demon": {
    "cell": 160,
-   "rows": 10
+   "rows": 9
   },
   "dragon": {
    "cell": 160,
-   "rows": 16
+   "rows": 15
   },
   "ice_elemental": {
    "cell": 160,
-   "rows": 10
+   "rows": 9
   },
   "fire_elemental": {
    "cell": 160,
-   "rows": 10
+   "rows": 9
   },
   "wraith": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "corrupted_knight": {
    "cell": 96,
-   "rows": 10
+   "rows": 9
   },
   "boss": {
    "cell": 160,
-   "rows": 16
+   "rows": 15
   }
  },
  "elements": [
@@ -140,651 +135,651 @@
    "nome": "Aldren Valecor",
    "classe": "Guerreiro",
    "mini": "res://assets/characters/miniatures/char_01.png",
-   "mini_sha1": "c592b9f6f8ba6d33",
-   "mini_bytes": 315926,
+   "mini_sha1": "e29f881e4ff1019d",
+   "mini_bytes": 329350,
    "ui": [
     "res://assets/characters/miniatures/ui/char_01_256.png",
     "res://assets/characters/miniatures/ui/char_01_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_01.png",
-   "sheet_sha1": "82da6122991c499c"
+   "sheet_sha1": "7a7e3849deb4b4a5"
   },
   "2": {
    "nome": "Brynja Martelo-Rubro",
    "classe": "Berserker",
    "mini": "res://assets/characters/miniatures/char_02.png",
-   "mini_sha1": "f205152aa950557b",
-   "mini_bytes": 337262,
+   "mini_sha1": "bed3ad2bcc91ad0c",
+   "mini_bytes": 315644,
    "ui": [
     "res://assets/characters/miniatures/ui/char_02_256.png",
     "res://assets/characters/miniatures/ui/char_02_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_02.png",
-   "sheet_sha1": "df377f7ae728917f"
+   "sheet_sha1": "c058bf5b7828ce0f"
   },
   "3": {
    "nome": "Seraphina Solmar",
    "classe": "Paladino",
    "mini": "res://assets/characters/miniatures/char_03.png",
-   "mini_sha1": "84791a1ca49fcb6a",
-   "mini_bytes": 452423,
+   "mini_sha1": "bedc770f113d9212",
+   "mini_bytes": 386273,
    "ui": [
     "res://assets/characters/miniatures/ui/char_03_256.png",
     "res://assets/characters/miniatures/ui/char_03_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_03.png",
-   "sheet_sha1": "b258e6c882a793e0"
+   "sheet_sha1": "bfc270fa79901ea5"
   },
   "4": {
    "nome": "Garrick de Valdorne",
    "classe": "Cavaleiro",
    "mini": "res://assets/characters/miniatures/char_04.png",
-   "mini_sha1": "bb9a4afb30fa2395",
-   "mini_bytes": 319875,
+   "mini_sha1": "3a286709b75a6062",
+   "mini_bytes": 350237,
    "ui": [
     "res://assets/characters/miniatures/ui/char_04_256.png",
     "res://assets/characters/miniatures/ui/char_04_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_04.png",
-   "sheet_sha1": "070c6247b6f14f9e"
+   "sheet_sha1": "a47b158b42aa5e41"
   },
   "5": {
    "nome": "Talia Vesper",
    "classe": "Gladiador",
    "mini": "res://assets/characters/miniatures/char_05.png",
-   "mini_sha1": "4306806a2f3ab696",
-   "mini_bytes": 310712,
+   "mini_sha1": "5662b1ec485e9f9f",
+   "mini_bytes": 333868,
    "ui": [
     "res://assets/characters/miniatures/ui/char_05_256.png",
     "res://assets/characters/miniatures/ui/char_05_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_05.png",
-   "sheet_sha1": "9e8bc9ad43105ff3"
+   "sheet_sha1": "e4ef3caa15882fd7"
   },
   "6": {
    "nome": "Renjiro Kasai",
    "classe": "Espadachim",
    "mini": "res://assets/characters/miniatures/char_06.png",
-   "mini_sha1": "7f56c00af898870e",
-   "mini_bytes": 414353,
+   "mini_sha1": "98bb9fc7a782b63e",
+   "mini_bytes": 398785,
    "ui": [
     "res://assets/characters/miniatures/ui/char_06_256.png",
     "res://assets/characters/miniatures/ui/char_06_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_06.png",
-   "sheet_sha1": "99e5041e49362367"
+   "sheet_sha1": "8414001fd3616e64"
   },
   "7": {
    "nome": "Maelis Ventoalto",
    "classe": "Lanceiro",
    "mini": "res://assets/characters/miniatures/char_07.png",
-   "mini_sha1": "2a7c2e8f450fbe32",
-   "mini_bytes": 299308,
+   "mini_sha1": "62289eab25212902",
+   "mini_bytes": 319790,
    "ui": [
     "res://assets/characters/miniatures/ui/char_07_256.png",
     "res://assets/characters/miniatures/ui/char_07_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_07.png",
-   "sheet_sha1": "add2013245db9462"
+   "sheet_sha1": "7b38e946e46bf7fd"
   },
   "8": {
    "nome": "Korran Pedraforte",
    "classe": "Bárbaro",
    "mini": "res://assets/characters/miniatures/char_08.png",
-   "mini_sha1": "3e2433be4c108a35",
-   "mini_bytes": 351859,
+   "mini_sha1": "1f9bd8c0918af403",
+   "mini_bytes": 319153,
    "ui": [
     "res://assets/characters/miniatures/ui/char_08_256.png",
     "res://assets/characters/miniatures/ui/char_08_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_08.png",
-   "sheet_sha1": "aae727ec52a1af73"
+   "sheet_sha1": "db4ef92e1c6033b1"
   },
   "9": {
    "nome": "Tenzin Aravelle",
    "classe": "Monge",
    "mini": "res://assets/characters/miniatures/char_09.png",
-   "mini_sha1": "bccaaab347e93b48",
-   "mini_bytes": 408982,
+   "mini_sha1": "3712cb9ba3142057",
+   "mini_bytes": 393617,
    "ui": [
     "res://assets/characters/miniatures/ui/char_09_256.png",
     "res://assets/characters/miniatures/ui/char_09_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_09.png",
-   "sheet_sha1": "eadc8bf40b7f4b51"
+   "sheet_sha1": "ab5fd18131ad16b4"
   },
   "10": {
    "nome": "Elowen Bastilha",
    "classe": "Guardião",
    "mini": "res://assets/characters/miniatures/char_10.png",
-   "mini_sha1": "c19032f1506dda2a",
-   "mini_bytes": 336444,
+   "mini_sha1": "e183cb275acca550",
+   "mini_bytes": 303090,
    "ui": [
     "res://assets/characters/miniatures/ui/char_10_256.png",
     "res://assets/characters/miniatures/ui/char_10_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_10.png",
-   "sheet_sha1": "894c075626d23f1a"
+   "sheet_sha1": "badeeec7a00728de"
   },
   "11": {
    "nome": "Nyra Corvane",
    "classe": "Assassino",
    "mini": "res://assets/characters/miniatures/char_11.png",
-   "mini_sha1": "3edcd4e4532a4f27",
-   "mini_bytes": 308772,
+   "mini_sha1": "bac42babd747abbf",
+   "mini_bytes": 285669,
    "ui": [
     "res://assets/characters/miniatures/ui/char_11_256.png",
     "res://assets/characters/miniatures/ui/char_11_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_11.png",
-   "sheet_sha1": "127496eef4f28bd6"
+   "sheet_sha1": "78ff29e3c6775e86"
   },
   "12": {
    "nome": "Perrin Fagulha",
    "classe": "Ladrão",
    "mini": "res://assets/characters/miniatures/char_12.png",
-   "mini_sha1": "b7bb3fa54b0eba3f",
-   "mini_bytes": 360785,
+   "mini_sha1": "3ab3c8f635c75fa8",
+   "mini_bytes": 352426,
    "ui": [
     "res://assets/characters/miniatures/ui/char_12_256.png",
     "res://assets/characters/miniatures/ui/char_12_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_12.png",
-   "sheet_sha1": "2cb1fa7c1c38be66"
+   "sheet_sha1": "f87c7fabdffe08a4"
   },
   "13": {
    "nome": "Akari Tsukino",
    "classe": "Ninja",
    "mini": "res://assets/characters/miniatures/char_13.png",
-   "mini_sha1": "c1ca715159d1afd5",
-   "mini_bytes": 310556,
+   "mini_sha1": "1c9b9df597fbf285",
+   "mini_bytes": 287559,
    "ui": [
     "res://assets/characters/miniatures/ui/char_13_256.png",
     "res://assets/characters/miniatures/ui/char_13_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_13.png",
-   "sheet_sha1": "6157a125e717e59e"
+   "sheet_sha1": "f28df0203fe0284f"
   },
   "14": {
    "nome": "Edrin Folhaverde",
    "classe": "Arqueiro",
    "mini": "res://assets/characters/miniatures/char_14.png",
-   "mini_sha1": "7c492aa3c71ca878",
-   "mini_bytes": 282440,
+   "mini_sha1": "8370e7900e338e80",
+   "mini_bytes": 280402,
    "ui": [
     "res://assets/characters/miniatures/ui/char_14_256.png",
     "res://assets/characters/miniatures/ui/char_14_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_14.png",
-   "sheet_sha1": "70a75c1645a38ba9"
+   "sheet_sha1": "eebc5c509ec72b0b"
   },
   "15": {
    "nome": "Vera Olho-de-Prata",
    "classe": "Atirador",
    "mini": "res://assets/characters/miniatures/char_15.png",
-   "mini_sha1": "d49df5810db7de65",
-   "mini_bytes": 234012,
+   "mini_sha1": "a416ca9910481c4e",
+   "mini_bytes": 254249,
    "ui": [
     "res://assets/characters/miniatures/ui/char_15_256.png",
     "res://assets/characters/miniatures/ui/char_15_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_15.png",
-   "sheet_sha1": "e1bb030b32aac771"
+   "sheet_sha1": "3e0c48dbec6c3a44"
   },
   "16": {
    "nome": "Bram Carvalho",
    "classe": "Caçador",
    "mini": "res://assets/characters/miniatures/char_16.png",
-   "mini_sha1": "3152ac5ab52c9cd7",
-   "mini_bytes": 284452,
+   "mini_sha1": "fb9fe0c0201a5c53",
+   "mini_bytes": 283151,
    "ui": [
     "res://assets/characters/miniatures/ui/char_16_256.png",
     "res://assets/characters/miniatures/ui/char_16_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_16.png",
-   "sheet_sha1": "67185011950d8659"
+   "sheet_sha1": "7b757d7749221cbf"
   },
   "17": {
    "nome": "Isolde Marivelle",
    "classe": "Duelista",
    "mini": "res://assets/characters/miniatures/char_17.png",
-   "mini_sha1": "8cbb77bdb9dd269e",
-   "mini_bytes": 331843,
+   "mini_sha1": "b5e1ebf2ca80165c",
+   "mini_bytes": 361562,
    "ui": [
     "res://assets/characters/miniatures/ui/char_17_256.png",
     "res://assets/characters/miniatures/ui/char_17_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_17.png",
-   "sheet_sha1": "d444d25a229df278"
+   "sheet_sha1": "9549e3e9d2ad79f8"
   },
   "18": {
    "nome": "Lio Venturo",
    "classe": "Acrobata",
    "mini": "res://assets/characters/miniatures/char_18.png",
-   "mini_sha1": "40af7dcdcca43a19",
-   "mini_bytes": 406425,
+   "mini_sha1": "b67ad18f19ed8a5b",
+   "mini_bytes": 394359,
    "ui": [
     "res://assets/characters/miniatures/ui/char_18_256.png",
     "res://assets/characters/miniatures/ui/char_18_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_18.png",
-   "sheet_sha1": "ea38c42550d6f524"
+   "sheet_sha1": "9e42208917c43332"
   },
   "19": {
    "nome": "Mirelle Astrel",
    "classe": "Mago",
    "mini": "res://assets/characters/miniatures/char_19.png",
-   "mini_sha1": "1c897a00e4c64cdd",
-   "mini_bytes": 406689,
+   "mini_sha1": "ba20ea80633367fa",
+   "mini_bytes": 352240,
    "ui": [
     "res://assets/characters/miniatures/ui/char_19_256.png",
     "res://assets/characters/miniatures/ui/char_19_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_19.png",
-   "sheet_sha1": "18bf63d7f9dd4b08"
+   "sheet_sha1": "f1740baf576b4ee0"
   },
   "20": {
    "nome": "Odran Celestino",
    "classe": "Arquimago",
    "mini": "res://assets/characters/miniatures/char_20.png",
-   "mini_sha1": "23181bc706e34f99",
-   "mini_bytes": 429352,
+   "mini_sha1": "34a820ee184d81b4",
+   "mini_bytes": 375937,
    "ui": [
     "res://assets/characters/miniatures/ui/char_20_256.png",
     "res://assets/characters/miniatures/ui/char_20_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_20.png",
-   "sheet_sha1": "bd19817a82cd033e"
+   "sheet_sha1": "da4f4ff7f733d272"
   },
   "21": {
    "nome": "Sarya Brasa",
    "classe": "Piromante",
    "mini": "res://assets/characters/miniatures/char_21.png",
-   "mini_sha1": "44d89c4f155df365",
-   "mini_bytes": 319979,
+   "mini_sha1": "ed3860b6381ef23f",
+   "mini_bytes": 289776,
    "ui": [
     "res://assets/characters/miniatures/ui/char_21_256.png",
     "res://assets/characters/miniatures/ui/char_21_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_21.png",
-   "sheet_sha1": "4c2e0a9e592bbf25"
+   "sheet_sha1": "f5a0bbdaef036b10"
   },
   "22": {
    "nome": "Nivian Geada",
    "classe": "Criomante",
    "mini": "res://assets/characters/miniatures/char_22.png",
-   "mini_sha1": "f9c666119311cb89",
-   "mini_bytes": 347096,
+   "mini_sha1": "e51b9afad1b99c52",
+   "mini_bytes": 310511,
    "ui": [
     "res://assets/characters/miniatures/ui/char_22_256.png",
     "res://assets/characters/miniatures/ui/char_22_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_22.png",
-   "sheet_sha1": "c909b8db91e27838"
+   "sheet_sha1": "62ab382b41dc43aa"
   },
   "23": {
    "nome": "Kaela Trovão",
    "classe": "Eletromante",
    "mini": "res://assets/characters/miniatures/char_23.png",
-   "mini_sha1": "3c93a6b2619510c0",
-   "mini_bytes": 343657,
+   "mini_sha1": "3f5844d4d289081d",
+   "mini_bytes": 310489,
    "ui": [
     "res://assets/characters/miniatures/ui/char_23_256.png",
     "res://assets/characters/miniatures/ui/char_23_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_23.png",
-   "sheet_sha1": "521707a69c5906f6"
+   "sheet_sha1": "5a4e9463255a5e04"
   },
   "24": {
    "nome": "Darian Basalto",
    "classe": "Geomante",
    "mini": "res://assets/characters/miniatures/char_24.png",
-   "mini_sha1": "fe52f49aab622989",
-   "mini_bytes": 326290,
+   "mini_sha1": "4d61c15a007c4cab",
+   "mini_bytes": 289186,
    "ui": [
     "res://assets/characters/miniatures/ui/char_24_256.png",
     "res://assets/characters/miniatures/ui/char_24_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_24.png",
-   "sheet_sha1": "b038fdf1cad1bd5d"
+   "sheet_sha1": "4bc76f1cb5f3eea1"
   },
   "25": {
    "nome": "Lysandra Maré",
    "classe": "Hidromante",
    "mini": "res://assets/characters/miniatures/char_25.png",
-   "mini_sha1": "2139a1690543f062",
-   "mini_bytes": 376668,
+   "mini_sha1": "f166832e0ecb0cb5",
+   "mini_bytes": 347882,
    "ui": [
     "res://assets/characters/miniatures/ui/char_25_256.png",
     "res://assets/characters/miniatures/ui/char_25_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_25.png",
-   "sheet_sha1": "1cbbc840a595bb24"
+   "sheet_sha1": "44ab1d0672b019bb"
   },
   "26": {
    "nome": "Veyron Noctis",
    "classe": "Necromante",
    "mini": "res://assets/characters/miniatures/char_26.png",
-   "mini_sha1": "164c5c2e7347feb9",
-   "mini_bytes": 301886,
+   "mini_sha1": "df779e935890e5b2",
+   "mini_bytes": 286431,
    "ui": [
     "res://assets/characters/miniatures/ui/char_26_256.png",
     "res://assets/characters/miniatures/ui/char_26_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_26.png",
-   "sheet_sha1": "1a191219f41b16b6"
+   "sheet_sha1": "6e2e04fd1ced3a69"
   },
   "27": {
    "nome": "Selene Miragem",
    "classe": "Ilusionista",
    "mini": "res://assets/characters/miniatures/char_27.png",
-   "mini_sha1": "c030f1639f90e6a1",
-   "mini_bytes": 406267,
+   "mini_sha1": "237be7bc3ec4abdb",
+   "mini_bytes": 354173,
    "ui": [
     "res://assets/characters/miniatures/ui/char_27_256.png",
     "res://assets/characters/miniatures/ui/char_27_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_27.png",
-   "sheet_sha1": "3fa0a60a9c199c19"
+   "sheet_sha1": "bd57c171b9e01172"
   },
   "28": {
    "nome": "Aurel Vésper",
    "classe": "Cronomante",
    "mini": "res://assets/characters/miniatures/char_28.png",
-   "mini_sha1": "1139f49294879be3",
-   "mini_bytes": 403059,
+   "mini_sha1": "6cb1d24b8d41e2e7",
+   "mini_bytes": 352185,
    "ui": [
     "res://assets/characters/miniatures/ui/char_28_256.png",
     "res://assets/characters/miniatures/ui/char_28_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_28.png",
-   "sheet_sha1": "db902e51e24911af"
+   "sheet_sha1": "785bb973644c66ea"
   },
   "29": {
    "nome": "Amara Luzdourada",
    "classe": "Sacerdote",
    "mini": "res://assets/characters/miniatures/char_29.png",
-   "mini_sha1": "d537afeb3eeeab36",
-   "mini_bytes": 436968,
+   "mini_sha1": "6ffe9c80988a922f",
+   "mini_bytes": 379935,
    "ui": [
     "res://assets/characters/miniatures/ui/char_29_256.png",
     "res://assets/characters/miniatures/ui/char_29_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_29.png",
-   "sheet_sha1": "06dfae6f96df82ef"
+   "sheet_sha1": "028319a367d1d23c"
   },
   "30": {
    "nome": "Tomas Valebrando",
    "classe": "Clérigo",
    "mini": "res://assets/characters/miniatures/char_30.png",
-   "mini_sha1": "c0c4d01169908797",
-   "mini_bytes": 448139,
+   "mini_sha1": "978fbf4b9c4334db",
+   "mini_bytes": 393295,
    "ui": [
     "res://assets/characters/miniatures/ui/char_30_256.png",
     "res://assets/characters/miniatures/ui/char_30_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_30.png",
-   "sheet_sha1": "e99734d5ccd496bf"
+   "sheet_sha1": "46f5b80435098bd9"
   },
   "31": {
    "nome": "Eira Raizelva",
    "classe": "Druida",
    "mini": "res://assets/characters/miniatures/char_31.png",
-   "mini_sha1": "ff455aafa33f8458",
-   "mini_bytes": 349434,
+   "mini_sha1": "daccdd53075d3260",
+   "mini_bytes": 311912,
    "ui": [
     "res://assets/characters/miniatures/ui/char_31_256.png",
     "res://assets/characters/miniatures/ui/char_31_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_31.png",
-   "sheet_sha1": "c8f6391705f8fedd"
+   "sheet_sha1": "cdaa5230d68f9268"
   },
   "32": {
    "nome": "Finnian Cordal",
    "classe": "Bardo",
    "mini": "res://assets/characters/miniatures/char_32.png",
-   "mini_sha1": "304d720e4ebe4ceb",
-   "mini_bytes": 429341,
+   "mini_sha1": "94e2348063ead0b1",
+   "mini_bytes": 390278,
    "ui": [
     "res://assets/characters/miniatures/ui/char_32_256.png",
     "res://assets/characters/miniatures/ui/char_32_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_32.png",
-   "sheet_sha1": "716e79a97a4e547e"
+   "sheet_sha1": "b214589333fd9d9c"
   },
   "33": {
    "nome": "Nahara Vidente",
    "classe": "Oráculo",
    "mini": "res://assets/characters/miniatures/char_33.png",
-   "mini_sha1": "5ee0c62b27ddf3d2",
-   "mini_bytes": 421070,
+   "mini_sha1": "0df24c2e472b2efa",
+   "mini_bytes": 366252,
    "ui": [
     "res://assets/characters/miniatures/ui/char_33_256.png",
     "res://assets/characters/miniatures/ui/char_33_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_33.png",
-   "sheet_sha1": "c076d6394f14ea97"
+   "sheet_sha1": "476dd32c916aff81"
   },
   "34": {
    "nome": "Bastian Frasco",
    "classe": "Alquimista",
    "mini": "res://assets/characters/miniatures/char_34.png",
-   "mini_sha1": "aef2ce578ad6c4b9",
-   "mini_bytes": 322695,
+   "mini_sha1": "a462a0136c94dce7",
+   "mini_bytes": 310982,
    "ui": [
     "res://assets/characters/miniatures/ui/char_34_256.png",
     "res://assets/characters/miniatures/ui/char_34_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_34.png",
-   "sheet_sha1": "c8efc510543a83eb"
+   "sheet_sha1": "5480dcf3089ab166"
   },
   "35": {
    "nome": "Makoa Brumaforte",
    "classe": "Xamã",
    "mini": "res://assets/characters/miniatures/char_35.png",
-   "mini_sha1": "c5108e04931ff059",
-   "mini_bytes": 365061,
+   "mini_sha1": "ad71158024a5ed25",
+   "mini_bytes": 340908,
    "ui": [
     "res://assets/characters/miniatures/ui/char_35_256.png",
     "res://assets/characters/miniatures/ui/char_35_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_35.png",
-   "sheet_sha1": "d315f1c9acd512b9"
+   "sheet_sha1": "4f6163756660ab8a"
   },
   "36": {
    "nome": "Ilyan Vesperal",
    "classe": "Invocador",
    "mini": "res://assets/characters/miniatures/char_36.png",
-   "mini_sha1": "240b44876ee265fc",
-   "mini_bytes": 392461,
+   "mini_sha1": "0e609a84b5030cac",
+   "mini_bytes": 345561,
    "ui": [
     "res://assets/characters/miniatures/ui/char_36_256.png",
     "res://assets/characters/miniatures/ui/char_36_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_36.png",
-   "sheet_sha1": "a7a32122a71e41f4"
+   "sheet_sha1": "0c23168cd19f5409"
   },
   "37": {
    "nome": "Mara Silvalférrea",
    "classe": "Domador",
    "mini": "res://assets/characters/miniatures/char_37.png",
-   "mini_sha1": "750027da1c48f1b1",
-   "mini_bytes": 326871,
+   "mini_sha1": "38b5d3f2b92caa7e",
+   "mini_bytes": 309392,
    "ui": [
     "res://assets/characters/miniatures/ui/char_37_256.png",
     "res://assets/characters/miniatures/ui/char_37_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_37.png",
-   "sheet_sha1": "04320eeef2ce6ab0"
+   "sheet_sha1": "6fb4d7bb5e4a072e"
   },
   "38": {
    "nome": "Soren Almalúz",
    "classe": "Espiritualista",
    "mini": "res://assets/characters/miniatures/char_38.png",
-   "mini_sha1": "40f02eab6f22795a",
-   "mini_bytes": 400848,
+   "mini_sha1": "ee911d17f59abca9",
+   "mini_bytes": 352014,
    "ui": [
     "res://assets/characters/miniatures/ui/char_38_256.png",
     "res://assets/characters/miniatures/ui/char_38_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_38.png",
-   "sheet_sha1": "c7958a8feebeefb9"
+   "sheet_sha1": "f02b012e1944cadc"
   },
   "39": {
    "nome": "Vespera Damaris",
    "classe": "Demonologista",
    "mini": "res://assets/characters/miniatures/char_39.png",
-   "mini_sha1": "8059f188796b450e",
-   "mini_bytes": 306778,
+   "mini_sha1": "0f830c77a8014fa3",
+   "mini_bytes": 291692,
    "ui": [
     "res://assets/characters/miniatures/ui/char_39_256.png",
     "res://assets/characters/miniatures/ui/char_39_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_39.png",
-   "sheet_sha1": "85ab65dde24dde99"
+   "sheet_sha1": "4cebee73afa9a50f"
   },
   "40": {
    "nome": "Corvin Fio-de-Ouro",
    "classe": "Marionetista",
    "mini": "res://assets/characters/miniatures/char_40.png",
-   "mini_sha1": "91ec702eb8364e06",
-   "mini_bytes": 328092,
+   "mini_sha1": "92c715cc87b59e21",
+   "mini_bytes": 312712,
    "ui": [
     "res://assets/characters/miniatures/ui/char_40_256.png",
     "res://assets/characters/miniatures/ui/char_40_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_40.png",
-   "sheet_sha1": "a1af066e740f8b9b"
+   "sheet_sha1": "461a20476d35880e"
   },
   "41": {
    "nome": "Tessa Engrenafina",
    "classe": "Engenheiro Arcano",
    "mini": "res://assets/characters/miniatures/char_41.png",
-   "mini_sha1": "631f13049b753517",
-   "mini_bytes": 360276,
+   "mini_sha1": "c81daf4d289c2c37",
+   "mini_bytes": 335640,
    "ui": [
     "res://assets/characters/miniatures/ui/char_41_256.png",
     "res://assets/characters/miniatures/ui/char_41_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_41.png",
-   "sheet_sha1": "246c51a42b8d5e7e"
+   "sheet_sha1": "84e4a1971c3a53b5"
   },
   "42": {
    "nome": "Orien Valdast",
    "classe": "Conjurador",
    "mini": "res://assets/characters/miniatures/char_42.png",
-   "mini_sha1": "ccefa57328922c9b",
-   "mini_bytes": 391206,
+   "mini_sha1": "5e1b83fe77a0b78d",
+   "mini_bytes": 346678,
    "ui": [
     "res://assets/characters/miniatures/ui/char_42_256.png",
     "res://assets/characters/miniatures/ui/char_42_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_42.png",
-   "sheet_sha1": "4ee9238d8ff91932"
+   "sheet_sha1": "3c923bd48ae7ea0e"
   },
   "43": {
    "nome": "Kaelen Arclume",
    "classe": "Cavaleiro Arcano",
    "mini": "res://assets/characters/miniatures/char_43.png",
-   "mini_sha1": "a72244fe21697bbc",
-   "mini_bytes": 414877,
+   "mini_sha1": "4a5531439e49b1db",
+   "mini_bytes": 363412,
    "ui": [
     "res://assets/characters/miniatures/ui/char_43_256.png",
     "res://assets/characters/miniatures/ui/char_43_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_43.png",
-   "sheet_sha1": "bd819a4c9243b748"
+   "sheet_sha1": "16d5ca19c77bc90f"
   },
   "44": {
    "nome": "Morcant Véu-Cinzento",
    "classe": "Ceifador",
    "mini": "res://assets/characters/miniatures/char_44.png",
-   "mini_sha1": "1038afe37b6618d1",
-   "mini_bytes": 314557,
+   "mini_sha1": "cacac4c756186153",
+   "mini_bytes": 288459,
    "ui": [
     "res://assets/characters/miniatures/ui/char_44_256.png",
     "res://assets/characters/miniatures/ui/char_44_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_44.png",
-   "sheet_sha1": "66a6137640edfcf3"
+   "sheet_sha1": "f273ab519fdb2059"
   },
   "45": {
    "nome": "Alys Ventor",
    "classe": "Espadachim Mágico",
    "mini": "res://assets/characters/miniatures/char_45.png",
-   "mini_sha1": "8c5e05b36ddda195",
-   "mini_bytes": 436295,
+   "mini_sha1": "6f2456ffcb62e827",
+   "mini_bytes": 392920,
    "ui": [
     "res://assets/characters/miniatures/ui/char_45_256.png",
     "res://assets/characters/miniatures/ui/char_45_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_45.png",
-   "sheet_sha1": "dd1f5887fe50e066"
+   "sheet_sha1": "d49d0f6a3262d06c"
   },
   "46": {
    "nome": "Roderic Escamafria",
    "classe": "Caçador de Dragões",
    "mini": "res://assets/characters/miniatures/char_46.png",
-   "mini_sha1": "139b1e2b7e3822b7",
-   "mini_bytes": 345659,
+   "mini_sha1": "f764a9896c93a02c",
+   "mini_bytes": 319116,
    "ui": [
     "res://assets/characters/miniatures/ui/char_46_256.png",
     "res://assets/characters/miniatures/ui/char_46_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_46.png",
-   "sheet_sha1": "d699a53524ab276c"
+   "sheet_sha1": "c9386caf8863e4f8"
   },
   "47": {
    "nome": "Liora Vesper",
    "classe": "Vampiro",
    "mini": "res://assets/characters/miniatures/char_47.png",
-   "mini_sha1": "953cbe5ac099b2fb",
-   "mini_bytes": 323823,
+   "mini_sha1": "0e280c33eff2bc45",
+   "mini_bytes": 290642,
    "ui": [
     "res://assets/characters/miniatures/ui/char_47_256.png",
     "res://assets/characters/miniatures/ui/char_47_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_47.png",
-   "sheet_sha1": "b1944247d5684608"
+   "sheet_sha1": "260dbac0c463ed3b"
   },
   "48": {
    "nome": "Nox Umbrel",
    "classe": "Manipulador de Sombras",
    "mini": "res://assets/characters/miniatures/char_48.png",
-   "mini_sha1": "72d62aa821be4b3a",
-   "mini_bytes": 299432,
+   "mini_sha1": "c7c6d2c6be51214e",
+   "mini_bytes": 279901,
    "ui": [
     "res://assets/characters/miniatures/ui/char_48_256.png",
     "res://assets/characters/miniatures/ui/char_48_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_48.png",
-   "sheet_sha1": "b771f8843e9d4938"
+   "sheet_sha1": "8bbb0cd21b98a339"
   },
   "49": {
    "nome": "Seren Auralis",
    "classe": "Transcendente",
    "mini": "res://assets/characters/miniatures/char_49.png",
-   "mini_sha1": "bd386eb0b345568e",
-   "mini_bytes": 446851,
+   "mini_sha1": "835e7d5db1577134",
+   "mini_bytes": 387650,
    "ui": [
     "res://assets/characters/miniatures/ui/char_49_256.png",
     "res://assets/characters/miniatures/ui/char_49_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_49.png",
-   "sheet_sha1": "b16851f12dbb7bf8"
+   "sheet_sha1": "02f938e567887443"
   },
   "50": {
    "nome": "Aurelian Voss",
    "classe": "Soberano",
    "mini": "res://assets/characters/miniatures/char_50.png",
-   "mini_sha1": "9256fedaad2ef9c7",
-   "mini_bytes": 441891,
+   "mini_sha1": "d515cfc633aa3410",
+   "mini_bytes": 383683,
    "ui": [
     "res://assets/characters/miniatures/ui/char_50_256.png",
     "res://assets/characters/miniatures/ui/char_50_96.png"
    ],
    "sheet": "res://assets/animations/heroes/hero_50.png",
-   "sheet_sha1": "5bcfd168767f4411"
+   "sheet_sha1": "edb45242cd8806ed"
   }
  },
  "monsters": {
@@ -792,11 +787,11 @@
    "sheet": "res://assets/animations/enemies/slime.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "0e853e849f84c324",
+   "rows": 9,
+   "sheet_sha1": "7c46e438611a0ccf",
    "still": "res://assets/sprites/enemies/slime.png",
    "still_sha1": "1ca8bc56b9f1a123"
   },
@@ -804,11 +799,11 @@
    "sheet": "res://assets/animations/enemies/wolf.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "75eacfa36e1161b4",
+   "rows": 9,
+   "sheet_sha1": "c43cfcd2c7fc42bc",
    "still": "res://assets/sprites/enemies/wolf.png",
    "still_sha1": "bf86851550f3bd46"
   },
@@ -816,11 +811,11 @@
    "sheet": "res://assets/animations/enemies/skeleton.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "2b8d6d590a0714ae",
+   "rows": 9,
+   "sheet_sha1": "98f5a8f806e756b5",
    "still": "res://assets/sprites/enemies/skeleton.png",
    "still_sha1": "232d6fe2809a0874"
   },
@@ -828,11 +823,11 @@
    "sheet": "res://assets/animations/enemies/goblin.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "78b8559045df73e8",
+   "rows": 9,
+   "sheet_sha1": "2c61945d6e492799",
    "still": "res://assets/sprites/enemies/goblin.png",
    "still_sha1": "95746a91bbce454f"
   },
@@ -840,11 +835,11 @@
    "sheet": "res://assets/animations/enemies/orc.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "4c8459c392ae6e2d",
+   "rows": 9,
+   "sheet_sha1": "dc1b705ba9ef5525",
    "still": "res://assets/sprites/enemies/orc.png",
    "still_sha1": "d0e6182e10a0a756"
   },
@@ -852,11 +847,11 @@
    "sheet": "res://assets/animations/enemies/zombie.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "5664a8903a23877b",
+   "rows": 9,
+   "sheet_sha1": "2e061bda756d52e7",
    "still": "res://assets/sprites/enemies/zombie.png",
    "still_sha1": "9724f71ec9a1d9b5"
   },
@@ -864,11 +859,11 @@
    "sheet": "res://assets/animations/enemies/spider.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "07f07b7785c3447d",
+   "rows": 9,
+   "sheet_sha1": "2aad30ba1ea55e8e",
    "still": "res://assets/sprites/enemies/spider.png",
    "still_sha1": "18625f66ddb97360"
   },
@@ -876,11 +871,11 @@
    "sheet": "res://assets/animations/enemies/troll.png",
    "size": [
     960,
-    1600
+    1440
    ],
    "cell": 160,
-   "rows": 10,
-   "sheet_sha1": "20a09238e920ced3",
+   "rows": 9,
+   "sheet_sha1": "298c11dfdafe6d1c",
    "still": "res://assets/sprites/enemies/troll.png",
    "still_sha1": "33f4d77c86feeb29"
   },
@@ -888,11 +883,11 @@
    "sheet": "res://assets/animations/enemies/golem.png",
    "size": [
     960,
-    1600
+    1440
    ],
    "cell": 160,
-   "rows": 10,
-   "sheet_sha1": "ff2badbbf669a6bf",
+   "rows": 9,
+   "sheet_sha1": "e3314ac9b97ec2da",
    "still": "res://assets/sprites/enemies/golem.png",
    "still_sha1": "f27cdcec9e17ba38"
   },
@@ -900,11 +895,11 @@
    "sheet": "res://assets/animations/enemies/demon.png",
    "size": [
     960,
-    1600
+    1440
    ],
    "cell": 160,
-   "rows": 10,
-   "sheet_sha1": "9e775dd4d7da272e",
+   "rows": 9,
+   "sheet_sha1": "ea5bcb1ac3bad53b",
    "still": "res://assets/sprites/enemies/demon.png",
    "still_sha1": "b770b81f0790da77"
   },
@@ -912,11 +907,11 @@
    "sheet": "res://assets/animations/enemies/dragon.png",
    "size": [
     960,
-    2560
+    2400
    ],
    "cell": 160,
-   "rows": 16,
-   "sheet_sha1": "4bd325677fd8a244",
+   "rows": 15,
+   "sheet_sha1": "d7a2ea787f581289",
    "still": "res://assets/sprites/enemies/dragon.png",
    "still_sha1": "d342382cac930ea2"
   },
@@ -924,11 +919,11 @@
    "sheet": "res://assets/animations/enemies/ice_elemental.png",
    "size": [
     960,
-    1600
+    1440
    ],
    "cell": 160,
-   "rows": 10,
-   "sheet_sha1": "ef2f2bd019fb3cb7",
+   "rows": 9,
+   "sheet_sha1": "1ba1fab13aef7707",
    "still": "res://assets/sprites/enemies/ice_elemental.png",
    "still_sha1": "9c929ba03ce47d9a"
   },
@@ -936,11 +931,11 @@
    "sheet": "res://assets/animations/enemies/fire_elemental.png",
    "size": [
     960,
-    1600
+    1440
    ],
    "cell": 160,
-   "rows": 10,
-   "sheet_sha1": "699b5387a8fd58e0",
+   "rows": 9,
+   "sheet_sha1": "54d1cddcb87be931",
    "still": "res://assets/sprites/enemies/fire_elemental.png",
    "still_sha1": "97009fdfe4a90202"
   },
@@ -948,11 +943,11 @@
    "sheet": "res://assets/animations/enemies/wraith.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "c725d63eec584861",
+   "rows": 9,
+   "sheet_sha1": "ebdc5f2806a01df4",
    "still": "res://assets/sprites/enemies/wraith.png",
    "still_sha1": "fbb2f3af10807c01"
   },
@@ -960,11 +955,11 @@
    "sheet": "res://assets/animations/enemies/corrupted_knight.png",
    "size": [
     576,
-    960
+    864
    ],
    "cell": 96,
-   "rows": 10,
-   "sheet_sha1": "bdd70af88d1d3cd0",
+   "rows": 9,
+   "sheet_sha1": "82f97cb227de20fe",
    "still": "res://assets/sprites/enemies/corrupted_knight.png",
    "still_sha1": "a210104f6a7774c7"
   },
@@ -972,11 +967,11 @@
    "sheet": "res://assets/animations/enemies/boss.png",
    "size": [
     960,
-    2560
+    2400
    ],
    "cell": 160,
-   "rows": 16,
-   "sheet_sha1": "db793e16a4bc271d",
+   "rows": 15,
+   "sheet_sha1": "cc5ada9b069bf960",
    "still": "res://assets/sprites/enemies/boss.png",
    "still_sha1": "02679ea58199eac5"
   }

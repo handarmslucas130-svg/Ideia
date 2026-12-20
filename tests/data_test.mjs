@@ -178,10 +178,10 @@ for (let i = 1; i <= 50; i++) {
 }
 // ---------------------------------------------------------------- reconstrucao visual
 const MONSTER_KINDS = {
-  slime: [96, 10], wolf: [96, 10], skeleton: [96, 10], goblin: [96, 10], orc: [96, 10],
-  zombie: [96, 10], spider: [96, 10], wraith: [96, 10], corrupted_knight: [96, 10],
-  troll: [160, 10], golem: [160, 10], demon: [160, 10], ice_elemental: [160, 10],
-  fire_elemental: [160, 10], dragon: [160, 16], boss: [160, 16],
+  slime: [96, 9], wolf: [96, 9], skeleton: [96, 9], goblin: [96, 9], orc: [96, 9],
+  zombie: [96, 9], spider: [96, 9], wraith: [96, 9], corrupted_knight: [96, 9],
+  troll: [160, 9], golem: [160, 9], demon: [160, 9], ice_elemental: [160, 9],
+  fire_elemental: [160, 9], dragon: [160, 15], boss: [160, 15],
 };
 const crypto = await import('node:crypto');
 const miniHashes = new Set();
@@ -219,7 +219,7 @@ for (let i = 1; i <= 50; i++) {
   const rel = `assets/animations/heroes/hero_${id}.png`;
   if (exists(rel)) {
     const s = pngSize(rel);
-    ok(s.w === 576 && s.h === 1536, `${rel}: esperado 576x1536 (6x16 de 96), obtido ${s.w}x${s.h}`);
+    ok(s.w === 576 && s.h === 1248, `${rel}: esperado 576x1248 (6x13 de 96), obtido ${s.w}x${s.h}`);
   }
 }
 for (const [name, dims] of Object.entries(MONSTER_KINDS)) {
@@ -255,9 +255,9 @@ if (exists('data/visual_manifest.json')) {
   ok(m.monsters && Object.keys(m.monsters).length === 16, `manifesto: monsters=${m.monsters && Object.keys(m.monsters).length}`);
   ok(m.sfx && Object.keys(m.sfx).length === 12, `manifesto: sfx=${m.sfx && Object.keys(m.sfx).length}`);
   ok(m.hero_cell === 96 && m.miniature_size === 1024, `manifesto: hero_cell/miniature_size invalidos`);
-  ok(Array.isArray(m.hero_rows) && m.hero_rows.length === 16, `manifesto: hero_rows=${m.hero_rows && m.hero_rows.length}`);
-  ok(Array.isArray(m.boss_rows) && m.boss_rows.length === 16, `manifesto: boss_rows=${m.boss_rows && m.boss_rows.length}`);
-  ok(Array.isArray(m.monster_rows) && m.monster_rows.length === 10, `manifesto: monster_rows=${m.monster_rows && m.monster_rows.length}`);
+  ok(Array.isArray(m.hero_rows) && m.hero_rows.length === 13, `manifesto: hero_rows=${m.hero_rows && m.hero_rows.length}`);
+  ok(Array.isArray(m.boss_rows) && m.boss_rows.length === 15, `manifesto: boss_rows=${m.boss_rows && m.boss_rows.length}`);
+  ok(Array.isArray(m.monster_rows) && m.monster_rows.length === 9, `manifesto: monster_rows=${m.monster_rows && m.monster_rows.length}`);
   ok(Array.isArray(m.elements) && m.elements.length === 12, `manifesto: elements=${m.elements && m.elements.length}`);
 }
 ok(exists('tests/visual_runner.gd') && exists('tests/visual_runner.tscn'), 'runner visual ausente');

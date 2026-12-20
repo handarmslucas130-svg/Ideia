@@ -2040,6 +2040,8 @@ func _on_victory() -> void:
 	SaveManager.delete_save()
 	AudioManager.stop_music()
 	AudioManager.play_sfx("victory")
+	if world != null and is_instance_valid(world) and world.player != null:
+		world.player.play_victory()
 	var res := _make_overlay_panel()
 	var overlay: Control = res[0]
 	var v: VBoxContainer = res[1]

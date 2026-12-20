@@ -49,6 +49,10 @@ const REGION_MOUNTAINS := Vector2i(MAP_W * 2, MAP_H)  # montanhas adjacente
 const REGION_DESERT := Vector2i(MAP_W * 3, MAP_H)  # deserto adjacente
 const REGION_ICE := Vector2i(MAP_W * 4, MAP_H)  # região congelada adjacente
 const REGION_SWAMP := Vector2i(MAP_W * 5, MAP_H)  # pântano adjacente
+## Modos especiais: cada um ocupa uma faixa dedicada do mapa (linha 2).
+const REGION_DUNGEON := Vector2i(0, MAP_H * 2)  # masmorra dedicada
+const REGION_ARENA := Vector2i(MAP_W, MAP_H * 2)  # arena dedicada
+const REGION_TOWER := Vector2i(MAP_W * 2, MAP_H * 2)  # torre dos desafios dedicada
 
 ## Posições de portais entre regiões (tiles)
 const PORTAL_FOREST := Vector2i(32, MAP_H - 4)
@@ -73,7 +77,10 @@ var region_parallax_scales: Dictionary = {
 	REGION_MOUNTAINS: Vector2(0.3, 0.3),
 	REGION_DESERT: Vector2(0.35, 0.35),
 	REGION_ICE: Vector2(0.4, 0.4),
-	REGION_SWAMP: Vector2(0.25, 0.25)
+	REGION_SWAMP: Vector2(0.25, 0.25),
+	REGION_DUNGEON: Vector2(0.1, 0.1),
+	REGION_ARENA: Vector2(0.2, 0.2),
+	REGION_TOWER: Vector2(0.15, 0.15),
 }
 
 ## Inimigos por região (chance de spawn por nível)
@@ -93,6 +100,9 @@ const REGION_NAMES := {
 	REGION_DESERT: "Deserto de Areia",
 	REGION_ICE: "Terras Geladas",
 	REGION_SWAMP: "Pântano da Veneno",
+	REGION_DUNGEON: "Masmorra",
+	REGION_ARENA: "Arena de Combate",
+	REGION_TOWER: "Torre dos Desafios",
 }
 
 ## Música por região
@@ -104,6 +114,9 @@ const REGION_MUSIC := {
 	REGION_DESERT: "desert",
 	REGION_ICE: "ice",
 	REGION_SWAMP: "swamp",
+	REGION_DUNGEON: "dungeon",
+	REGION_ARENA: "arena",
+	REGION_TOWER: "tower",
 }
 
 ## Parallax: 3 camadas de fundo entre o tilemap (z -5) e as entidades (z 1).
@@ -538,26 +551,26 @@ func _spawn_enemies() -> void:
 		if _is_reserved(pos, 90.0):
 			continue
 		var lvl := clampi(1 + int(pos.distance_to(spawn_pos) / 420.0), 1, 8)
-		var kind := "slime"
+		var biome := "plains"
 		var r := rng.randf()
 		if lvl >= 7 and r < 0.18:
-			kind = get_enemy_for_biome(str(["volcanic", "shadow", "frozen", "ruins"][rng.randi_range(0, 3)]))
+			biome = str(["volcanic", "shadow", "frozen", "ruins"][rng.randi_range(0, 3)])
 		elif lvl >= 5 and r < 0.48:
-			kind = get_enemy_for_biome(str(["castle", "graveyard", "cave", "frozen", "volcanic"][rng.randi_range(0, 4)]))
+			biome = str(["castle", "graveyard", "cave", "frozen", "volcanic"][rng.randi_range(0, 4)])
 		elif lvl >= 3 and r < 0.72:
-			kind = get_enemy_for_biome(str(["forest", "cave", "ruins", "graveyard", "swamp"][rng.randi_range(0, 4)]))
+			biome = str(["forest", "cave", "ruins", "graveyard", "swamp"][rng.randi_range(0, 4)])
 		else:
-			kind = get_enemy_for_biome(str(["plains", "forest", "swamp"][rng.randi_range(0, 2)]))
-		spawn_enemy(kind, lvl, pos)
+			biome = str(["plains", "forest", "swamp"][rng.randi_range(0, 2)])
+		spawn_enemy(get_enemy_for_biome(biome), lvl, pos, biome)
 		count += 1
 	# chefe no pátio do castelo
 	spawn_enemy("boss", 1, cell_center(BOSS_TILE.x, BOSS_TILE.y))
 
 
-func spawn_enemy(kind: String, lvl: int, pos: Vector2) -> Enemy:
+func spawn_enemy(kind: String, lvl: int, pos: Vector2, biome: String = "") -> Enemy:
 	var e := Enemy.new()
 	e.world = self
-	e.setup(kind, lvl)
+	e.setup(kind, lvl, biome)
 	entities.add_child(e)
 	e.global_position = pos
 	enemies.append(e)
@@ -1202,6 +1215,10 @@ func build_save() -> Dictionary:
 		"tower_levels": tower_levels_unlocked.duplicate(),
 		"arena_waves": arena_waves_unlocked.duplicate(),
 		"secret_bosses": secret_bosses_defeated,
+		"active_mode": active_mode,
+		"active_dungeon": active_dungeon,
+		"active_tower": active_tower,
+		"active_arena_wave": current_arena_wave,
 	}
 
 
@@ -1248,6 +1265,10 @@ func _restore(saved: Dictionary) -> void:
 	for v in saved_arena:
 		arena_waves_unlocked.append(int(v))
 	secret_bosses_defeated = int(saved.get("secret_bosses", secret_bosses_defeated))
+	active_mode = str(saved.get("active_mode", "none"))
+	active_dungeon = int(saved.get("active_dungeon", -1))
+	active_tower = int(saved.get("active_tower", -1))
+	current_arena_wave = int(saved.get("active_arena_wave", 0))
 	_load_team(saved.get("team", []))
 
 
@@ -1367,6 +1388,9 @@ const DUNGEON_EXIT := Vector2i(60, 40)
 var dungeon_unlocked: Array = []
 var active_dungeon := -1
 var dungeon_level := 1
+## Modo ativo: "none", "dungeon", "tower", "arena".
+var active_mode := "none"
+var _previous_region := REGION_BASE
 var dungeon_enemies_killed := 0
 var _has_base_map_snapshot := false
 var _base_tile_snapshot: Dictionary = {}
@@ -1472,14 +1496,22 @@ func is_dungeon_unlocked(dungeon_id: int) -> bool:
 	return dungeon_id < dungeon_unlocked.size() and bool(dungeon_unlocked[dungeon_id])
 
 
+func _dungeon_theme() -> String:
+	if active_dungeon < 0:
+		return "dungeon"
+	# Cicla pelos biomas (exceto "boss") para dar ambientação exclusiva a cada dungeon.
+	var dungeon_biomes := ["plains", "forest", "cave", "dungeon", "graveyard", "ruins", "castle", "frozen", "volcanic", "swamp", "shadow"]
+	return dungeon_biomes[active_dungeon % dungeon_biomes.size()]
+
+
 func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
 	if entities == null:
 		return
 	for i in count:
 		var lvl := min_level + rng.randi_range(0, maxi(0, max_level - min_level))
-		var theme: String = BIOME_ORDER[clampi(active_dungeon, 0, 10) % 10] if active_dungeon >= 0 else "dungeon"
+		var theme := _dungeon_theme()
 		var enemy_name := get_enemy_for_biome(theme)
-		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32), theme)
 
 
 func get_enemy_for_biome(biome: String) -> String:
@@ -1516,6 +1548,8 @@ func get_enemy_for_level(level: int) -> String:
 
 
 func _build_dungeon_layout(dungeon_id: int) -> void:
+	# Cada dungeon usa seed derivada do id para layout determinístico e exclusivo.
+	rng.seed = map_seed + dungeon_id * 7919
 	var rooms: Array = []
 	var num_rooms := rng.randi_range(5, 10)
 
@@ -1553,13 +1587,59 @@ func _build_dungeon_layout(dungeon_id: int) -> void:
 		if num_rooms > 2:
 			var middle: Dictionary = rooms[int(num_rooms / 2)]
 			var mini_kind: String = DUNGEON_MINIBOSS[clampi(dungeon_id, 0, DUNGEON_MINIBOSS.size() - 1)]
-			var mini_boss := spawn_enemy(mini_kind, dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32))
+			var mini_boss := spawn_enemy(mini_kind, dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32), _dungeon_theme())
 			mini_boss.is_boss = true
 			mini_boss.name = "miniboss_%d" % dungeon_id
 		var main_boss := spawn_enemy("boss", dungeon_level + 3, Vector2(exit_pos) * TILE + Vector2(96, 96))
 		main_boss.name = "boss_%d" % dungeon_id
 		if rooms.size() > 0:
 			current_region = REGION_BASE
+
+
+func _build_tower_layout(level: int) -> void:
+	## Layout dedicado da Torre dos Desafios: corredor vertical com salas.
+	rng.seed = map_seed + level * 31337
+	var offset := rng.randi_range(0, 6)
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			_set_tile(x, y, 4 if (x + y + offset) % 7 != 0 else 5)
+	# corredor central vertical
+	for y in range(2, MAP_H - 2):
+		_set_tile(31, y, 2)
+		_set_tile(32, y, 2)
+	# salas laterais a cada 6 linhas
+	for i in range(0, 7):
+		var ry := 4 + i * 6
+		for y in range(ry, ry + 5):
+			for x in range(24, 40):
+				if y < MAP_H and x < MAP_W:
+					_set_tile(x, y, 2)
+	# portal de saída (topo)
+	_set_tile(31, 2, 3)
+	_set_tile(32, 2, 3)
+
+
+func _build_arena_layout(wave: int) -> void:
+	## Layout dedicado da Arena: área aberta com muros ao redor.
+	rng.seed = map_seed + wave * 17191
+	var offset := rng.randi_range(0, 4)
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			_set_tile(x, y, 4 if (x + y + offset) % 5 != 0 else 5)
+	# arena central aberta
+	for y in range(8, MAP_H - 8):
+		for x in range(8, MAP_W - 8):
+			_set_tile(x, y, 2)
+	# muros ao redor
+	for x in range(MAP_W):
+		_set_tile(x, 7, 5)
+		_set_tile(x, MAP_H - 8, 5)
+	for y in range(MAP_H):
+		_set_tile(7, y, 5)
+		_set_tile(MAP_W - 8, y, 5)
+	# portal de saída (centro superior)
+	_set_tile(31, 8, 3)
+	_set_tile(32, 8, 3)
 
 
 func enter_dungeon(dungeon_id: int) -> void:
@@ -1571,27 +1651,33 @@ func enter_dungeon(dungeon_id: int) -> void:
 		_save_base_map_snapshot()
 	_clear_enemies()
 	active_dungeon = dungeon_id
+	active_mode = "dungeon"
+	_previous_region = current_region
 	dungeon_level = 1
 	dungeon_enemies_killed = 0
 	var saved := build_save()
 	SaveManager.save_game(saved)
 	_build_dungeon_layout(dungeon_id)
 	player.global_position = Vector2(DUNGEON_ENTRANCE) * TILE + Vector2(32, 32)
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music("dungeon")
 
 
 func exit_dungeon() -> void:
 	if player == null:
 		return
 	active_dungeon = -1
+	active_mode = "none"
 	dungeon_level = 1
 	dungeon_enemies_killed = 0
-	var region := get_region_from_position(player.global_position)
-	_load_region_map(region)
-	player.global_position = get_portal_position(region)
+	current_region = _previous_region
+	player.global_position = get_portal_position(current_region)
 	_restore_base_map_snapshot()
 	_clear_enemies()
 	if entities != null:
 		_spawn_enemies()
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
 
 
 func _on_miniboss_defeated(dungeon_id: int) -> void:
@@ -1666,14 +1752,21 @@ func _spawn_tower_enemies(wave: int, base_level: int) -> void:
 func enter_tower(level: int) -> void:
 	if not is_tower_level_unlocked(level):
 		return
-	if player == null:
+	if player == null or tiles == null:
 		return
+	if not _has_base_map_snapshot:
+		_save_base_map_snapshot()
 	active_tower = level
+	active_mode = "tower"
+	_previous_region = current_region
 	current_arena_wave = 0
 	_clear_enemies()
 	SaveManager.save_game(build_save())
+	_build_tower_layout(level)
 	_spawn_tower_enemies(level, level)
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music("tower")
 
 
 func unlock_arena_wave(wave: int) -> void:
@@ -1696,16 +1789,53 @@ func is_arena_wave_unlocked(wave: int) -> bool:
 func enter_arena(wave: int) -> void:
 	if not is_arena_wave_unlocked(wave):
 		return
-	if player == null or entities == null:
+	if player == null or tiles == null or entities == null:
 		return
+	if not _has_base_map_snapshot:
+		_save_base_map_snapshot()
 	current_arena_wave = wave
+	active_mode = "arena"
+	_previous_region = current_region
 	_clear_enemies()
 	SaveManager.save_game(build_save())
+	_build_arena_layout(wave)
 	for i in 3 + wave:
 		var lvl := current_arena_wave
 		var enemy_name := get_enemy_for_level(lvl)
 		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music("arena")
+
+
+func exit_tower() -> void:
+	if player == null:
+		return
+	active_tower = -1
+	active_mode = "none"
+	current_region = _previous_region
+	player.global_position = get_portal_position(current_region)
+	_restore_base_map_snapshot()
+	_clear_enemies()
+	if entities != null:
+		_spawn_enemies()
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
+
+
+func exit_arena() -> void:
+	if player == null:
+		return
+	current_arena_wave = 0
+	active_mode = "none"
+	current_region = _previous_region
+	player.global_position = get_portal_position(current_region)
+	_restore_base_map_snapshot()
+	_clear_enemies()
+	if entities != null:
+		_spawn_enemies()
+	if has_node("/root/AudioManager"):
+		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
 
 
 func try_spawn_secret_boss(position: Vector2) -> bool:

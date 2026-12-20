@@ -1,6 +1,6 @@
 """Monstros e criaturas procedurais (16 tipos) para "Coroa de Eldergard".
-Cada criatura tem anatomia, silhueta, paleta e animacoes proprias (10 linhas;
-chefes com 16 linhas). Espaco logico 512x512, pes em GROUND, facing +x.
+Cada criatura tem anatomia, silhueta, paleta e animacoes proprias (9 linhas;
+chefes com 15 linhas). Espaco logico 512x512, pes em GROUND, facing +x.
 Nao usa numpy: apenas PIL + stdlib."""
 import math
 import random
@@ -9,15 +9,15 @@ from artlib import Art, hx, mix, dark, light, with_a, finish, make_sheet
 
 GROUND = 472.0
 
-MONSTER_ROWS = ["idle", "walk", "run", "attack", "special_attack", "hit", "stun", "death", "spawn", "skill"]
+MONSTER_ROWS = ["idle", "walk", "run", "attack", "special_attack", "hit", "stun", "death", "spawn"]
 BOSS_ROWS = MONSTER_ROWS + ["intro", "windup", "special_a", "phase", "fury", "special_death"]
 
 # kind -> (celula, linhas, fps base)
 ANIM_SPECS = {
-    "slime": (96, 10), "wolf": (96, 10), "skeleton": (96, 10), "goblin": (96, 10), "orc": (96, 10),
-    "zombie": (96, 10), "spider": (96, 10), "troll": (160, 10), "golem": (160, 10), "demon": (160, 10),
-    "dragon": (160, 16), "ice_elemental": (160, 10), "fire_elemental": (160, 10), "wraith": (96, 10),
-    "corrupted_knight": (96, 10), "boss": (160, 16),
+    "slime": (96, 9), "wolf": (96, 9), "skeleton": (96, 9), "goblin": (96, 9), "orc": (96, 9),
+    "zombie": (96, 9), "spider": (96, 9), "troll": (160, 9), "golem": (160, 9), "demon": (160, 9),
+    "dragon": (160, 15), "ice_elemental": (160, 9), "fire_elemental": (160, 9), "wraith": (96, 9),
+    "corrupted_knight": (96, 9), "boss": (160, 15),
 }
 ANIM_KINDS = list(ANIM_SPECS.keys())
 
@@ -296,7 +296,8 @@ def draw_slime(a, m):
 # ------------------------------------------------------------------ wolf
 def draw_wolf(a, m):
     G = GROUND; sn, cs = m["sn"], m["cs"]; st = m["stride"]; row = m["row"]; f = m["f"]
-    fur, fd, bel = hx("#727c8e"), hx("#3d4452"), hx("#c6cad6")
+    # marrom quente para contrastar em matiz com o golem (cinza)
+    fur, fd, bel = hx("#9a5a34"), hx("#4f2c18"), hx("#e8cfa8")
     cx = 244 + m["dx"]; cy = G - 132 + m["bob"] + m["dy"]
     ph = m["t"] * math.tau
     far = row in ("walk", "run"); sw = 30 if row == "walk" else 48
@@ -807,8 +808,9 @@ def draw_zombie(a, m):
 def draw_spider(a, m):
     G = GROUND; row = m["row"]; f = m["f"]; sn = m["sn"]; st = m["stride"]; lean = m["lean"]
     ph = m["t"] * math.tau
-    bd, body, mark = hx("#2a1c3a"), hx("#533a6e"), hx("#d24a2e")
-    legc, legd, eyec = hx("#3a2a52"), hx("#1e1430"), hx("#ff4a3a")
+    # ambar/marrom para contrastar em matiz com o chefe (violeta)
+    bd, body, mark = hx("#3a2a12"), hx("#8a5a1e"), hx("#ffe066")
+    legc, legd, eyec = hx("#9a6a1e"), hx("#4a3010"), hx("#9ae8ff")
     atk = row in ("attack", "special_attack", "special_a", "skill")
     cx = 250 + m["dx"] - lean * 0.4
     cy = G - 96 + m["bob"] + m["dy"]
@@ -855,7 +857,7 @@ def draw_spider(a, m):
     a.ellipse(ab[0] - 2, ab[1] - 3, 65, 55, body)
     a.ellipse(ab[0] - 16, ab[1] - 22, 36, 24, light(body, 0.16))
     a.poly([(ab[0] - 30, ab[1] - 44), (ab[0] - 10, ab[1] + 20), (ab[0] + 8, ab[1] - 44)], mark)
-    a.ellipse(ab[0] - 10, ab[1] - 8, 11, 17, hx("#ff6a4a"))
+    a.ellipse(ab[0] - 10, ab[1] - 8, 11, 17, hx("#fff0a0"))
     for k in range(3):
         a.arc(ab[0] + 14, ab[1] - 40 + k * 6, 44 - k * 8, 20, 70, with_a(bd, 230), 5)
     for k in range(5):
@@ -877,7 +879,7 @@ def draw_spider(a, m):
         bx0, by0 = ce[0] + 30, ce[1] + 16
         a.capsule((bx0, by0 - sgn * 6), (bx0 + 16, by0 + 18 + op * 0.8 + sgn * 4), 16, 9, bd)
         a.capsule((bx0 + 1, by0 - sgn * 6), (bx0 + 17, by0 + 16 + op * 0.8 + sgn * 4), 12, 6, body)
-        a.poly([(bx0 + 10, by0 + 12 + op * 0.8 + sgn * 4), (bx0 + 30, by0 + 30 + op + sgn * 2), (bx0 + 20, by0 + 8 + op * 0.8 + sgn * 4)], (30, 22, 40, 255))
+        a.poly([(bx0 + 10, by0 + 12 + op * 0.8 + sgn * 4), (bx0 + 30, by0 + 30 + op + sgn * 2), (bx0 + 20, by0 + 8 + op * 0.8 + sgn * 4)], (42, 28, 14, 255))
     # efeitos
     if row == "skill":
         fxv = m["fx"]
@@ -885,11 +887,11 @@ def draw_spider(a, m):
             a.line([(ce[0] + 46, ce[1] + 14), (ce[0] + 80 + 96 * fxv, ce[1] - 22 + k * 16)], with_a(hx("#eef4ff"), int(210 * (0.35 + fxv))), 3.4)
         _fx_cast(a, m, ce[0] + 112, ce[1], hx("#eef4ff"), hx("#a8bcdc"), "skill", 0.85)
     elif atk:
-        _fx_cast(a, m, ce[0] + 62, ce[1] + 14, hx("#d8ffe0") if row == "attack" else hx("#d24a2e"), hx("#6a8a3a") if row == "attack" else hx("#5a1f1f"), "hit" if row == "attack" else "big", 0.9)
+        _fx_cast(a, m, ce[0] + 62, ce[1] + 14, hx("#d8ffe0") if row == "attack" else hx("#ffe08a"), hx("#6a8a3a") if row == "attack" else hx("#7a4a1a"), "hit" if row == "attack" else "big", 0.9)
     elif row == "stun":
         _fx_cast(a, m, ce[0], ce[1] - 56, hx("#fff0a0"), hx("#ffd24a"), "dizzy", 1.0)
     else:
-        _fx_cast(a, m, ce[0] + 20, ce[1] - 18, hx("#c8a8ff"), hx("#6a3fa8"), None, 0.8)
+        _fx_cast(a, m, ce[0] + 20, ce[1] - 18, hx("#ffd27a"), hx("#c87a1e"), None, 0.8)
 
 
 # ------------------------------------------------------------------ troll
@@ -1659,9 +1661,10 @@ def _reach(a, sh, target, L1, L2, w0, w1, col):
 def draw_dragon(a, m):
     G = GROUND; row = m["row"]; f = m["f"]; sn = m["sn"]; st = m["stride"]; lean = m["lean"]
     ph = m["t"] * math.tau
-    sc, scd, scl = hx("#8e2c2c"), hx("#4a161a"), hx("#cc543e")
+    # verde-esmeralda para contrastar em matiz com o demonio (vermelho)
+    sc, scd, scl = hx("#2f7a4a"), hx("#1a4630"), hx("#5fb46e")
     belly, bone = hx("#d8a25a"), hx("#e8dcc0")
-    mem, memd = hx("#a43632"), hx("#6a1e22")
+    mem, memd = hx("#3a9a6a"), hx("#1e5a3e")
     ff1, ff2 = FXC["fire"]; ff3 = hx("#fff2c0")
     cx = 232 + m["dx"] - lean * 0.5; hip_y = G - 128 + m["bob"] * 0.6 + m["dy"]
     atk = row in ("attack", "special_attack", "special_a")
@@ -1775,11 +1778,11 @@ def draw_dragon(a, m):
         a.poly([(tx_, hd[1] - 2 + op * 0.2), (tx_ + 4, hd[1] + 8 + op * 0.2), (tx_ + 8, hd[1] - 2 + op * 0.2)], bone)
         a.poly([(tx_ + 2, hd[1] + 2 + op), (tx_ + 6, hd[1] - 6 + op), (tx_ + 10, hd[1] + 2 + op)], bone)
     if maw > 0.15:
-        a.poly([(hd[0] + 4, hd[1] + 2), (hd[0] + 46, hd[1] - 2 + op * 0.2), (hd[0] + 44, hd[1] + 8 + op), (hd[0] + 12, hd[1] + 10 + op * 0.7)], hx("#3a0e10"))
+        a.poly([(hd[0] + 4, hd[1] + 2), (hd[0] + 46, hd[1] - 2 + op * 0.2), (hd[0] + 44, hd[1] + 8 + op), (hd[0] + 12, hd[1] + 10 + op * 0.7)], hx("#0e2a1c"))
         _glow_dot(a, hd[0] + 32, hd[1] + 6 + op * 0.5, 8 + 6 * maw, ff1, 180)
         _glow_dot(a, hd[0] + 34, hd[1] + 6 + op * 0.5, 5 + 3 * maw, ff2, 230)
     # narina e olho
-    a.circle(hd[0] + 34, hd[1] - 20, 4, hx("#241010"))
+    a.circle(hd[0] + 34, hd[1] - 20, 4, hx("#123020"))
     brow = [0, 0, -4, -8, -4, 0][f] if atk else 0
     _eye(a, hd[0] + 10, hd[1] - 24, 7, hx("#ffd23a") if row != "stun" else hx("#7a7a8a"), 1.4, slit=True)
     a.capsule((hd[0] - 12, hd[1] - 36 + brow), (hd[0] + 26, hd[1] - 30 + brow), 12, 7, scd)
@@ -2331,7 +2334,7 @@ DRAW = {
 
 
 def anim_rows(kind):
-    # boss e dragon usam a folha de chefe (16 linhas: intro, windup, special_a,
+    # boss e dragon usam a folha de chefe (15 linhas: intro, windup, special_a,
     # phase, fury, special_death), igual a ANIM_SPECS e ao manifesto.
     return BOSS_ROWS if kind in ("boss", "dragon") else MONSTER_ROWS
 

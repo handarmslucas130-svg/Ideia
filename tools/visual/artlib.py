@@ -71,14 +71,16 @@ def palette_from_image(path, n=3):
 
 
 class Art:
-    def __init__(self, scale=1.0):
+    def __init__(self, scale=1.0, base=None, offset=0.0):
         self.s = float(scale)
-        self.size = int(round(BASE * self.s))
+        self.base = BASE if base is None else float(base)
+        self.offset = float(offset)
+        self.size = int(round(self.base * self.s))
         self.img = Image.new("RGBA", (self.size, self.size), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img)
 
     def _p(self, x, y):
-        return (x * self.s, y * self.s)
+        return ((x + self.offset) * self.s, (y + self.offset) * self.s)
 
     def pts(self, points):
         return [self._p(x, y) for x, y in points]
@@ -106,7 +108,8 @@ class Art:
         ay, by = min(y0, y1), max(y0, y1)
         if bx_ - ax < 0.1 or by - ay < 0.1:
             return
-        box = [ax * s, ay * s, bx_ * s, by * s]
+        (px0, py0), (px1, py1) = self._p(ax, ay), self._p(bx_, by)
+        box = [px0, py0, px1, py1]
         if radius > 0:
             radius = min(radius, (bx_ - ax) * 0.5, (by - ay) * 0.5)
             self.d.rounded_rectangle(box, radius=max(1.0, radius * s), fill=fill)
@@ -150,12 +153,14 @@ class Art:
 
     def arc(self, cx, cy, r, a0, a1, fill, width=3.0):
         s = self.s
-        box = [(cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s]
+        (x0, y0), (x1, y1) = self._p(cx - r, cy - r), self._p(cx + r, cy + r)
+        box = [x0, y0, x1, y1]
         self.d.arc(box, a0, a1, fill=fill, width=max(1, int(round(width * s))))
 
     def ring(self, cx, cy, r, fill, width=3.0):
         s = self.s
-        box = [(cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s]
+        (x0, y0), (x1, y1) = self._p(cx - r, cy - r), self._p(cx + r, cy + r)
+        box = [x0, y0, x1, y1]
         self.d.ellipse(box, outline=fill, width=max(1, int(round(width * s))))
 
     def ering(self, cx, cy, rx, ry, fill, width=3.0):
@@ -164,7 +169,8 @@ class Art:
         rx, ry = abs(rx), abs(ry)
         if rx < 0.5 or ry < 0.5:
             return
-        box = [(cx - rx) * s, (cy - ry) * s, (cx + rx) * s, (cy + ry) * s]
+        (x0, y0), (x1, y1) = self._p(cx - rx, cy - ry), self._p(cx + rx, cy + ry)
+        box = [x0, y0, x1, y1]
         self.d.ellipse(box, outline=fill, width=max(1, int(round(width * s))))
 
     def polygon_rot(self, cx, cy, points, fill, deg=0.0):
@@ -177,7 +183,8 @@ class Art:
     def paste_face(self, face_rgba, cx, cy, w, h):
         s = self.s
         fl = face_rgba.resize((max(1, int(w * s)), max(1, int(h * s))), Image.LANCZOS)
-        self.img.alpha_composite(fl, (int((cx - w / 2) * s), int((cy - h / 2) * s)))
+        px, py = self._p(cx - w / 2, cy - h / 2)
+        self.img.alpha_composite(fl, (int(px), int(py)))
         self.d = ImageDraw.Draw(self.img)
 
     def add_layer(self, layer, dx=0, dy=0, alpha=1.0):
@@ -194,7 +201,8 @@ class Art:
         """Rotaciona a arte inteira ao redor do centro (queda/morte)."""
         if abs(deg) < 0.01:
             return
-        self.img = self.img.rotate(deg, resample=Image.BICUBIC, center=(self.size * 0.5, self.size * 0.86))
+        cx, cy = self._p(BASE * 0.5, BASE * 0.86)
+        self.img = self.img.rotate(deg, resample=Image.BICUBIC, center=(cx, cy))
         self.d = ImageDraw.Draw(self.img)
 
     def fall(self, rot_deg):
@@ -202,16 +210,16 @@ class Art:
         if abs(rot_deg) < 0.01:
             return
         r = math.radians(rot_deg)
-        px, py = BASE * 0.5, BASE * 0.86
-        im = self.img.rotate(-rot_deg, resample=Image.BICUBIC, center=(px * self.s, py * self.s))
+        px, py = self._p(BASE * 0.5, BASE * 0.86)
+        im = self.img.rotate(-rot_deg, resample=Image.BICUBIC, center=(px, py))
         k = 1.0 - 0.42 * math.sin(r)
-        new_px = px - 150.0 * math.sin(r)
-        new_py = py - 6.0 * math.sin(r)
+        sn = math.sin(r)
+        tx, ty = self._p(BASE * 0.5 - 150.0 * sn, BASE * 0.86 - 6.0 * sn - 30.0 * sn * sn)
         target_w = max(1, int(round(self.size * k)))
         im = im.resize((target_w, target_w), Image.LANCZOS)
         out = Image.new("RGBA", (self.size, self.size), (0, 0, 0, 0))
-        ox = int(round(new_px * self.s - px * self.s * k))
-        oy = int(round(new_py * self.s - py * self.s * k))
+        ox = int(round(tx - px * k))
+        oy = int(round(ty - py * k))
         out.alpha_composite(im, (ox, oy))
         self.img = out
         self.d = ImageDraw.Draw(self.img)
@@ -271,6 +279,77 @@ def finish(img, out_size, alpha=1.0):
         img = img.copy()
         img.putalpha(a)
     return img.resize((out_size, out_size), Image.LANCZOS)
+
+
+MINI_MARGIN = 64
+MINI_TARGET_COV = 0.30
+MINI_OUTLINE = (20, 15, 28, 255)
+
+
+def _alpha_bbox(img, thr=16):
+    a = img.getchannel("A")
+    return a.point(lambda v: 255 if v > thr else 0).getbbox()
+
+
+def normalize_miniature(img, size=1024, margin=MINI_MARGIN, target=MINI_TARGET_COV,
+                        tol=0.004, max_grow=24):
+    """Normaliza a miniatura: recorta a silhueta, encaixa na caixa fixa
+    (size - 2*margin) centralizada com margem igual nas bordas e ajusta a
+    cobertura de tinta (pixels com alfa > 16 / size*) para ~target.
+    Silhuetas leves tem o contorno engrossado dentro da caixa; silhuetas
+    pesadas sao reduzidas para nao passar de target."""
+    if img.size != (1024, 1024):
+        img = img.resize((1024, 1024), Image.LANCZOS)
+    bb = _alpha_bbox(img)
+    if bb is None:
+        return Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    crop = img.crop(bb)
+    box = size - 2 * margin
+
+    def fit(c, k_max=1.0):
+        w, h = c.size
+        k = box * k_max / float(max(w, h))
+        nw, nh = max(1, int(round(w * k))), max(1, int(round(h * k)))
+        return c.resize((nw, nh), Image.LANCZOS)
+
+    def coverage(c):
+        a = c.getchannel("A").point(lambda v: 255 if v > 16 else 0)
+        return sum(a.histogram()[255:]) / float(size * size)
+
+    def dilate_once(c):
+        """Cresce 1 px (no espaco do crop) de contorno escuro ao redor da silhueta."""
+        dil = c.getchannel("A").filter(ImageFilter.MaxFilter(3))
+        base = Image.new("RGBA", c.size, MINI_OUTLINE[:3] + (0,))
+        base.putalpha(dil)
+        base.alpha_composite(c)
+        bb2 = _alpha_bbox(base)
+        return base.crop(bb2)
+
+    fitted = fit(crop)
+    cov = coverage(fitted)
+    if cov > target + tol:
+        # reduz a escala ate a cobertura alvo (permanece dentro da caixa fixa)
+        k = min(1.0, math.sqrt(target / cov))
+        for _ in range(4):
+            fitted = fit(crop, k)
+            c_now = coverage(fitted)
+            if abs(c_now - target) <= tol:
+                break
+            k = min(1.0, k * math.sqrt(target / c_now))
+    elif cov < target - tol:
+        # ja ocupa a caixa fixa: engrossa o contorno ate atingir a cobertura alvo
+        g = crop
+        for _ in range(max_grow):
+            g = dilate_once(g)
+            cand = fit(g)
+            fitted = cand
+            if coverage(cand) >= target - tol:
+                break
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ox = (size - fitted.size[0]) // 2
+    oy = (size - fitted.size[1]) // 2
+    out.alpha_composite(fitted, (ox, oy))
+    return out
 
 
 def make_sheet(frames, cols, rows, cell):

@@ -81,7 +81,7 @@ func _build_sprite() -> void:
 	var sheet_path := "res://assets/animations/heroes/hero_%02d.png" % int(data.get("id", 1))
 	var frames: SpriteFrames
 	if ResourceLoader.exists(sheet_path):
-		# folha 6x16 (16 animações), célula 96x96, escala 0.72 -> herói com ~69 px
+		# folha 6x13 (13 animações), célula 96x96, escala 0.72 -> herói com ~69 px
 		frames = SpriteAnim.build_sheet_frames(load(sheet_path), Vector2i(96, 96), {}, SpriteAnim.HERO_ROWS)
 	else:
 		var perfil := str(data.get("perfil", ""))
@@ -108,6 +108,17 @@ func _play_anim(anim_name: String, restart: bool = false) -> void:
 		sprite.frame = 0
 	elif sprite.animation != anim_name or not sprite.is_playing():
 		sprite.play(anim_name)
+
+
+func play_victory() -> void:
+	## Toca a animação de vitória em loop, mesmo com a árvore pausada (ecrã de vitória).
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if not sprite.sprite_frames.has_animation("victory"):
+		return
+	sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+	sprite.play("victory")
+	sprite.frame = 0
 
 
 func _apply_base(lv: int) -> void:

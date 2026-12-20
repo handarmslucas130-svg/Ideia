@@ -6,7 +6,7 @@ extends Node
 ## Comprova:
 ##   1. 50 miniaturas 1024x1024 + versões UI 256/96, RGBA com transparência real,
 ##      nenhuma duplicada, todas com conteúdo.
-##   2. 50 sprite sheets de heróis (6x16) com dimensões certas, 16 linhas com
+##   2. 50 sprite sheets de heróis (6x13) com dimensões certas, 13 linhas com
 ##      conteúdo e quadros diferentes entre si (sem linhas paradas).
 ##   3. 16 sprite sheets de monstros + 16 stills 1024x1024, linhas/células certas.
 ##   4. 400 perfis de VFX únicos (um por habilidade), com som existente.
@@ -19,13 +19,13 @@ var main: Node = null
 var world: World = null
 var player: Player = null
 
-const HERO_ROWS := 16
+const HERO_ROWS := 13
 const MONSTER_CELLS := {
-	"slime": [96, 10], "wolf": [96, 10], "skeleton": [96, 10], "goblin": [96, 10],
-	"orc": [96, 10], "zombie": [96, 10], "spider": [96, 10], "wraith": [96, 10],
-	"corrupted_knight": [96, 10], "troll": [160, 10], "golem": [160, 10],
-	"demon": [160, 10], "ice_elemental": [160, 10], "fire_elemental": [160, 10],
-	"dragon": [160, 16], "boss": [160, 16],
+	"slime": [96, 9], "wolf": [96, 9], "skeleton": [96, 9], "goblin": [96, 9],
+	"orc": [96, 9], "zombie": [96, 9], "spider": [96, 9], "wraith": [96, 9],
+	"corrupted_knight": [96, 9], "troll": [160, 9], "golem": [160, 9],
+	"demon": [160, 9], "ice_elemental": [160, 9], "fire_elemental": [160, 9],
+	"dragon": [160, 15], "boss": [160, 15],
 }
 ## Linhas em que o 1.º quadro pode ser vazio (fade-in a partir de alpha 0).
 const FADE_IN_ROWS := ["spawn", "intro"]
@@ -171,8 +171,8 @@ func _test_hero_sheets() -> void:
 		if img == null:
 			check(false, "folha de heroi ausente: " + path)
 			continue
-		if img.get_width() != 576 or img.get_height() != 1536:
-			check(false, "heroi %02d: folha deveria ser 576x1536 (6x16 de 96), e %dx%d" % [cid, img.get_width(), img.get_height()])
+		if img.get_width() != 576 or img.get_height() != 96 * HERO_ROWS:
+			check(false, "heroi %02d: folha deveria ser 576x%d (6x%d de 96), e %dx%d" % [cid, 96 * HERO_ROWS, HERO_ROWS, img.get_width(), img.get_height()])
 			continue
 		for row in range(HERO_ROWS):
 			# conteúdo na linha: visível = pixels com alpha >= 0.02 (inclui fade/semi)
@@ -189,7 +189,7 @@ func _test_hero_sheets() -> void:
 				static_rows += 1
 				check(false, "heroi %02d linha %d (%s) tem so %d quadros diferentes (minimo %d)" % [cid, row, SpriteAnim.HERO_ROWS[row], distinct.size(), MIN_DISTINCT_FRAMES])
 		ok_count += 1
-	print("HEROIS: %d/50 folhas 6x16, celulas vazias=%d, linhas paradas=%d" % [ok_count, missing_frames, static_rows])
+	print("HEROIS: %d/50 folhas 6x%d, celulas vazias=%d, linhas paradas=%d" % [ok_count, HERO_ROWS, missing_frames, static_rows])
 
 
 # ------------------------------------------------------------------ 3. monstros

@@ -140,3 +140,35 @@
 2. Testar que o jogador pode sair do mapa base para uma nova região
 3. Marcar FASE 01 como concluída
 4. Continuar para FASE 02 (campanha)
+---
+
+## Checklist — Modos de Desafio (Arena, Dungeon, Torre)
+
+### Diagnóstico
+- [x] Confirmado: arena, dungeon e torre reutilizavam o mapa base; apenas moviam o jogador para um ponto (teleporte no mesmo mapa).
+- [x] Dungeon já reconstruía o layout, mas na mesma faixa de tiles do mapa base.
+- [x] Torre e arena não reconstruíam layout: apenas limpavam inimigos, spawnnavam novos e moviam o jogador.
+
+### Correções aplicadas
+- [x] Adicionadas regiões dedicadas: REGION_DUNGEON, REGION_ARENA, REGION_TOWER (linha 2 do mapa).
+- [x] enter_dungeon: snapshot + layout dedicado + música "dungeon" + gravação de active_mode.
+- [x] enter_tower: snapshot + layout dedicado (_build_tower_layout) + música "tower" + gravação de active_mode.
+- [x] enter_arena: snapshot + layout dedicado (_build_arena_layout) + música "arena" + gravação de active_mode.
+- [x] exit_dungeon, exit_tower, exit_arena: restauram snapshot, voltam ao portal da região anterior, restauram música.
+- [x] build_save/_restore: salvam/restauram active_mode, active_dungeon, active_tower, active_arena_wave.
+- [x] region_manager: novas regiões com nomes, música, portais e desbloqueio.
+
+### Vinculação aos serviços
+- [x] region_manager: regiões dungeon/arena/tower registradas.
+- [x] save_manager: estado dos modos persistido em save.json.
+- [x] audio_manager: música por modo (dungeon/arena/tower) via play_music.
+- [x] game_data: inimigos por nível/bioma reutilizados (get_enemy_for_level, get_enemy_for_biome).
+- [x] loc: nomes localizados via REGION_NAMES e estruturas do hub.
+
+### Pendências
+- [ ] Gerar mapas exclusivos por dungeon (20) com ambientação por bioma.
+- [ ] Gerar 100 andares da Torre com dificuldade crescente.
+- [ ] Gerar 50 ondas da Arena com padrões de inimigos.
+- [ ] Implementar retorno automático à localização de origem após concluir/abandonar.
+- [ ] Testar entrada e saída em todos os modos.
+- [ ] Vincular conquistas e recompensas por modo.

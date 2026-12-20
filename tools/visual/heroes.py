@@ -7,12 +7,12 @@ import random
 import os
 from PIL import Image, ImageDraw, ImageFilter
 from artlib import (Art, hx, mix, dark, light, with_a, rot, palette_from_image,
-                    face_from_portrait, finish, make_sheet)
+                    face_from_portrait, finish, make_sheet, normalize_miniature)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 HERO_ROWS = ["idle", "walk", "run", "attack", "attack_combo", "skill_1", "skill_2", "skill_3",
-             "ultimate", "hit", "block", "dodge", "jump", "death", "victory", "special"]
+             "ultimate", "hit", "death", "victory", "special"]
 
 # classe: (build, outfit, main, off, head, aura, c1, c2, c3, style)
 CLASS_SPECS = {
@@ -82,6 +82,86 @@ ELEMENT_COLORS = {
     "nature": ("#d8f5a0", "#7fc85a", "#2f6a38"),
     "arcane": ("#e0d0ff", "#9a7aff", "#3f2f9a"),
     "void": ("#c8a8ff", "#6a3fc8", "#12081e"),
+}
+
+
+# Variantes de postura por arquetipo (style). Cada heroi recebe uma variante
+# deterministica pelo id (seed) e um pequeno desvio proprio, para que herois do
+# mesmo estilo tenham silhuetas diferentes em todas as linhas da folha.
+# Chaves: deslocamentos dos angulos (graus), crouch/lean como em draw_hero,
+# bulk multiplica a largura dos ombros, orb_dx/orb_dy deslocam o orbe.
+POSE_VARIANTS = {
+    "melee": [
+        {"wa": -35, "af1": 18, "af2": -20, "ab1": -8, "ab2": -14, "off_deg": -18,
+         "crouch": 0.08, "lean": -2, "lf1": 6, "lf2": -4, "lb1": -6, "bulk": 1.02},
+        {"wa": -62, "af1": 30, "af2": 26, "ab1": -12, "ab2": 10, "off_deg": 10,
+         "crouch": 0.04, "lean": -4, "lf1": -4, "lb1": 6, "bulk": 0.95},
+        {"wa": 38, "af1": 16, "af2": -24, "ab1": 18, "ab2": -12, "off_deg": 24,
+         "crouch": 0.12, "lean": 5, "lf1": 10, "lf2": -6, "lb1": -10, "bulk": 1.0},
+        {"wa": 16, "af1": -12, "af2": 4, "ab1": -16, "ab2": 8, "off_deg": -26,
+         "crouch": 0.25, "lean": 3, "lf1": 12, "lf2": -6, "lb1": -12, "lb2": -6, "bulk": 1.07},
+        {"wa": -12, "af1": -8, "af2": -8, "ab1": 34, "ab2": -10, "off_deg": 35,
+         "crouch": 0.1, "lean": 2, "lf1": 8, "lb1": -8, "bulk": 1.04},
+        {"wa": 26, "af1": 8, "af2": 16, "ab1": 6, "ab2": 22, "off_deg": 0,
+         "crouch": 0.32, "lean": 7, "lf1": 8, "lf2": -10, "lb1": -12, "lb2": -6,
+         "head_dy": 2, "bulk": 0.97},
+    ],
+    "agile": [
+        {"wa": -95, "af1": 24, "af2": 22, "ab1": 20, "ab2": 10, "off_deg": 85,
+         "crouch": -0.05, "lean": 4, "lf1": 6, "bulk": 1.0},
+        {"wa": 26, "af1": -16, "af2": -8, "ab1": -14, "ab2": -16, "off_deg": -28,
+         "crouch": 0.35, "lean": 10, "lf1": 10, "lf2": -12, "lb1": -14, "lb2": -8,
+         "head_dy": 3, "bulk": 0.94},
+        {"wa": -30, "af1": 28, "af2": -26, "ab1": -30, "ab2": -22, "off_deg": 40,
+         "crouch": 0.05, "lean": 2, "lf1": 12, "lb1": -12, "bulk": 1.02},
+        {"wa": 15, "af1": -24, "af2": 6, "ab1": -26, "ab2": 8, "off_deg": -20,
+         "crouch": 0.1, "lean": 12, "lf1": 16, "lf2": -10, "lb1": -18, "lb2": -4,
+         "head_dx": 4, "bulk": 0.97},
+        {"wa": -110, "af1": 34, "af2": -18, "ab1": 30, "ab2": -20, "off_deg": -70,
+         "crouch": 0.15, "lean": 3, "lf1": 8, "lb1": -8, "bulk": 1.03},
+        {"wa": 25, "af1": -20, "af2": -10, "ab1": 22, "ab2": 16, "off_deg": 30,
+         "crouch": 0.2, "lean": -5, "lf1": -8, "lf2": -6, "lb1": 10, "lb2": -2,
+         "head_dx": -3, "bulk": 0.9},
+    ],
+    "ranged": [
+        {"wa": -14, "af1": 14, "af2": -10, "ab1": 6, "ab2": 14,
+         "lean": -2, "lf1": 4, "lb1": -4, "head_dx": 2, "bulk": 1.0},
+        {"wa": 22, "af1": -16, "af2": 16, "ab1": -8, "ab2": -12,
+         "crouch": 0.25, "lean": 6, "lf1": 10, "lf2": -8, "lb1": -10, "head_dy": 3, "bulk": 0.96},
+        {"wa": -8, "af1": 6, "af2": -18, "ab1": 10, "ab2": -18,
+         "crouch": 0.5, "lean": 8, "lf1": 12, "lf2": -20, "lb1": -24, "lb2": -26, "bulk": 1.03},
+    ],
+    "caster": [
+        {"wa": -14, "af1": 16, "af2": -14, "ab1": -10, "ab2": -18, "orb_dx": 12, "orb_dy": -30,
+         "crouch": -0.05, "lean": -3, "lf1": 6, "lb1": -6, "bulk": 0.96},
+        {"wa": 28, "af1": 30, "af2": -34, "ab1": 20, "ab2": -26, "orb_dx": 34, "orb_dy": 4,
+         "crouch": 0.1, "lean": 5, "lf1": 12, "lf2": -10, "lb1": -12, "bulk": 1.0},
+        {"wa": -34, "af1": -22, "af2": 18, "ab1": 26, "ab2": 34, "orb_dx": -34, "orb_dy": -6,
+         "crouch": 0.08, "lean": -6, "lf1": -8, "lb1": 12, "bulk": 1.04},
+        {"wa": -8, "af1": 44, "af2": 40, "ab1": 58, "ab2": -34, "orb_dx": -6, "orb_dy": 22,
+         "crouch": 0.16, "lf1": 8, "lb1": -8, "bulk": 1.02},
+        {"wa": 48, "af1": -18, "af2": 36, "ab1": -34, "ab2": -6, "orb_dx": 22, "orb_dy": 30,
+         "crouch": 0.28, "lean": 8, "lf1": 12, "lb1": -14, "head_dy": 2, "bulk": 0.95},
+        {"wa": -46, "af1": 8, "af2": 74, "ab1": -44, "ab2": 76, "orb_dx": 0, "orb_dy": -36,
+         "crouch": -0.12, "lf1": 10, "lf2": -8, "lb1": -10, "lb2": -6, "head_dy": -2, "bulk": 1.05},
+    ],
+    "support": [
+        {"wa": -12, "af1": 12, "af2": -18, "ab1": -6, "ab2": -24, "orb_dx": 14, "orb_dy": -24,
+         "crouch": 0.04, "lean": -2, "bulk": 1.0},
+        {"wa": 22, "af1": 34, "af2": -20, "ab1": 34, "ab2": -32, "orb_dx": 26, "orb_dy": -8,
+         "crouch": 0.08, "lean": 3, "lf1": 8, "lb1": -8, "bulk": 1.03},
+        {"wa": -28, "af1": -14, "af2": 20, "ab1": 10, "ab2": 26, "orb_dx": -20, "orb_dy": 8,
+         "crouch": 0.2, "lf1": 10, "lb1": -10, "lf2": -6, "bulk": 0.97},
+        {"wa": -6, "af1": 40, "af2": 20, "ab1": -36, "ab2": 40, "orb_dx": 4, "orb_dy": -38,
+         "crouch": -0.04, "lean": -4, "lf1": 4, "lb1": -4, "head_dy": -3, "bulk": 1.04},
+    ],
+    "noble": [
+        {"wa": -8, "af1": 10, "af2": -10, "ab1": -6, "ab2": -10, "crouch": -0.05, "lean": -2, "bulk": 1.04},
+        {"wa": 18, "af1": 22, "af2": -18, "ab1": 14, "ab2": -20, "crouch": 0.08, "lean": 3,
+         "lf1": 8, "lb1": -8, "bulk": 0.98},
+        {"wa": -24, "af1": -10, "af2": 6, "ab1": -18, "ab2": 16, "crouch": 0.12, "lean": -4,
+         "lf1": -6, "lb1": 10, "bulk": 1.02},
+    ],
 }
 
 
@@ -693,8 +773,9 @@ def draw_hero(art, spec, face, pal, pose, char_seed=1):
             art.arc(hf[0], hf[1], R + 14, a0 + 20, a1 - 16, with_a(c1, 100), 4.0)
         elif fx_kind == "cast":
             # circulo magico / brilho ao redor da arma ou das maos
-            cx, cy = _wpt((hf[0], hf[1]), wa, 130 if main in ("staff", "scepter", "orb") else 40)
-            r = 34 + 26 * frame_fx
+            cdist = 118 if main == "staff" else (112 if main == "scepter" else (26 if main == "orb" else 40))
+            cx, cy = _wpt((hf[0], hf[1]), wa, cdist)
+            r = 30 + 22 * frame_fx
             art.circle(cx, cy, r * 0.55, with_a(c1, 170))
             art.circle(cx, cy, r * 0.32, with_a((255, 255, 255, 230), 230))
             art.ring(cx, cy, r, with_a(c2, 200), 5.0)
@@ -706,7 +787,7 @@ def draw_hero(art, spec, face, pal, pose, char_seed=1):
             for i in range(5):
                 ang = i * 1.3 + t * 5.0
                 art.line([(cx + math.cos(ang) * r * 0.8, cy + math.sin(ang) * r * 0.8),
-                          (cx + math.cos(ang) * (r * 1.7 + 14), cy + math.sin(ang) * (r * 1.7 + 14))],
+                          (cx + math.cos(ang) * (r * 1.05), cy + math.sin(ang) * (r * 1.05))],
                          with_a(c1, 170), 4.0)
         elif fx_kind == "bolt":
             # projetil/energia disparado para frente
@@ -761,7 +842,40 @@ def apply_frame_tone(img, element_tint=None, hit=False):
 
 
 # ---------------------------------------------------------------- poses
-def hero_pose(row, f, style, seed=0):
+def _apply_pose_variant(pose, style, seed, caster):
+    """Aplica a variante do arquetipo e um pequeno desvio proprio do heroi."""
+    variants = POSE_VARIANTS.get(style) or POSE_VARIANTS["melee"]
+    n = len(variants)
+    v = variants[((seed - 1) * 5 + (seed - 1) // n) % n] if seed else variants[0]
+    for k in ("af1", "af2", "ab1", "ab2", "wa", "off_deg", "lf1", "lf2", "lb1", "lb2",
+              "lean", "crouch", "head_dx", "head_dy"):
+        if k in v:
+            pose[k] = pose.get(k, 0.0) + v[k]
+    if "bulk" in v:
+        pose["bulk"] = pose.get("bulk", 1.0) * v["bulk"]
+    if caster and ("orb_dx" in v or "orb_dy" in v):
+        oc = pose.get("orb_pos") or (280, 196)
+        pose["orb_pos"] = (oc[0] + v.get("orb_dx", 0), oc[1] + v.get("orb_dy", 0))
+    if seed:
+        # desvio pequeno e deterministico: pares com a mesma variante nao coincidem
+        rnd = random.Random(seed * 131 + 7)
+        pose["wa"] += rnd.uniform(-6.0, 6.0)
+        pose["af1"] += rnd.uniform(-5.0, 5.0)
+        pose["ab1"] += rnd.uniform(-5.0, 5.0)
+        pose["af2"] += rnd.uniform(-4.0, 4.0)
+        pose["ab2"] += rnd.uniform(-4.0, 4.0)
+        pose["lf1"] += rnd.uniform(-4.0, 4.0)
+        pose["lb1"] += rnd.uniform(-4.0, 4.0)
+        pose["crouch"] += rnd.uniform(-0.04, 0.06)
+        pose["lean"] += rnd.uniform(-2.0, 2.0)
+        pose["bulk"] = pose.get("bulk", 1.0) * rnd.uniform(0.96, 1.04)
+        if caster:
+            oc = pose.get("orb_pos") or (280, 196)
+            pose["orb_pos"] = (oc[0] + rnd.uniform(-6.0, 6.0), oc[1] + rnd.uniform(-6.0, 6.0))
+    pose["crouch"] = min(1.1, max(0.0, pose["crouch"]))
+
+
+def hero_pose(row, f, style, seed=0, main=None):
     """Devolve a pose (esqueleto) do quadro f (0..5) para a linha de animacao."""
     p = f * math.tau / 6.0
     sn, cs = math.sin(p), math.cos(p)
@@ -892,7 +1006,7 @@ def hero_pose(row, f, style, seed=0):
         fx = [0.35, 0.7, 1.0, 1.0, 0.8, 0.4][f]
         if caster or style == "support":
             pose.update({"af1": 76, "af2": 18, "ab1": -72, "ab2": 18, "wa": 4 * sn, "fx": fx, "fx_kind": "cast",
-                         "dy": -12 - 12 * fx, "lean": 0, "sway": 18 * sn, "head_dy": -5, "crouch": 0.0,
+                         "dy": -5 * fx, "lean": 0, "sway": 18 * sn, "head_dy": 0, "crouch": 0.0,
                          "lf1": 8, "lf2": -14, "lb1": -10, "lb2": -14})
             pose["orb_pos"] = (256, 104 - 16 * fx)
         else:
@@ -948,12 +1062,28 @@ def hero_pose(row, f, style, seed=0):
                          "fx": fx, "fx_kind": "slash" if melee else "bolt", "dy": -6 * abs(sn), "sway": 24 * sn,
                          "lf1": 24 * sn + 8, "lf2": -18, "lb1": -24 * sn - 4, "lb2": -16, "crouch": 0.3,
                          "dx": 6 * sn, "lean": 6 * sn})
+    _apply_pose_variant(pose, style, seed, caster)
+    if caster and row in ("ultimate", "victory", "skill_1", "skill_2", "skill_3", "special"):
+        # limitar o braco para o cajado/orbe nao sair pelo topo da moldura
+        pose["af1"] = min(pose["af1"], 72.0)
+        pose["af2"] = min(pose["af2"], 32.0)
+    if melee:
+        # golpes/armas projectadas para a direita: recuar o corpo e curvar menos
+        # para a arma e o rasto de FX ficarem dentro da moldura
+        if row in ("attack", "attack_combo", "skill_1", "skill_2", "skill_3", "special") and pose.get("fx", 0.0) >= 0.4:
+            k = pose["fx"]
+            pose["dx"] -= 70.0 * k
+            pose["lean"] *= 0.4
+        elif row == "hit" and main in ("spear", "staff", "greataxe", "greatsword", "scythe", "whip"):
+            pose["dx"] -= 10.0
+    if caster and row == "victory":
+        pose["dy"] *= 0.5
     return pose
 
 
-def render_hero_frame(char, spec, face, pal, row, f, seed=0, out_size=96, mini=False, scale=1.0):
-    art = Art(scale)
-    pose = hero_pose(row, f, spec[9], seed)
+def render_hero_frame(char, spec, face, pal, row, f, seed=0, out_size=96, mini=False, scale=1.0, frame_pad=96.0):
+    art = Art(scale, base=512.0 + 2 * frame_pad, offset=frame_pad)
+    pose = hero_pose(row, f, spec[9], seed, spec[2])
     pose["char_seed"] = seed
     # clone pal com outfit
     draw_hero(art, spec, face, pal, pose, seed)
@@ -978,7 +1108,7 @@ def render_miniature(char, spec, face, pal, seed=0, size=1024):
     art = Art(3.0)
     style = spec[9]
     row, f = "idle", 0
-    pose = hero_pose(row, 0, style, seed)
+    pose = hero_pose(row, 0, style, seed, spec[2])
     # pose de miniatura: mais expressiva e com efeitos da classe
     if style == "noble":
         pose.update({"af1": 34, "af2": 58, "wa": 0, "fx": 0.55, "fx_kind": "cast", "ab1": -26, "ab2": 24,
@@ -1014,10 +1144,10 @@ def render_miniature(char, spec, face, pal, seed=0, size=1024):
         art.polygon_rot(x, y, [(0, -sz * 1.6), (sz, 0), (0, sz * 1.6), (-sz, 0)],
                         with_a(c1 if i % 2 == 0 else c2, int(rnd.uniform(130, 220))), rnd.uniform(0, 90))
     art.outlined((20, 15, 28, 255), 4)
-    # composicao final: 1024x1024, fundo transparente, margem uniforme
+    # composicao final: 1024x1024, fundo transparente, caixa fixa (margem 64),
+    # escala normalizada e cobertura de tinta ~30%
     base = art.img.resize((1024, 1024), Image.LANCZOS)
-    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out = normalize_miniature(base, size=1024)
     if size != 1024:
-        base = base.resize((size, size), Image.LANCZOS)
-    out.alpha_composite(base)
+        out = out.resize((size, size), Image.LANCZOS)
     return out
