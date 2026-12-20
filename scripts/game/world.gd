@@ -1597,49 +1597,130 @@ func _build_dungeon_layout(dungeon_id: int) -> void:
 
 
 func _build_tower_layout(level: int) -> void:
-	## Layout dedicado da Torre dos Desafios: corredor vertical com salas.
+	## Layout dedicado da Torre dos Desafios: salas empilhadas com variação por andar.
 	rng.seed = map_seed + level * 31337
-	var offset := rng.randi_range(0, 6)
+	var wall_tile := 5
+	var floor_tile := 4 if rng.randf() < 0.5 else 2
+	# base: tudo parede
 	for y in range(MAP_H):
 		for x in range(MAP_W):
-			_set_tile(x, y, 4 if (x + y + offset) % 7 != 0 else 5)
-	# corredor central vertical
-	for y in range(2, MAP_H - 2):
-		_set_tile(31, y, 2)
-		_set_tile(32, y, 2)
-	# salas laterais a cada 6 linhas
-	for i in range(0, 7):
-		var ry := 4 + i * 6
-		for y in range(ry, ry + 5):
-			for x in range(24, 40):
-				if y < MAP_H and x < MAP_W:
-					_set_tile(x, y, 2)
-	# portal de saída (topo)
-	_set_tile(31, 2, 3)
-	_set_tile(32, 2, 3)
+			_set_tile(x, y, wall_tile)
+	# número de salas varia por andar
+	var num_rooms := rng.randi_range(3, 7)
+	var rooms: Array = []
+	var cur_y := 2
+	for i in range(num_rooms):
+		var rw := rng.randi_range(6, 18)
+		var rh := rng.randi_range(4, 9)
+		var rx := rng.randi_range(2, maxi(2, MAP_W - rw - 2))
+		if cur_y + rh > MAP_H - 2:
+			rh = MAP_H - 2 - cur_y
+			if rh < 3:
+				break
+		rooms.append({"x": rx, "y": cur_y, "w": rw, "h": rh})
+		for y in range(cur_y, cur_y + rh):
+			for x in range(rx, rx + rw):
+				_set_tile(x, y, floor_tile)
+		# corredor vertical para próxima sala, largura variável
+		var corridor_w := rng.randi_range(1, 3)
+		var cx := rx + rw / 2 - corridor_w / 2
+		cx = clampi(cx, 1, MAP_W - corridor_w - 1)
+		var gap := rng.randi_range(2, 5)
+		for y in range(cur_y + rh, cur_y + rh + gap):
+			if y >= MAP_H - 2:
+				break
+			for w in range(corridor_w):
+				_set_tile(cx + w, y, floor_tile)
+		cur_y += rh + gap
+	# eixo central opcional (poço da torre)
+	if rng.randf() < 0.5:
+		var shaft_w := rng.randi_range(1, 2)
+		var sx := MAP_W / 2 - shaft_w / 2
+		for y in range(2, MAP_H - 2):
+			for w in range(shaft_w):
+				_set_tile(sx + w, y, floor_tile)
+	# alas laterais (nichos) em alguns andares
+	if rng.randf() < 0.6:
+		var alcove_count := rng.randi_range(1, 3)
+		for a in range(alcove_count):
+			var ay := rng.randi_range(3, MAP_H - 6)
+			var aw := rng.randi_range(3, 7)
+			var ax := (0 if rng.randf() < 0.5 else MAP_W - aw)
+			for y in range(ay, ay + 4):
+				for x in range(ax, ax + aw):
+					if x >= 0 and x < MAP_W and y >= 0 and y < MAP_H:
+						_set_tile(x, y, floor_tile)
+	# portal de saída (topo da primeira sala)
+	if rooms.size() > 0:
+		var r0: Dictionary = rooms[0]
+		_set_tile(r0["x"] + int(r0["w"] / 2), r0["y"] + 1, 3)
+		_set_tile(r0["x"] + int(r0["w"] / 2) + 1, r0["y"] + 1, 3)
+	# garante spawn (32,32) caminhável
+	_set_tile(32, 32, floor_tile)
+	_set_tile(31, 32, floor_tile)
+	_set_tile(33, 32, floor_tile)
 
 
 func _build_arena_layout(wave: int) -> void:
-	## Layout dedicado da Arena: área aberta com muros ao redor.
+	## Layout dedicado da Arena: área aberta com muros, pilares e variação por onda.
 	rng.seed = map_seed + wave * 17191
-	var offset := rng.randi_range(0, 4)
+	var wall_tile := 5
+	var floor_tile := 2 if rng.randf() < 0.5 else 4
+	# base: tudo parede
 	for y in range(MAP_H):
 		for x in range(MAP_W):
-			_set_tile(x, y, 4 if (x + y + offset) % 5 != 0 else 5)
-	# arena central aberta
-	for y in range(8, MAP_H - 8):
-		for x in range(8, MAP_W - 8):
-			_set_tile(x, y, 2)
-	# muros ao redor
-	for x in range(MAP_W):
-		_set_tile(x, 7, 5)
-		_set_tile(x, MAP_H - 8, 5)
-	for y in range(MAP_H):
-		_set_tile(7, y, 5)
-		_set_tile(MAP_W - 8, y, 5)
-	# portal de saída (centro superior)
-	_set_tile(31, 8, 3)
-	_set_tile(32, 8, 3)
+			_set_tile(x, y, wall_tile)
+	# dimensões da arena variam por onda
+	var margin := rng.randi_range(4, 9)
+	var ax0 := margin
+	var ay0 := margin
+	var ax1 := MAP_W - margin
+	var ay1 := MAP_H - margin
+	# forma: retangular, L, ou cruz (aleatória)
+	var shape := rng.randi_range(0, 2)
+	for y in range(ay0, ay1):
+		for x in range(ax0, ax1):
+			if shape == 0:
+				_set_tile(x, y, floor_tile)
+			elif shape == 1:
+				# L: remove canto superior direito
+				if not (x > (ax0 + ax1) / 2 and y < (ay0 + ay1) / 2):
+					_set_tile(x, y, floor_tile)
+			else:
+				# cruz: só centro horizontal e vertical
+				var midx := (ax0 + ax1) / 2
+				var midy := (ay0 + ay1) / 2
+				if abs(x - midx) <= 4 or abs(y - midy) <= 4:
+					_set_tile(x, y, floor_tile)
+	# muros ao redor (borda da arena)
+	for x in range(ax0, ax1):
+		_set_tile(x, ay0, wall_tile)
+		_set_tile(x, ay1 - 1, wall_tile)
+	for y in range(ay0, ay1):
+		_set_tile(ax0, y, wall_tile)
+		_set_tile(ax1 - 1, y, wall_tile)
+	# pilares/obstáculos internos, quantidade varia por onda
+	var pillar_count := rng.randi_range(0, 6 + wave / 5)
+	for p in range(pillar_count):
+		var px := rng.randi_range(ax0 + 2, ax1 - 5)
+		var py := rng.randi_range(ay0 + 2, ay1 - 5)
+		var pw := rng.randi_range(1, 3)
+		var ph := rng.randi_range(1, 3)
+		for y in range(py, py + ph):
+			for x in range(px, px + pw):
+				if x >= 0 and x < MAP_W and y >= 0 and y < MAP_H:
+					_set_tile(x, y, wall_tile)
+	# portal de saída (próximo ao topo da arena)
+	var portal_x := (ax0 + ax1) / 2
+	var portal_y := ay0 + 1
+	portal_x = clampi(portal_x, 1, MAP_W - 2)
+	portal_y = clampi(portal_y, 1, MAP_H - 2)
+	_set_tile(portal_x, portal_y, 3)
+	_set_tile(portal_x + 1, portal_y, 3)
+	# garante spawn (32,32) caminhável
+	_set_tile(32, 32, floor_tile)
+	_set_tile(31, 32, floor_tile)
+	_set_tile(33, 32, floor_tile)
 
 
 func enter_dungeon(dungeon_id: int) -> void:
