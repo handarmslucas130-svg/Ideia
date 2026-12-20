@@ -1661,6 +1661,32 @@ func _build_tower_layout(level: int) -> void:
 	_set_tile(33, 32, floor_tile)
 
 
+func _apply_arena_biome_tints(wave: int) -> void:
+	## Apply biome-based tints to arena enemies based on wave number.
+	var biome_map: Dictionary = {
+		5: "forest",
+		10: "swamp",
+		15: "ice",
+		25: "desert",
+		35: "mountain",
+		50: "shadow",
+	}
+	var selected_biome: String = "forest"
+	for threshold in biome_map.keys().sort():
+		if wave >= threshold:
+			selected_biome = biome_map[threshold]
+		else:
+			break
+	if entities != null:
+		for enemy in entities:
+			if enemy.is_valid and enemy.is_on_ground():
+				var kind := enemy.name
+				if kind in BIOME_TINTS and selected_biome in BIOME_TINTS[kind]:
+					enemy.color_modulate = BIOME_TINTS[kind][selected_biome]
+				else:
+					enemy.color_modulate = Color(1.0, 1.0, 1.0)
+
+
 func _build_arena_layout(wave: int) -> void:
 	## Layout dedicado da Arena: área aberta com muros, pilares e variação por onda.
 	rng.seed = map_seed + wave * 17191
@@ -1844,6 +1870,7 @@ func enter_tower(level: int) -> void:
 	_clear_enemies()
 	SaveManager.save_game(build_save())
 	_build_tower_layout(level)
+_apply_tower_biome_tints(level)
 	_spawn_tower_enemies(level, level)
 	player.global_position = Vector2(32 * TILE, 32 * TILE)
 	if has_node("/root/AudioManager"):
@@ -1880,6 +1907,7 @@ func enter_arena(wave: int) -> void:
 	_clear_enemies()
 	SaveManager.save_game(build_save())
 	_build_arena_layout(wave)
+_apply_arena_biome_tints(wave)
 	for i in 3 + wave:
 		var lvl := current_arena_wave
 		var enemy_name := get_enemy_for_level(lvl)
