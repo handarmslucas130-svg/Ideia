@@ -226,7 +226,8 @@ func setup(char_id: int, saved: Dictionary = {}) -> void:
 	camera.make_current()
 
 	_restore(saved)
-	AudioManager.play_music("field")
+	_resume_active_mode()
+	AudioManager.play_music(_current_region_music())
 
 
 func cell_center(tx: float, ty: float) -> Vector2:
@@ -424,6 +425,7 @@ func _add_static(tex_path: String, pos: Vector2, radius: float, scale_val: float
 		col.shape = shape
 		body.add_child(col)
 	entities.add_child(body)
+	_base_entity_nodes.append(body)
 	return body
 
 
@@ -433,6 +435,7 @@ func _add_decoration(tex_path: String, pos: Vector2, scale_val: float = 1.0) -> 
 	node.z_index = 1
 	_add_sprite_texture(tex_path, Vector2.ZERO, scale_val, node)
 	entities.add_child(node)
+	_base_entity_nodes.append(node)
 	return node
 
 
@@ -452,6 +455,7 @@ func _add_npc(kind: String, tex_path: String, pos: Vector2, label_text: String) 
 	lbl.add_theme_constant_override("outline_size", 4)
 	node.add_child(lbl)
 	entities.add_child(node)
+	_base_entity_nodes.append(node)
 	npcs.append({"kind": kind, "pos": pos, "node": node})
 
 
@@ -508,6 +512,7 @@ func _spawn_structures() -> void:
 		hs.configure(d, pos)
 		structures.append(hs)
 		structure_by_id[hs.structure_id] = hs
+		_base_entity_nodes.append(hs)
 
 	# fonte central (com colisão no tanque)
 	var fountain_pos := cell_center(FOUNTAIN_TILE.x, FOUNTAIN_TILE.y)
@@ -523,6 +528,7 @@ func _spawn_structures() -> void:
 	fcol.position = Vector2(0, 26)
 	fountain_body.add_child(fcol)
 	entities.add_child(fountain_body)
+	_base_entity_nodes.append(fountain_body)
 
 	# iluminação e bancos
 	for t in LAMP_TILES:
@@ -563,8 +569,9 @@ func _spawn_enemies() -> void:
 			biome = str(["plains", "forest", "swamp"][rng.randi_range(0, 2)])
 		spawn_enemy(get_enemy_for_biome(biome), lvl, pos, biome)
 		count += 1
-	# chefe no pátio do castelo
-	spawn_enemy("boss", 1, cell_center(BOSS_TILE.x, BOSS_TILE.y))
+	# chefe no pátio do castelo (não volta depois de derrotado)
+	if not boss_defeated:
+		spawn_enemy("boss", 1, cell_center(BOSS_TILE.x, BOSS_TILE.y))
 
 
 func spawn_enemy(kind: String, lvl: int, pos: Vector2, biome: String = "") -> Enemy:
@@ -616,7 +623,9 @@ func _process(delta: float) -> void:
 			if AudioManager.music_name != "boss":
 				AudioManager.play_music("boss")
 		elif AudioManager.music_name == "boss":
-			AudioManager.play_music("field")
+			AudioManager.play_music(_current_region_music())
+	if active_mode != "none" and AudioManager.music_name == "boss" and (boss == null or not is_instance_valid(boss) or not boss.alive):
+		AudioManager.play_music(_current_region_music())
 
 
 func start_shake(amp: float, time: float) -> void:
@@ -759,6 +768,8 @@ func _collect_pickup(p: Dictionary) -> void:
 
 # ------------------------------------------------------------------ santuários
 func _update_shrines() -> void:
+	if active_mode != "none":
+		return
 	for i in range(shrines.size()):
 		if shrines[i]["found"]:
 			continue
@@ -990,7 +1001,6 @@ func _check_area_cleared() -> void:
 		_complete_dungeon(active_dungeon, false)
 	elif active_tower >= 0:
 		var lvl := active_tower
-		active_tower = -1
 		if lvl < TOWER_TOTAL:
 			unlock_tower_level(lvl + 1)
 		var tower_gold := 50 + lvl * 10
@@ -999,10 +1009,13 @@ func _check_area_cleared() -> void:
 			player.gold += tower_gold
 			player.gain_xp(tower_xp)
 			player.stats_changed.emit()
+		_unlock("ach_tower")
+		exit_tower()
 		emit_signal("toast_event", Loc.t("tower_clear", [lvl, tower_gold, tower_xp]))
+		if player != null:
+			SaveManager.save_game(build_save())
 	elif current_arena_wave > 0:
 		var wave := current_arena_wave
-		current_arena_wave = 0
 		if wave < ARENA_WAVE_TOTAL:
 			unlock_arena_wave(wave + 1)
 		var arena_gold := 40 + wave * 12
@@ -1011,7 +1024,11 @@ func _check_area_cleared() -> void:
 			player.gold += arena_gold
 			player.gain_xp(arena_xp)
 			player.stats_changed.emit()
+		_unlock("ach_arena")
+		exit_arena()
 		emit_signal("toast_event", Loc.t("arena_clear", [wave, arena_gold, arena_xp]))
+		if player != null:
+			SaveManager.save_game(build_save())
 
 
 func on_player_hurt(dmg: int) -> void:
@@ -1050,6 +1067,11 @@ func toast_loc(key: String, args: Array = []) -> void:
 func _update_structure_prompts() -> void:
 	if player == null:
 		return
+	if active_mode != "none":
+		for s in structures:
+			if is_instance_valid(s):
+				s.set_near(false)
+		return
 	var nearest: HubStructure = null
 	var best := INF
 	for s in structures:
@@ -1066,6 +1088,9 @@ func _update_structure_prompts() -> void:
 
 func nearest_interaction() -> Dictionary:
 	if player == null:
+		return {}
+	# nos modos especiais (dungeon, torre, arena) só existem inimigos no mapa
+	if active_mode != "none":
 		return {}
 	var best: Dictionary = {}
 	var best_d := INF
@@ -1219,6 +1244,7 @@ func build_save() -> Dictionary:
 		"active_dungeon": active_dungeon,
 		"active_tower": active_tower,
 		"active_arena_wave": current_arena_wave,
+		"mode_return_pos": [_mode_return_pos.x, _mode_return_pos.y],
 	}
 
 
@@ -1269,6 +1295,11 @@ func _restore(saved: Dictionary) -> void:
 	active_dungeon = int(saved.get("active_dungeon", -1))
 	active_tower = int(saved.get("active_tower", -1))
 	current_arena_wave = int(saved.get("active_arena_wave", 0))
+	var ret = saved.get("mode_return_pos", null)
+	if typeof(ret) == TYPE_ARRAY and (ret as Array).size() >= 2:
+		_mode_return_pos = Vector2(float(ret[0]), float(ret[1]))
+	else:
+		_mode_return_pos = Vector2.ZERO
 	_load_team(saved.get("team", []))
 
 
@@ -1395,6 +1426,152 @@ var dungeon_enemies_killed := 0
 var _has_base_map_snapshot := false
 var _base_tile_snapshot: Dictionary = {}
 var _base_water_snapshot: Dictionary = {}
+## Localização de origem do jogador (retorno automático ao sair de um modo).
+var _mode_return_pos := Vector2.ZERO
+## Nós do mapa base (escondidos enquanto um modo especial está ativo).
+var _base_entity_nodes: Array = []
+## Células de chão válidas do layout do modo atual.
+var _mode_floor_cells: Array = []
+var _mode_floor_lookup: Dictionary = {}
+## Ponto inicial do jogador no layout do modo atual.
+var _mode_start_pos := Vector2.ZERO
+
+
+func _current_region_music() -> String:
+	match active_mode:
+		"dungeon":
+			return "dungeon"
+		"tower":
+			return "tower"
+		"arena":
+			return "arena"
+	return REGION_MUSIC.get(current_region, "field")
+
+
+func _set_base_entities_visible(v: bool) -> void:
+	for n in _base_entity_nodes:
+		if is_instance_valid(n):
+			n.visible = v
+
+
+func _begin_mode() -> bool:
+	## Prepara a entrada em dungeon, torre ou arena: guarda a origem e esconde o mapa base.
+	if player == null or tiles == null or entities == null:
+		return false
+	if active_mode == "none":
+		_mode_return_pos = player.global_position
+		_previous_region = current_region
+		if not _has_base_map_snapshot:
+			_save_base_map_snapshot()
+	_clear_enemies()
+	_set_base_entities_visible(false)
+	return true
+
+
+func _end_mode() -> void:
+	## Volta ao mapa base na mesma localização de origem, com o mapa restaurado.
+	_set_base_entities_visible(true)
+	_restore_base_map_snapshot()
+	_clear_enemies()
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
+	current_region = _previous_region
+	if player != null:
+		if _mode_return_pos != Vector2.ZERO:
+			player.global_position = _mode_return_pos
+		else:
+			player.global_position = cell_center(SPAWN_TILE.x, SPAWN_TILE.y)
+	_mode_return_pos = Vector2.ZERO
+	if entities != null:
+		_spawn_enemies()
+
+
+func _resume_active_mode() -> void:
+	## Continua a partida dentro do modo salvo (dungeon, torre ou arena).
+	if active_mode == "none":
+		return
+	var mode := active_mode
+	var d := active_dungeon
+	var t := active_tower
+	var w := current_arena_wave
+	active_mode = "none"
+	active_dungeon = -1
+	active_tower = -1
+	current_arena_wave = 0
+	if player != null and _mode_return_pos != Vector2.ZERO:
+		player.global_position = _mode_return_pos
+	match mode:
+		"dungeon":
+			if d >= 0:
+				enter_dungeon(d)
+		"tower":
+			if t >= 1:
+				enter_tower(t)
+		"arena":
+			if w >= 1:
+				enter_arena(w)
+
+
+func _cells_to_pos(cell: Vector2i) -> Vector2:
+	return Vector2(cell) * TILE + Vector2(32, 32)
+
+
+func _room_center(room: Dictionary) -> Vector2i:
+	return Vector2i(int(room["x"]) + int(room["w"]) / 2, int(room["y"]) + int(room["h"]) / 2)
+
+
+func _fill_tiles(tile_idx: int) -> void:
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			_set_tile(x, y, tile_idx)
+
+
+func _set_floor(tx: int, ty: int, tile_idx: int) -> void:
+	if tx < 0 or ty < 0 or tx >= MAP_W or ty >= MAP_H:
+		return
+	_set_tile(tx, ty, tile_idx)
+	var c := Vector2i(tx, ty)
+	if not _mode_floor_lookup.has(c):
+		_mode_floor_lookup[c] = true
+		_mode_floor_cells.append(c)
+
+
+func _set_block(tx: int, ty: int, tile_idx: int) -> void:
+	## Coloca parede/pilar e retira a celula da lista de chao valido.
+	if tx < 0 or ty < 0 or tx >= MAP_W or ty >= MAP_H:
+		return
+	_set_tile(tx, ty, tile_idx)
+	var c := Vector2i(tx, ty)
+	if _mode_floor_lookup.erase(c):
+		_mode_floor_cells.erase(c)
+
+
+func _carve_corridor(a: Vector2i, b: Vector2i, tile_idx: int, width: int = 1) -> void:
+	var x := a.x
+	var y := a.y
+	while x != b.x:
+		x += signi(b.x - x)
+		for w in range(width):
+			_set_floor(x, y + w, tile_idx)
+	while y != b.y:
+		y += signi(b.y - y)
+		for w in range(width):
+			_set_floor(x + w, y, tile_idx)
+
+
+func _random_floor_pos(away_from: Vector2 = Vector2.ZERO, min_dist: float = 0.0) -> Vector2:
+	## Sorteia uma posicao de chao valido do layout atual (nunca dentro de parede).
+	if _mode_floor_cells.is_empty():
+		return Vector2(MAP_W * 0.5 * TILE, MAP_H * 0.5 * TILE)
+	var candidates: Array = []
+	if min_dist > 0.0:
+		for c in _mode_floor_cells:
+			var p := _cells_to_pos(c)
+			if p.distance_to(away_from) >= min_dist:
+				candidates.append(p)
+	if candidates.is_empty():
+		candidates = [_cells_to_pos(_mode_floor_cells[rng.randi_range(0, _mode_floor_cells.size() - 1)])]
+	return candidates[rng.randi_range(0, candidates.size() - 1)]
 
 
 func get_region_from_position(pos: Vector2) -> Vector2i:
@@ -1496,22 +1673,32 @@ func is_dungeon_unlocked(dungeon_id: int) -> bool:
 	return dungeon_id < dungeon_unlocked.size() and bool(dungeon_unlocked[dungeon_id])
 
 
-func _dungeon_theme() -> String:
-	if active_dungeon < 0:
+func _dungeon_theme(dungeon_id: int = -1) -> String:
+	var id := dungeon_id if dungeon_id >= 0 else active_dungeon
+	if id < 0:
 		return "dungeon"
 	# Cicla pelos biomas (exceto "boss") para dar ambientação exclusiva a cada dungeon.
 	var dungeon_biomes := ["plains", "forest", "cave", "dungeon", "graveyard", "ruins", "castle", "frozen", "volcanic", "swamp", "shadow"]
-	return dungeon_biomes[active_dungeon % dungeon_biomes.size()]
+	return dungeon_biomes[id % dungeon_biomes.size()]
+
+
+func _dungeon_floor_tile(theme: String) -> int:
+	match theme:
+		"forest", "graveyard", "swamp", "frozen":
+			return 6
+		"plains", "volcanic":
+			return 2
+	return 4
 
 
 func _spawn_dungeon_enemies(count: int, min_level: int, max_level: int) -> void:
 	if entities == null:
 		return
+	var theme := _dungeon_theme()
 	for i in count:
 		var lvl := min_level + rng.randi_range(0, maxi(0, max_level - min_level))
-		var theme := _dungeon_theme()
 		var enemy_name := get_enemy_for_biome(theme)
-		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32), theme)
+		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 260.0), theme)
 
 
 func get_enemy_for_biome(biome: String) -> String:
@@ -1548,117 +1735,110 @@ func get_enemy_for_level(level: int) -> String:
 
 
 func _build_dungeon_layout(dungeon_id: int) -> void:
-	# Cada dungeon usa seed derivada do id para layout determinístico e exclusivo.
+	# Cada dungeon usa seed derivada do id: layout deterministico e exclusivo.
 	rng.seed = map_seed + dungeon_id * 7919
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
+	var theme := _dungeon_theme(dungeon_id)
+	var wall_tile := 5
+	var floor_tile := _dungeon_floor_tile(theme)
+	# Mapa exclusivo da dungeon: tudo parede antes de abrir salas e corredores.
+	_fill_tiles(wall_tile)
 	var rooms: Array = []
-	var num_rooms := rng.randi_range(5, 10)
-
-	for i in num_rooms:
-		var room_size := Vector2i(rng.randi_range(5, 14), rng.randi_range(5, 14))
-		var room_pos := Vector2i(
-			rng.randi_range(1, maxi(1, MAP_W - room_size.x - 1)),
-			rng.randi_range(1, maxi(1, MAP_H - room_size.y - 1))
-		)
-		rooms.append({"pos": room_pos, "size": room_size})
-		for y in range(room_pos.y, room_pos.y + room_size.y):
-			for x in range(room_pos.x, room_pos.x + room_size.x):
-				_set_tile(x, y, 2)
-
+	var num_rooms := rng.randi_range(6, 10)
+	# salas com folga de 1 tile entre si (nunca se sobrepoem); limita tentativas
+	var attempts := 0
+	while rooms.size() < num_rooms and attempts < 160:
+		attempts += 1
+		var rw := rng.randi_range(5, 12)
+		var rh := rng.randi_range(5, 10)
+		var rx := rng.randi_range(2, maxi(2, MAP_W - rw - 2))
+		var ry := rng.randi_range(2, maxi(2, MAP_H - rh - 2))
+		var padded := Rect2i(rx - 1, ry - 1, rw + 2, rh + 2)
+		var overlap := false
+		for r in rooms:
+			if padded.intersects(Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))):
+				overlap = true
+				break
+		if overlap:
+			continue
+		rooms.append({"x": rx, "y": ry, "w": rw, "h": rh})
+		for y in range(ry, ry + rh):
+			for x in range(rx, rx + rw):
+				_set_floor(x, y, floor_tile)
+		# pilar interno em salas grandes, longe do centro (entrada/saida/chefe)
+		if rw >= 9 and rh >= 8 and rng.randf() < 0.45:
+			_set_block(rx + 2, ry + 2, wall_tile)
+		if rw >= 10 and rh >= 8 and rng.randf() < 0.35:
+			_set_block(rx + rw - 3, ry + rh - 3, wall_tile)
+	# corredores em L ligando as salas em sequencia (largura 2)
 	for i in range(1, num_rooms):
-		var prev: Dictionary = rooms[i - 1]
-		var curr: Dictionary = rooms[i]
-		var a: Vector2i = prev["pos"]
-		var b: Vector2i = curr["pos"]
-		for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
-			_set_tile(x, a.y, 2)
-		for y in range(mini(a.y, b.y), maxi(a.y, b.y) + 1):
-			_set_tile(b.x, y, 2)
-
-	var entrance_room: Dictionary = rooms[0]
-	var exit_room: Dictionary = rooms[num_rooms - 1]
-	var exit_pos: Vector2i = exit_room["pos"]
-	var exit_size: Vector2i = exit_room["size"]
-	_set_tile(exit_pos.x + exit_size.x - 1, exit_pos.y + exit_size.y - 1, 3)
-
+		_carve_corridor(_room_center(rooms[i - 1]), _room_center(rooms[i]), floor_tile, 2)
+	var first: Dictionary = rooms[0]
+	var last: Dictionary = rooms[rooms.size() - 1]
+	var exit_cell := _room_center(last)
+	_set_tile(exit_cell.x, exit_cell.y, 3)
+	_mode_start_pos = _cells_to_pos(_room_center(first))
 	var enemy_count := 10 + dungeon_level * 3
 	_spawn_dungeon_enemies(enemy_count, dungeon_level, dungeon_level + 2)
-
 	if entities != null:
-		if num_rooms > 2:
-			var middle: Dictionary = rooms[int(num_rooms / 2)]
-			var mini_kind: String = DUNGEON_MINIBOSS[clampi(dungeon_id, 0, DUNGEON_MINIBOSS.size() - 1)]
-			var mini_boss := spawn_enemy(mini_kind, dungeon_level + 2, Vector2(middle["pos"]) * TILE + Vector2(32, 32), _dungeon_theme())
+		if rooms.size() > 2:
+			var middle: Dictionary = rooms[int(rooms.size() / 2)]
+			var mini_kind: String = DUNGEON_MINIBOSS[dungeon_id % DUNGEON_MINIBOSS.size()]
+			var mini_boss := spawn_enemy(mini_kind, dungeon_level + 2, _cells_to_pos(_room_center(middle)), theme)
 			mini_boss.is_boss = true
 			mini_boss.name = "miniboss_%d" % dungeon_id
-		var main_boss := spawn_enemy("boss", dungeon_level + 3, Vector2(exit_pos) * TILE + Vector2(96, 96))
+		var main_boss := spawn_enemy("boss", dungeon_level + 3, _cells_to_pos(exit_cell), theme)
 		main_boss.name = "boss_%d" % dungeon_id
-		if rooms.size() > 0:
-			current_region = REGION_BASE
+		boss = main_boss
 
 
 func _build_tower_layout(level: int) -> void:
 	## Layout dedicado da Torre dos Desafios: salas empilhadas com variação por andar.
 	rng.seed = map_seed + level * 31337
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
 	var wall_tile := 5
 	var floor_tile := 4 if rng.randf() < 0.5 else 2
-	# base: tudo parede
-	for y in range(MAP_H):
-		for x in range(MAP_W):
-			_set_tile(x, y, wall_tile)
+	# base: tudo parede (mapa exclusivo da torre)
+	_fill_tiles(wall_tile)
 	# número de salas varia por andar
-	var num_rooms := rng.randi_range(3, 7)
+	var num_rooms := rng.randi_range(3, 6)
 	var rooms: Array = []
 	var cur_y := 2
 	for i in range(num_rooms):
 		var rw := rng.randi_range(6, 18)
-		var rh := rng.randi_range(4, 9)
-		var rx := rng.randi_range(2, maxi(2, MAP_W - rw - 2))
+		var rh := rng.randi_range(4, 8)
 		if cur_y + rh > MAP_H - 2:
-			rh = MAP_H - 2 - cur_y
-			if rh < 3:
-				break
+			break
+		var rx := 4 + rng.randi_range(0, maxi(0, MAP_W - rw - 8))
 		rooms.append({"x": rx, "y": cur_y, "w": rw, "h": rh})
 		for y in range(cur_y, cur_y + rh):
 			for x in range(rx, rx + rw):
-				_set_tile(x, y, floor_tile)
-		# corredor vertical para próxima sala, largura variável
-		var corridor_w := rng.randi_range(1, 3)
-		var cx := rx + rw / 2 - corridor_w / 2
-		cx = clampi(cx, 1, MAP_W - corridor_w - 1)
-		var gap := rng.randi_range(2, 5)
-		for y in range(cur_y + rh, cur_y + rh + gap):
-			if y >= MAP_H - 2:
-				break
-			for w in range(corridor_w):
-				_set_tile(cx + w, y, floor_tile)
-		cur_y += rh + gap
-	# eixo central opcional (poço da torre)
-	if rng.randf() < 0.5:
-		var shaft_w := rng.randi_range(1, 2)
-		var sx := MAP_W / 2 - shaft_w / 2
-		for y in range(2, MAP_H - 2):
-			for w in range(shaft_w):
-				_set_tile(sx + w, y, floor_tile)
-	# alas laterais (nichos) em alguns andares
-	if rng.randf() < 0.6:
-		var alcove_count := rng.randi_range(1, 3)
-		for a in range(alcove_count):
-			var ay := rng.randi_range(3, MAP_H - 6)
-			var aw := rng.randi_range(3, 7)
-			var ax := (0 if rng.randf() < 0.5 else MAP_W - aw)
-			for y in range(ay, ay + 4):
-				for x in range(ax, ax + aw):
-					if x >= 0 and x < MAP_W and y >= 0 and y < MAP_H:
-						_set_tile(x, y, floor_tile)
-	# portal de saída (topo da primeira sala)
-	if rooms.size() > 0:
+				_set_floor(x, y, floor_tile)
+		# nichos laterais em alguns andares
+		if rng.randf() < 0.4 and rw > 8:
+			var nx := rx - 2 if rx > 3 else rx + rw
+			var ny := cur_y + 1
+			for y in range(ny, mini(ny + 3, cur_y + rh)):
+				for x in range(nx, nx + 3):
+					_set_floor(x, y, floor_tile)
+		cur_y += rh + rng.randi_range(2, 4)
+	# corredores em L (largura variavel) ligam as salas
+	for i in range(1, rooms.size()):
+		_carve_corridor(_room_center(rooms[i - 1]), _room_center(rooms[i]), floor_tile, rng.randi_range(1, 2))
+	# portal de saída na primeira sala
+	if not rooms.is_empty():
 		var r0: Dictionary = rooms[0]
-		_set_tile(r0["x"] + int(r0["w"] / 2), r0["y"] + 1, 3)
-		_set_tile(r0["x"] + int(r0["w"] / 2) + 1, r0["y"] + 1, 3)
-	# garante spawn (32,32) caminhável
-	_set_tile(32, 32, floor_tile)
-	_set_tile(31, 32, floor_tile)
-	_set_tile(33, 32, floor_tile)
+		var portal_cell := Vector2i(int(r0["x"]) + int(r0["w"]) / 2, int(r0["y"]) + int(r0["h"]) - 1)
+		_set_tile(portal_cell.x, portal_cell.y, 3)
+		_set_tile(portal_cell.x + 1, portal_cell.y, 3)
+		_mode_start_pos = _cells_to_pos(_room_center(r0))
+	else:
+		_mode_start_pos = cell_center(32, 32)
+	# garante o centro do andar sempre caminhavel
+	for d in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		_set_floor(32 + d.x, 32 + d.y, floor_tile)
 
 
 const TOWER_BIOME_CYCLE := ["dungeon", "cave", "ruins", "volcanic", "frozen", "shadow"]
@@ -1698,12 +1878,12 @@ func _apply_arena_biome_tints(wave: int) -> void:
 func _build_arena_layout(wave: int) -> void:
 	## Layout dedicado da Arena: área aberta com muros, pilares e variação por onda.
 	rng.seed = map_seed + wave * 17191
+	_mode_floor_cells.clear()
+	_mode_floor_lookup.clear()
 	var wall_tile := 5
 	var floor_tile := 2 if rng.randf() < 0.5 else 4
-	# base: tudo parede
-	for y in range(MAP_H):
-		for x in range(MAP_W):
-			_set_tile(x, y, wall_tile)
+	# base: tudo parede (mapa exclusivo da arena)
+	_fill_tiles(wall_tile)
 	# dimensões da arena variam por onda
 	var margin := rng.randi_range(4, 9)
 	var ax0 := margin
@@ -1712,29 +1892,26 @@ func _build_arena_layout(wave: int) -> void:
 	var ay1 := MAP_H - margin
 	# forma: retangular, L, ou cruz (aleatória)
 	var shape := rng.randi_range(0, 2)
-	for y in range(ay0, ay1):
-		for x in range(ax0, ax1):
+	for y in range(ay0 + 1, ay1 - 1):
+		for x in range(ax0 + 1, ax1 - 1):
 			if shape == 0:
-				_set_tile(x, y, floor_tile)
+				_set_floor(x, y, floor_tile)
 			elif shape == 1:
 				# L: remove canto superior direito
 				if not (x > (ax0 + ax1) / 2 and y < (ay0 + ay1) / 2):
-					_set_tile(x, y, floor_tile)
+					_set_floor(x, y, floor_tile)
 			else:
 				# cruz: só centro horizontal e vertical
 				var midx := (ax0 + ax1) / 2
 				var midy := (ay0 + ay1) / 2
 				if abs(x - midx) <= 4 or abs(y - midy) <= 4:
-					_set_tile(x, y, floor_tile)
-	# muros ao redor (borda da arena)
-	for x in range(ax0, ax1):
-		_set_tile(x, ay0, wall_tile)
-		_set_tile(x, ay1 - 1, wall_tile)
-	for y in range(ay0, ay1):
-		_set_tile(ax0, y, wall_tile)
-		_set_tile(ax1 - 1, y, wall_tile)
-	# pilares/obstáculos internos, quantidade varia por onda
-	var pillar_count := rng.randi_range(0, 6 + wave / 5)
+					_set_floor(x, y, floor_tile)
+	# centro da arena: ponto inicial do jogador
+	var center := Vector2i((ax0 + ax1) / 2, (ay0 + ay1) / 2)
+	for d in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
+		_set_floor(center.x + d.x, center.y + d.y, floor_tile)
+	# pilares/obstáculos internos, quantidade varia por onda (nunca no centro)
+	var pillar_count := mini(18, rng.randi_range(2, 6 + wave / 5))
 	for p in range(pillar_count):
 		var px := rng.randi_range(ax0 + 2, ax1 - 5)
 		var py := rng.randi_range(ay0 + 2, ay1 - 5)
@@ -1742,38 +1919,32 @@ func _build_arena_layout(wave: int) -> void:
 		var ph := rng.randi_range(1, 3)
 		for y in range(py, py + ph):
 			for x in range(px, px + pw):
-				if x >= 0 and x < MAP_W and y >= 0 and y < MAP_H:
-					_set_tile(x, y, wall_tile)
+				if abs(x - center.x) <= 2 and abs(y - center.y) <= 2:
+					continue
+				_set_block(x, y, wall_tile)
 	# portal de saída (próximo ao topo da arena)
-	var portal_x := (ax0 + ax1) / 2
-	var portal_y := ay0 + 1
-	portal_x = clampi(portal_x, 1, MAP_W - 2)
-	portal_y = clampi(portal_y, 1, MAP_H - 2)
+	var portal_x := clampi(center.x, 1, MAP_W - 3)
+	var portal_y := clampi(ay0 + 1, 1, MAP_H - 2)
 	_set_tile(portal_x, portal_y, 3)
 	_set_tile(portal_x + 1, portal_y, 3)
-	# garante spawn (32,32) caminhável
-	_set_tile(32, 32, floor_tile)
-	_set_tile(31, 32, floor_tile)
-	_set_tile(33, 32, floor_tile)
+	_mode_start_pos = _cells_to_pos(center)
 
 
 func enter_dungeon(dungeon_id: int) -> void:
 	if not is_dungeon_unlocked(dungeon_id):
 		return
-	if player == null or tiles == null:
+	if not _begin_mode():
 		return
-	if not _has_base_map_snapshot:
-		_save_base_map_snapshot()
-	_clear_enemies()
 	active_dungeon = dungeon_id
+	active_tower = -1
+	current_arena_wave = 0
 	active_mode = "dungeon"
-	_previous_region = current_region
-	dungeon_level = 1
+	current_region = REGION_DUNGEON
+	dungeon_level = 1 + int(dungeon_id / 2)
 	dungeon_enemies_killed = 0
-	var saved := build_save()
-	SaveManager.save_game(saved)
 	_build_dungeon_layout(dungeon_id)
-	player.global_position = Vector2(DUNGEON_ENTRANCE) * TILE + Vector2(32, 32)
+	player.global_position = _mode_start_pos
+	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("dungeon")
 
@@ -1785,14 +1956,9 @@ func exit_dungeon() -> void:
 	active_mode = "none"
 	dungeon_level = 1
 	dungeon_enemies_killed = 0
-	current_region = _previous_region
-	player.global_position = get_portal_position(current_region)
-	_restore_base_map_snapshot()
-	_clear_enemies()
-	if entities != null:
-		_spawn_enemies()
+	_end_mode()
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
+		AudioManager.play_music(_current_region_music())
 
 
 func _on_miniboss_defeated(dungeon_id: int) -> void:
@@ -1818,10 +1984,15 @@ func _complete_dungeon(dungeon_id: int, boss_defeated: bool) -> void:
 	if player != null:
 		player.gold += int(rewards["gold"])
 		player.gain_xp(int(rewards["exp"]))
+		player.stats_changed.emit()
+	_unlock("ach_dungeon")
 	dungeon_level = 1
 	active_dungeon = -1
 	exit_dungeon()
-	emit_signal("toast_event", "Dungeon " + str(dungeon_id + 1) + " completed! + " + str(rewards["gold"]) + " gold, " + str(rewards["exp"]) + " exp.")
+	var toast_key := "dungeon_clear_boss" if boss_defeated else "dungeon_clear"
+	emit_signal("toast_event", Loc.t(toast_key, [dungeon_id + 1, int(rewards["gold"]), int(rewards["exp"])]))
+	if player != null:
+		SaveManager.save_game(build_save())
 
 
 ## Endgame Systems
@@ -1855,32 +2026,44 @@ func is_tower_level_unlocked(level: int) -> bool:
 	return level <= tower_levels_unlocked.size() and int(tower_levels_unlocked[level - 1]) == 1
 
 
-func _spawn_tower_enemies(wave: int, base_level: int) -> void:
+func tower_enemy_level(level: int) -> int:
+	## Dificuldade crescente: andares 1-5 = nivel 1, 96-100 = nivel 20.
+	return clampi(1 + int((maxi(1, level) - 1) / 5), 1, 20)
+
+
+func tower_enemy_count(level: int) -> int:
+	return 4 + mini(maxi(1, level), 10)
+
+
+func _spawn_tower_enemies(level: int) -> void:
 	if entities == null:
 		return
-	for i in 5 + wave:
-		var lvl := base_level + wave
+	var lvl := tower_enemy_level(level)
+	var count := tower_enemy_count(level)
+	for i in count:
 		var enemy_name := get_enemy_for_level(lvl)
-		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+		spawn_enemy(enemy_name, lvl, _random_floor_pos(_mode_start_pos, 240.0))
+	# a cada 10 andares, um guardiao elite extra
+	if level % 10 == 0:
+		var elite_kind: String = DUNGEON_MINIBOSS[(level / 10 - 1) % DUNGEON_MINIBOSS.size()]
+		spawn_enemy(elite_kind, mini(20, lvl + 1), _random_floor_pos(_mode_start_pos, 360.0))
 
 
 func enter_tower(level: int) -> void:
 	if not is_tower_level_unlocked(level):
 		return
-	if player == null or tiles == null:
+	if not _begin_mode():
 		return
-	if not _has_base_map_snapshot:
-		_save_base_map_snapshot()
 	active_tower = level
-	active_mode = "tower"
-	_previous_region = current_region
+	active_dungeon = -1
 	current_arena_wave = 0
-	_clear_enemies()
-	SaveManager.save_game(build_save())
+	active_mode = "tower"
+	current_region = REGION_TOWER
 	_build_tower_layout(level)
-	_spawn_tower_enemies(level, level)
+	_spawn_tower_enemies(level)
 	_apply_tower_biome_tints(level)
-	player.global_position = Vector2(32 * TILE, 32 * TILE)
+	player.global_position = _mode_start_pos
+	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("tower")
 
@@ -1902,25 +2085,65 @@ func is_arena_wave_unlocked(wave: int) -> bool:
 	return wave <= arena_waves_unlocked.size() and int(arena_waves_unlocked[wave - 1]) == 1
 
 
+const ARENA_PATTERN_CYCLE := ["swarm", "mixed", "agile", "undead", "elite"]
+
+
+func arena_pattern_for(wave: int) -> String:
+	## Padrao de inimigos da onda: 5 padroes em ciclo (1=enxame, 2=variado,
+	## 3=ageis, 4=mortos-vivos, 5=elite) - 50 ondas = 10 ciclos completos.
+	return str(ARENA_PATTERN_CYCLE[(maxi(1, wave) - 1) % ARENA_PATTERN_CYCLE.size()])
+
+
+func arena_enemy_level(wave: int) -> int:
+	## Dificuldade crescente: onda 1 = nivel 1, onda 50 = nivel 17.
+	return clampi(1 + int((maxi(1, wave) - 1) / 3), 1, 20)
+
+
+func _arena_wave_kinds(wave: int) -> Array:
+	var out: Array = []
+	var w := maxi(1, wave)
+	var pool: Array = []
+	match arena_pattern_for(w):
+		"swarm":
+			pool = ["slime", "wolf", "goblin", "spider"]
+			for i in 4 + mini(w / 2, 8):
+				out.append(pool[(i + w) % pool.size()])
+		"mixed":
+			for i in 3 + mini(w / 3, 7):
+				out.append(get_enemy_for_level(arena_enemy_level(w)))
+		"agile":
+			pool = ["spider", "wolf", "wraith", "fire_elemental", "ice_elemental"]
+			for i in 3 + mini(w / 3, 7):
+				out.append(pool[(i + w) % pool.size()])
+		"undead":
+			pool = ["skeleton", "zombie", "wraith", "corrupted_knight"]
+			for i in 3 + mini(w / 3, 7):
+				out.append(pool[(i + w) % pool.size()])
+		"elite":
+			for i in 2 + mini(w / 5, 4):
+				out.append(get_enemy_for_level(arena_enemy_level(w)))
+			var elite_kind: String = DUNGEON_MINIBOSS[((w / 5) - 1) % DUNGEON_MINIBOSS.size()]
+			out.append(elite_kind)
+	return out
+
+
 func enter_arena(wave: int) -> void:
 	if not is_arena_wave_unlocked(wave):
 		return
-	if player == null or tiles == null or entities == null:
+	if not _begin_mode():
 		return
-	if not _has_base_map_snapshot:
-		_save_base_map_snapshot()
 	current_arena_wave = wave
+	active_dungeon = -1
+	active_tower = -1
 	active_mode = "arena"
-	_previous_region = current_region
-	_clear_enemies()
-	SaveManager.save_game(build_save())
+	current_region = REGION_ARENA
 	_build_arena_layout(wave)
-	for i in 3 + wave:
-		var lvl := current_arena_wave
-		var enemy_name := get_enemy_for_level(lvl)
-		spawn_enemy(enemy_name, lvl, Vector2(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1)) * TILE + Vector2(32, 32))
+	var lvl := arena_enemy_level(wave)
+	for enemy_name in _arena_wave_kinds(wave):
+		spawn_enemy(str(enemy_name), lvl, _random_floor_pos(_mode_start_pos, 240.0))
 	_apply_arena_biome_tints(wave)
-	player.global_position = Vector2(32 * TILE, 32 * TILE)
+	player.global_position = _mode_start_pos
+	SaveManager.save_game(build_save())
 	if has_node("/root/AudioManager"):
 		AudioManager.play_music("arena")
 
@@ -1930,14 +2153,9 @@ func exit_tower() -> void:
 		return
 	active_tower = -1
 	active_mode = "none"
-	current_region = _previous_region
-	player.global_position = get_portal_position(current_region)
-	_restore_base_map_snapshot()
-	_clear_enemies()
-	if entities != null:
-		_spawn_enemies()
+	_end_mode()
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
+		AudioManager.play_music(_current_region_music())
 
 
 func exit_arena() -> void:
@@ -1945,14 +2163,9 @@ func exit_arena() -> void:
 		return
 	current_arena_wave = 0
 	active_mode = "none"
-	current_region = _previous_region
-	player.global_position = get_portal_position(current_region)
-	_restore_base_map_snapshot()
-	_clear_enemies()
-	if entities != null:
-		_spawn_enemies()
+	_end_mode()
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music(REGION_MUSIC.get(current_region, "field"))
+		AudioManager.play_music(_current_region_music())
 
 
 func try_spawn_secret_boss(position: Vector2) -> bool:

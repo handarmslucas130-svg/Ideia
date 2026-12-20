@@ -67,6 +67,7 @@ jobs:
           node tests/data_test.mjs
           godot --headless --path . res://tests/test_runner.tscn
           godot --headless --path . res://tests/smoke_runner.tscn
+          godot --headless --path . res://tests/challenges_runner.tscn
 
       - name: UI layout verification (Xvfb + llvmpipe)
         run: |

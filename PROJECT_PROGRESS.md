@@ -165,10 +165,26 @@
 - [x] game_data: inimigos por nível/bioma reutilizados (get_enemy_for_level, get_enemy_for_biome).
 - [x] loc: nomes localizados via REGION_NAMES e estruturas do hub.
 
-### Pendências
-- [ ] Gerar mapas exclusivos por dungeon (20) com ambientação por bioma.
-- [ ] Gerar 100 andares da Torre com dificuldade crescente.
-- [ ] Gerar 50 ondas da Arena com padrões de inimigos.
-- [ ] Implementar retorno automático à localização de origem após concluir/abandonar.
-- [ ] Testar entrada e saída em todos os modos.
-- [ ] Vincular conquistas e recompensas por modo.
+### Pendências (concluídas em 20/12/2026)
+- [x] Gerar mapas exclusivos por dungeon (20) com ambientação por bioma. — `_build_dungeon_layout` limpa o mapa (tudo parede) antes de abrir salas/corredores; `_dungeon_theme(id)` cicla 11 biomas, `_dungeon_floor_tile(theme)` escolhe o piso, o piso e a parede são do layout; 20 layouts distintos (seed por dungeon) e nível 1–10 por dungeon.
+- [x] Gerar 100 andares da Torre com dificuldade crescente. — `_build_tower_layout` (mapa exclusivo, salas + corredores em L + nichos), `tower_enemy_level` 1–20 (cresce a cada 5 andares), `tower_enemy_count` 5–14, guardião elite a cada 10 andares, bioma/tint a cada 10 andares; 100 layouts distintos.
+- [x] Gerar 50 ondas da Arena com padrões de inimigos. — `_build_arena_layout` (mapa exclusivo, 3 formas, pilares por onda, centro livre), `arena_pattern_for` em ciclo de 5 (enxame, variado, ágeis, mortos-vivos, elite com mini-chefe), `arena_enemy_level` 1–17, `_arena_wave_kinds`; 50 layouts distintos.
+- [x] Implementar retorno automático à localização de origem após concluir/abandonar. — `_mode_return_pos` guardado ao entrar; `_end_mode` devolve o jogador ao ponto exato de origem; ao concluir (chefe da dungeon, última morte da torre/arena) a saída é automática; botão "Sair do desafio" no menu de pausa (só dentro de um modo) abandona e volta à origem.
+- [x] Testar entrada e saída em todos os modos. — `tests/challenges_runner.tscn`: 20 dungeons, 100 andares e 50 ondas (entrada, layout, piso, inimigos no chão, chefes, padrões, conclusão, recompensa, conquistas, saída para a origem, mapa base restaurado, salvar/continuar dentro do modo, botão de pausa).
+- [x] Vincular conquistas e recompensas por modo. — conquistas `ach_dungeon`, `ach_tower`, `ach_arena` (PT/EN); recompensas de ouro/XP da dungeon (com bônus do chefe), torre e arena; toasts localizados `dungeon_clear`/`dungeon_clear_boss`.
+
+### Correções desta rodada (20/12/2026)
+- [x] Inimigos de dungeon/torre/arena nasciam em tiles aleatórios do mapa inteiro (dentro de paredes); agora usam `_random_floor_pos` (células de chão do layout).
+- [x] Mapa base (praça, estruturas, NPCs, baús, árvores) aparecia por cima da dungeon/torre/arena; agora os nós do mapa base são escondidos ao entrar e restaurados ao sair, e a interação com NPCs/estruturas/baús fica desligada no modo.
+- [x] A dungeon não limpava o mapa base antes de desenhar salas; agora preenche tudo com parede e abre salas com folga (sem sobreposição) e corredores em L; o jogador nasce no centro da primeira sala e o chefe na última.
+- [x] `enter_arena`/`enter_tower`/`enter_dungeon` não zeravam os outros modos; agora `active_dungeon`, `active_tower` e `current_arena_wave` são mutuamente exclusivos, e `current_region`/música seguem o modo.
+- [x] Música da região era trocada por "field" ao sair de perto do chefe dentro da dungeon; agora volta para a música do modo/região (`_current_region_music`).
+- [x] Ao limpar onda/andar o jogador ficava preso no layout sem saída; agora recebe a recompensa, libera a próxima onda/andar e volta automaticamente à origem.
+- [x] Salvar e continuar dentro de dungeon/torre/arena restaurava o modo pela metade; agora `setup` retoma o modo (`_resume_active_mode`) com layout, inimigos e ponto de origem salvos.
+- [x] Chefe do mapa base era recriado ao sair de um modo mesmo depois de derrotado; agora `_spawn_enemies` não cria o chefe se `boss_defeated`.
+- [x] HUD mostra o objetivo do modo atual (`objective_dungeon`, `objective_tower`, `objective_arena`).
+
+### Verificação (20/12/2026)
+- `tests/challenges_runner.tscn`: CHALLENGES TESTS OK (20 dungeons, 100 andares, 50 ondas, conclusão, recompensas, conquistas, salvar/continuar, botão de saída).
+- `node tests/data_test.mjs`, `tests/test_runner.tscn`, `tests/smoke_runner.tscn`, `tests/profile_cards_runner.tscn`: OK.
+- `tools/verify_ui.sh`: 4 execuções, 264 telas, 23 404 nós, 0 violações.

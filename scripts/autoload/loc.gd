@@ -104,6 +104,12 @@ const TEXTS := {
 		"ach_explorer_d": "Descubra os 3 santuários.",
 		"ach_quest": "Aliado do Ancião",
 		"ach_quest_d": "Conclua a missão do Ancião.",
+		"ach_dungeon": "Explorador de Masmorras",
+		"ach_dungeon_d": "Conclua sua primeira dungeon.",
+		"ach_tower": "Alpinista",
+		"ach_tower_d": "Conclua um andar da Torre.",
+		"ach_arena": "Gladiador",
+		"ach_arena_d": "Vença uma onda da Arena.",
 		"attack": "ATACAR",
 		"interact": "USAR",
 		"potion": "POÇÃO",
@@ -176,6 +182,13 @@ const TEXTS := {
 		"arena_current": "Onda atual: %d / %d",
 		"tower_clear": "Torre: andar %d concluído! +%d ouro, +%d XP",
 		"arena_clear": "Arena: onda %d concluída! +%d ouro, +%d XP",
+		"dungeon_clear": "Dungeon %d concluída! +%d ouro, +%d XP",
+		"dungeon_clear_boss": "Dungeon %d concluída com bônus do chefe! +%d ouro, +%d XP",
+		"exit_challenge": "Sair do desafio",
+		"challenge_abandoned": "Você saiu do desafio e voltou ao mapa.",
+		"objective_dungeon": "Dungeon %d — derrote os inimigos e o chefe.",
+		"objective_tower": "Torre — andar %d / %d",
+		"objective_arena": "Arena — onda %d / %d",
 		"floor_locked": "Andar bloqueado",
 		"wave_locked": "Onda bloqueada",
 		"characters_hall_title": "SALÃO DOS PERSONAGENS",
@@ -293,6 +306,12 @@ const TEXTS := {
 		"ach_explorer_d": "Discover all 3 shrines.",
 		"ach_quest": "Elder's Ally",
 		"ach_quest_d": "Complete the Elder's quest.",
+		"ach_dungeon": "Dungeon Explorer",
+		"ach_dungeon_d": "Clear your first dungeon.",
+		"ach_tower": "Climber",
+		"ach_tower_d": "Clear a Tower floor.",
+		"ach_arena": "Gladiator",
+		"ach_arena_d": "Win an Arena wave.",
 		"attack": "ATTACK",
 		"interact": "USE",
 		"potion": "POTION",
@@ -365,6 +384,13 @@ const TEXTS := {
 		"arena_current": "Current wave: %d / %d",
 		"tower_clear": "Tower: floor %d cleared! +%d gold, +%d XP",
 		"arena_clear": "Arena: wave %d cleared! +%d gold, +%d XP",
+		"dungeon_clear": "Dungeon %d cleared! +%d gold, +%d XP",
+		"dungeon_clear_boss": "Dungeon %d cleared with boss bonus! +%d gold, +%d XP",
+		"exit_challenge": "Leave challenge",
+		"challenge_abandoned": "You left the challenge and returned to the map.",
+		"objective_dungeon": "Dungeon %d — defeat the enemies and the boss.",
+		"objective_tower": "Tower — floor %d / %d",
+		"objective_arena": "Arena — wave %d / %d",
 		"floor_locked": "Floor locked",
 		"wave_locked": "Wave locked",
 		"characters_hall_title": "HALL OF CHARACTERS",
@@ -384,7 +410,7 @@ const TEXTS := {
 	},
 }
 
-const ACHIEVEMENTS := ["ach_first_kill", "ach_level_5", "ach_boss", "ach_rich", "ach_explorer", "ach_quest"]
+const ACHIEVEMENTS := ["ach_first_kill", "ach_level_5", "ach_boss", "ach_rich", "ach_explorer", "ach_quest", "ach_dungeon", "ach_tower", "ach_arena"]
 
 
 func t(key: String, args: Array = []) -> String:

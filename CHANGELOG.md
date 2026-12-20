@@ -2,6 +2,29 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.5] — 2026-12-20
+
+### Corrigido
+- **Dungeons, Torre e Arena funcionam como mapas próprios**: o mapa base (praça, estruturas, NPCs, baús, árvores) é escondido ao entrar e restaurado ao sair; a interação com NPCs/estruturas/baús fica desligada durante o desafio.
+- **Inimigos nascem no chão do layout** (`_random_floor_pos`), nunca dentro de paredes; antes dungeon/torre/arena sorteavam posições no mapa inteiro.
+- **Dungeon** limpa o mapa para paredes antes de abrir salas (com folga, sem sobreposição), corredores em L, pilares longe do centro; o jogador nasce na primeira sala e o chefe na última; nível e tema variam por dungeon.
+- **Fim da onda/andar**: ao limpar, o jogador recebe a recompensa, libera o próximo e volta automaticamente à localização exata de origem (antes ficava preso no layout).
+- **Abandonar desafio**: botão "Sair do desafio" no menu de pausa, só dentro de dungeon/torre/arena; volta à origem.
+- **Salvar e continuar dentro do modo** restaura o layout, os inimigos e o ponto de origem (`_resume_active_mode`, `mode_return_pos`).
+- Modos são mutuamente exclusivos (`active_dungeon`, `active_tower`, `current_arena_wave`), música do modo é mantida ao se afastar do chefe e o chefe do mapa base não renasce depois de derrotado.
+
+### Adicionado
+- **20 dungeons** com layout exclusivo e ambientação por bioma (tema, piso, monstros com tint), chefes/mini-chefes e níveis 1–10.
+- **100 andares da Torre** com layouts distintos, dificuldade crescente (nível 1–20, 5–14 inimigos) e guardião elite a cada 10 andares.
+- **50 ondas da Arena** com 5 padrões em ciclo (enxame, variado, ágeis, mortos-vivos, elite), nível 1–17 e layouts distintos.
+- Conquistas `ach_dungeon`, `ach_tower`, `ach_arena`, textos localizados de conclusão (`dungeon_clear`, `dungeon_clear_boss`, `exit_challenge`, `challenge_abandoned`, objetivos do HUD) em PT/EN.
+- HUD mostra o objetivo do modo atual (dungeon, andar da torre ou onda da arena).
+- Teste `tests/challenges_runner.tscn` (incluído no CI).
+
+### Verificado
+- `tests/challenges_runner.tscn`: OK; `data_test.mjs`, `test_runner.tscn`, `smoke_runner.tscn` e `profile_cards_runner.tscn`: OK.
+- `tools/verify_ui.sh`: 4 execuções, 264 telas, 23 404 nós, 0 violações.
+
 ## [1.0.4] — 2026-12-18
 
 ### Adicionado

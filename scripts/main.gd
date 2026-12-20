@@ -885,6 +885,12 @@ func _update_hud() -> void:
 	if hud.has("obj_label"):
 		var lines: Array = []
 		lines.append(Loc.t("objectives") + ":")
+		if world.active_dungeon >= 0:
+			lines.append("- " + Loc.t("objective_dungeon", [world.active_dungeon + 1]))
+		elif world.active_tower >= 1:
+			lines.append("- " + Loc.t("objective_tower", [world.active_tower, World.TOWER_TOTAL]))
+		elif world.current_arena_wave > 0:
+			lines.append("- " + Loc.t("objective_arena", [world.current_arena_wave, World.ARENA_WAVE_TOTAL]))
 		if world.quest_state == 0:
 			lines.append("- " + Loc.t("elder_name"))
 		elif world.quest_state == 1 and not world.can_complete_quest():
@@ -1216,6 +1222,10 @@ func _open_pause_panel() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	v.add_child(_button(Loc.t("resume"), _resume_game, Vector2(340, 44)))
+	if world != null and is_instance_valid(world) and world.active_mode != "none":
+		var exit_btn := _button(Loc.t("exit_challenge"), _exit_active_challenge, Vector2(340, 44))
+		exit_btn.name = "ExitChallengeButton"
+		v.add_child(exit_btn)
 	v.add_child(_button(Loc.t("challenges"), _show_challenges, Vector2(340, 44)))
 	v.add_child(_button(Loc.t("options"), _show_settings.bind("pause"), Vector2(340, 44)))
 	v.add_child(_button(Loc.t("save"), _on_save_pressed, Vector2(340, 44)))
@@ -1773,6 +1783,24 @@ func _on_save_exit_pressed() -> void:
 
 func _on_quit_to_menu() -> void:
 	show_menu()
+
+
+func _exit_active_challenge() -> void:
+	## Abandona o desafio atual (dungeon, torre ou arena) e volta ao ponto de origem.
+	if world == null or not is_instance_valid(world):
+		return
+	if world.active_mode == "none":
+		return
+	match str(world.active_mode):
+		"dungeon":
+			world.exit_dungeon()
+		"tower":
+			world.exit_tower()
+		"arena":
+			world.exit_arena()
+	_resume_game()
+	SaveManager.save_game(world.build_save())
+	_on_toast(Loc.t("challenge_abandoned"))
 
 
 func _resume_game() -> void:
